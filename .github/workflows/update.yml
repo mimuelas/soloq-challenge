@@ -120,6 +120,8 @@ jobs:
   # Despertador: el entorno "espera" tiene un temporizador de 20 minutos (sin gastar maquina
   # mientras espera). Pasado ese tiempo, este job lanza otra vez el workflow, y asi sucesivamente.
   # Si hay varias cadenas a la vez (p. ej. tras lanzarlo a mano), sigue solo la mas nueva.
+  # Se lanza con el token del secreto CHAIN_TOKEN si existe: GitHub puede dejar en cola para
+  # siempre las ejecuciones que lanza el propio workflow, pero no las que lanza el dueño.
   next:
     needs: update
     if: always() && github.event_name != 'push'
@@ -127,7 +129,7 @@ jobs:
     timeout-minutes: 5
     environment: espera
     env:
-      GH_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ secrets.CHAIN_TOKEN || github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
       - name: Lanzar la siguiente actualizacion
