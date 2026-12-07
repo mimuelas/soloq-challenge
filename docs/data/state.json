@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "3c111fa8fbacfea795beca0525038685f2ab470d9608b892b1d40e77f1b83cba",
-  "updatedAt": "2026-12-07T23:10:19Z",
-  "checkedAt": "2026-12-07T23:10:19Z"
+  "digest": "cf457d785c9c82132336feef8b8cf39883116441aaa81da2b9ea33be30aa7fce",
+  "updatedAt": "2026-12-07T23:31:12Z",
+  "checkedAt": "2026-12-07T23:31:12Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -24,10 +24,10 @@
    "rank": {
     "tier": "SILVER",
     "division": "III",
-    "lp": 27,
-    "wins": 5,
+    "lp": 57,
+    "wins": 6,
     "losses": 1,
-    "hotStreak": false
+    "hotStreak": true
    },
    "startRank": null,
    "history": [
@@ -46,11 +46,38 @@
      "lp": 27,
      "wins": 5,
      "losses": 1
+    },
+    {
+     "t": "2026-12-07T23:31:12Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 57,
+     "wins": 6,
+     "losses": 1
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8069484152",
+     "end": 1796685661486,
+     "duration": 1959,
+     "champion": "Aurora",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 21,
+     "deaths": 1,
+     "assists": 10,
+     "cs": 281,
+     "vision": 54,
+     "damage": 62458,
+     "gold": 19497,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069436356",
      "end": 1796683359479,
@@ -491,6 +518,25 @@
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8069509637",
+     "end": 1796685725642,
+     "duration": 1166,
+     "champion": "MonkeyKing",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 11,
+     "deaths": 1,
+     "assists": 5,
+     "cs": 156,
+     "vision": 7,
+     "damage": 16161,
+     "gold": 10072,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069463695",
      "end": 1796684190793,
