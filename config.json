@@ -1,11 +1,12 @@
 {
   "name": "SoloQ Challenge",
   "server": "EUW",
-  "start": "2026-12-08T00:00:00+01:00",
+  "start": "2026-11-23T00:00:00+01:00",
   "end": "2027-01-31T23:59:59+01:00",
   "players": [
-    { "name": "Jugador 1", "riotId": "CambiaEsto#EUW" },
-    { "name": "Jugador 2", "riotId": "CambiaEsto2#EUW" },
-    { "name": "Jugador 3", "riotId": "CambiaEsto3#EUW" }
+    { "name": "anotop pt", "riotId": "anotop pt#EUW" },
+    { "name": "ausofati", "riotId": "ausofati#EUW" },
+    { "name": "Pinicius JR", "riotId": "Pinicius JR#EUW" },
+    { "name": "TanNKkzZ", "riotId": "TanNKkzZ#EUW" }
   ]
 }

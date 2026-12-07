@@ -43,7 +43,7 @@ SERVERS = {
 
 SOLO_QUEUE = 420
 MIN_INTERVAL = 1.25      # segundos entre peticiones: ~96 cada 2 min (limite de las claves: 100 / 2 min)
-MAX_NEW_MATCHES = 60     # partidas nuevas por ejecucion; si hay mas, entran en la siguiente
+MAX_NEW_MATCHES = 160    # partidas nuevas por ejecucion (~3,5 min como mucho); si hay mas, entran en la siguiente
 MAX_RETRIES = 4
 USER_AGENT = "soloq-challenge-tracker/1.0"
 DDRAGON_VERSIONS = "https://ddragon.leagueoflegends.com/api/versions.json"
