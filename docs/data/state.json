@@ -4,9 +4,9 @@
   "message": "Algunos jugadores no se pudieron actualizar.",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "aed3ca602978da09ec6e6684a5d8883424ad27a7bd3fedef4c00777e9530f906",
-  "updatedAt": "2026-12-07T16:59:06Z",
-  "checkedAt": "2026-12-07T16:59:06Z"
+  "digest": "f165ed1106d6318c876a3ee6ddd0d29549ef5f9aa61f72c2e4b9eaac3ebc0611",
+  "updatedAt": "2026-12-07T17:00:25Z",
+  "checkedAt": "2026-12-07T17:00:25Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -30,18 +30,38 @@
    "error": null
   },
   {
-   "key": "bodyunit#5693",
+   "key": "bodyunity#5693",
    "name": "Pini",
-   "riotId": "BodyUnit#5693",
-   "profileIconId": null,
-   "level": null,
+   "riotId": "BodyUnity#5693",
+   "profileIconId": 29,
+   "level": 30,
    "rank": null,
    "startRank": null,
    "history": [],
    "frozenAt": null,
-   "unrankedAt": null,
-   "matches": [],
-   "error": "No existe el Riot ID BodyUnit#5693: revisa el nombre y el #TAG en config.json"
+   "unrankedAt": "2026-12-07T17:00:25Z",
+   "matches": [
+    {
+     "id": "EUW1_8068933373",
+     "end": 1796662211333,
+     "duration": 1975,
+     "champion": "Khazix",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 22,
+     "deaths": 6,
+     "assists": 3,
+     "cs": 221,
+     "vision": 20,
+     "damage": 40860,
+     "gold": 18579,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    }
+   ],
+   "error": null
   },
   {
    "key": "hectrass#euw",
