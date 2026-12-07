@@ -68,6 +68,7 @@ Para forzar una actualización: pestaña **Actions → Actualizar reto → Run w
 - La clasificación ordena por rango actual. Para comparar, cada división vale 100 puntos y cada liga 400 (Hierro IV 0 LP = 0; Master+ = 2800 + LP).
 - **LP vs inicio:** es exacto si hay una lectura del rango anterior al inicio del reto o un `startRank` en `config.json`. Si no (por ejemplo, si el reto empezó antes de montar la web), se estima: Riot no da los LP de cada partida, así que se parte de la primera lectura y se deshacen las partidas jugadas antes con los LP medios que gana y pierde cada jugador. Esos LP medios se miden solos entre lecturas consecutivas (24/22 por defecto hasta tener datos). En la web, lo estimado lleva ≈ y en la gráfica sale con línea discontinua.
 - Pasada la fecha límite, el rango se congela con la última lectura anterior. Como se lee cada 20 minutos, una partida que termine justo antes del final puede no entrar.
+- Si Riot empieza la temporada nueva antes de `end`, el rango de cada jugador se congela solo con la última lectura de la temporada vieja y las partidas de la nueva no cuentan. Se detecta porque las victorias + derrotas bajan, o porque el jugador pasa a "sin clasificar" en los 3 últimos días.
 - Los premios (más partidas, mejor winrate y KDA con un mínimo de 5 partidas, rachas, más kills o muertes en una partida, multikills…) se recalculan con cada partida.
 
 ## Si algo falla

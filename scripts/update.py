@@ -19,7 +19,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,6 +45,9 @@ SOLO_QUEUE = 420
 MIN_INTERVAL = 1.25      # segundos entre peticiones: ~96 cada 2 min (limite de las claves: 100 / 2 min)
 MAX_NEW_MATCHES = 160    # partidas nuevas por ejecucion (~3,5 min como mucho); si hay mas, entran en la siguiente
 MAX_RETRIES = 4
+# Dias antes de la fecha limite en los que un jugador que pasa a "sin clasificar" se toma como
+# reinicio de temporada (y no como un fallo puntual de la API).
+RESET_WINDOW = timedelta(days=3)
 USER_AGENT = "soloq-challenge-tracker/1.0"
 DDRAGON_VERSIONS = "https://ddragon.leagueoflegends.com/api/versions.json"
 
@@ -222,8 +225,9 @@ def update_player(client, routes, entry, start, end, now, budget, cache):
         entry["profileIconId"] = summoner.get("profileIconId")
         entry["level"] = summoner.get("summonerLevel")
 
-    # Pasada la fecha limite el rango queda congelado: es la clasificacion final.
-    if now < end:
+    # Pasada la fecha limite, o si la temporada ya se ha reiniciado, el rango queda congelado:
+    # es la clasificacion final.
+    if now < end and not entry.get("frozenAt"):
         leagues = client.get(f"https://{platform}.api.riotgames.com/lol/league/v4/entries/by-puuid/{puuid}") or []
         solo = next((x for x in leagues if x.get("queueType") == "RANKED_SOLO_5x5"), None)
         rank = None
@@ -232,14 +236,29 @@ def update_player(client, routes, entry, start, end, now, budget, cache):
                 "tier": solo["tier"], "division": solo["rank"], "lp": solo["leaguePoints"],
                 "wins": solo["wins"], "losses": solo["losses"], "hotStreak": bool(solo.get("hotStreak")),
             }
-            snap = {k: rank[k] for k in ("tier", "division", "lp", "wins", "losses")}
-            last = entry["history"][-1] if entry["history"] else None
-            if not last or any(last.get(k) != v for k, v in snap.items()):
-                entry["history"].append({"t": iso(now), **snap})
-        entry["rank"] = rank
+        last = entry["history"][-1] if entry["history"] else None
+        # Dentro de una temporada las victorias + derrotas nunca bajan y nadie vuelve a "sin clasificar":
+        # si pasa, Riot ha empezado la temporada nueva y nos quedamos con el ultimo rango leido.
+        reset = bool(last) and (
+            (rank is None and now >= end - RESET_WINDOW)
+            or (rank is not None and rank["wins"] + rank["losses"] < last["wins"] + last["losses"]))
+        if reset:
+            entry["frozenAt"] = iso(now)
+            log("   la temporada se ha reiniciado: rango congelado con la ultima lectura")
+        elif rank is None and entry["rank"]:
+            log("   Riot no devuelve rango (fallo puntual?): se mantiene el anterior")
+        else:
+            if rank:
+                snap = {k: rank[k] for k in ("tier", "division", "lp", "wins", "losses")}
+                if not last or any(last.get(k) != v for k, v in snap.items()):
+                    entry["history"].append({"t": iso(now), **snap})
+            entry["rank"] = rank
+
+    # Las partidas de la temporada nueva ya no cuentan.
+    limit = min(end, parse_time(entry["frozenAt"])) if entry.get("frozenAt") else end
 
     if now >= start:
-        ids = list_match_ids(client, match_route, puuid, start, min(now, end))
+        ids = list_match_ids(client, match_route, puuid, start, min(now, limit))
         known = {m["id"] for m in entry["matches"]}
         new = [i for i in ids if i not in known]  # la API las da de mas nueva a mas antigua
         for match_id in new[:budget]:
@@ -255,7 +274,7 @@ def update_player(client, routes, entry, start, end, now, budget, cache):
         if len(new) > budget:
             log(f"   quedan {len(new) - budget} partidas por descargar; entran en la siguiente ejecucion")
 
-    start_ms, end_ms = start.timestamp() * 1000, end.timestamp() * 1000
+    start_ms, end_ms = start.timestamp() * 1000, limit.timestamp() * 1000
     entry["matches"] = sorted(
         (m for m in entry["matches"] if start_ms <= m["end"] <= end_ms),
         key=lambda m: m["end"], reverse=True)
@@ -297,6 +316,7 @@ def main() -> int:
             "rank": prev.get("rank"),
             "startRank": parse_rank(cp.get("startRank")),
             "history": list(prev.get("history", [])),
+            "frozenAt": prev.get("frozenAt"),
             "matches": list(prev.get("matches", [])),
             "error": None,
         })

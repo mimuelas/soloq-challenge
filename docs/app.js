@@ -464,7 +464,7 @@ function renderAwards(v) {
 
   if (played.length) {
     const g = best(played, p => p.games.length);
-    add('El más viciado', 'Más partidas en el reto', g, `${g.games.length} partidas`, `${g.wins}V ${g.losses}D`);
+    add('El más viciado', 'Más partidas en el reto', g, `${g.games.length} ${g.games.length === 1 ? 'partida' : 'partidas'}`, `${g.wins}V ${g.losses}D`);
     const elig = played.filter(p => p.games.length >= MIN_GAMES);
     if (elig.length) {
       const w = best(elig, p => p.wr);
