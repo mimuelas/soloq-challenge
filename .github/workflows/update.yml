@@ -40,6 +40,18 @@ jobs:
           RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
         run: python3 scripts/update.py
 
+      - name: Comprobar el token de la cadena
+        env:
+          CHAIN_TOKEN: ${{ secrets.CHAIN_TOKEN }}
+        run: |
+          if [ -z "${CHAIN_TOKEN}" ]; then
+            echo "::warning::Falta el secreto CHAIN_TOKEN: la actualizacion cada 20 minutos puede quedarse en cola."
+          elif GH_TOKEN="${CHAIN_TOKEN}" gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/update.yml" --silent; then
+            echo "CHAIN_TOKEN valido."
+          else
+            echo "::warning::El secreto CHAIN_TOKEN no es valido o ha caducado. Crea otro token y vuelve a guardarlo."
+          fi
+
       - name: Guardar los datos nuevos
         if: steps.update.outputs.changed == 'true'
         run: |
@@ -129,19 +141,20 @@ jobs:
     timeout-minutes: 5
     environment: espera
     env:
-      GH_TOKEN: ${{ secrets.CHAIN_TOKEN || github.token }}
       GH_REPO: ${{ github.repository }}
+      LIST_TOKEN: ${{ github.token }}
+      RUN_TOKEN: ${{ secrets.CHAIN_TOKEN || github.token }}
     steps:
       - name: Lanzar la siguiente actualizacion
         run: |
-          newer=$(gh run list --workflow update.yml --limit 50 --json databaseId,event,status             -q "[.[] | select(.event != \"push\" and .status != \"completed\" and .databaseId > ${GITHUB_RUN_ID})] | length")
+          newer=$(GH_TOKEN="${LIST_TOKEN}" gh run list --workflow update.yml --limit 50 --json databaseId,event,status             -q "[.[] | select(.event != \"push\" and .status != \"completed\" and .databaseId > ${GITHUB_RUN_ID})] | length")
           if [ "${newer}" != "0" ]; then
             echo "Ya hay una ejecucion mas nueva que sigue la cadena."
             exit 0
           fi
           for i in 1 2 3; do
-            gh workflow run update.yml --ref "${GITHUB_REF_NAME}" && exit 0
+            GH_TOKEN="${RUN_TOKEN}" gh workflow run update.yml --ref "${GITHUB_REF_NAME}" && exit 0
             sleep 20
           done
-          echo "::error::No se pudo lanzar la siguiente actualizacion. Lanza el workflow a mano para rearrancar la cadena."
+          echo "::error::No se pudo lanzar la siguiente actualizacion (revisa que el secreto CHAIN_TOKEN sea valido y no haya caducado). Lanza el workflow a mano para rearrancar la cadena."
           exit 1
