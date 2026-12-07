@@ -55,6 +55,14 @@ TIERS_ES = {"HIERRO": "IRON", "BRONCE": "BRONZE", "PLATA": "SILVER", "ORO": "GOL
             "MAESTRO": "MASTER", "GRANMAESTRO": "GRANDMASTER", "ASPIRANTE": "CHALLENGER"}
 DIVISIONS = ["IV", "III", "II", "I"]
 
+# El cliente de LoL copia los Riot ID con marcas invisibles de direccion de texto (U+2066...).
+INVISIBLE = dict.fromkeys(map(ord, "​‌‍‎‏‪‫‬‭‮"
+                                   "⁦⁧⁨⁩﻿"))
+
+
+def clean_text(value) -> str:
+    return str(value or "").translate(INVISIBLE).strip()
+
 
 class KeyProblem(Exception):
     """La API key no es valida o ha caducado."""
@@ -277,12 +285,12 @@ def main() -> int:
     prev_players = {p.get("key"): p for p in previous.get("players", [])}
     players = []
     for cp in config.get("players", []):
-        riot_id = str(cp.get("riotId", "")).strip()
+        riot_id = clean_text(cp.get("riotId"))
         key = riot_id.lower()
         prev = prev_players.get(key, {})
         players.append({
             "key": key,
-            "name": str(cp.get("name") or riot_id.split("#")[0]).strip(),
+            "name": clean_text(cp.get("name")) or riot_id.split("#")[0],
             "riotId": prev.get("riotId") or riot_id,
             "profileIconId": prev.get("profileIconId"),
             "level": prev.get("level"),
