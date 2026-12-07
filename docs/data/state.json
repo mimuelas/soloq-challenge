@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "4237168acc84c5e0490a9276270bcfca77335c1d2d0752a26a8c5ad1212cdd71",
-  "updatedAt": "2026-12-07T22:49:09Z",
-  "checkedAt": "2026-12-07T22:49:09Z"
+  "digest": "3c111fa8fbacfea795beca0525038685f2ab470d9608b892b1d40e77f1b83cba",
+  "updatedAt": "2026-12-07T23:10:19Z",
+  "checkedAt": "2026-12-07T23:10:19Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -282,8 +282,8 @@
    "rank": {
     "tier": "BRONZE",
     "division": "I",
-    "lp": 37,
-    "wins": 5,
+    "lp": 67,
+    "wins": 6,
     "losses": 0,
     "hotStreak": true
    },
@@ -296,11 +296,38 @@
      "lp": 37,
      "wins": 5,
      "losses": 0
+    },
+    {
+     "t": "2026-12-07T23:10:19Z",
+     "tier": "BRONZE",
+     "division": "I",
+     "lp": 67,
+     "wins": 6,
+     "losses": 0
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
+    {
+     "id": "EUW1_8069472795",
+     "end": 1796684759162,
+     "duration": 1921,
+     "champion": "Ekko",
+     "position": "MIDDLE",
+     "win": true,
+     "remake": false,
+     "kills": 22,
+     "deaths": 3,
+     "assists": 4,
+     "cs": 219,
+     "vision": 26,
+     "damage": 58813,
+     "gold": 18618,
+     "multikill": 3,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069431529",
      "end": 1796682501709,
@@ -464,6 +491,25 @@
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8069463695",
+     "end": 1796684190793,
+     "duration": 1862,
+     "champion": "Qiyana",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 11,
+     "deaths": 6,
+     "assists": 5,
+     "cs": 207,
+     "vision": 28,
+     "damage": 24229,
+     "gold": 15756,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069412978",
      "end": 1796682045852,
