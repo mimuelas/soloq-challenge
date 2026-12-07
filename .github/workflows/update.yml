@@ -46,10 +46,10 @@ jobs:
         run: |
           if [ -z "${CHAIN_TOKEN}" ]; then
             echo "::warning::Falta el secreto CHAIN_TOKEN: la actualizacion cada 20 minutos puede quedarse en cola."
-          elif GH_TOKEN="${CHAIN_TOKEN}" gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/update.yml" --silent; then
+          elif err=$(GH_TOKEN="${CHAIN_TOKEN}" gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/update.yml" --silent 2>&1); then
             echo "CHAIN_TOKEN valido."
           else
-            echo "::warning::El secreto CHAIN_TOKEN no es valido o ha caducado. Crea otro token y vuelve a guardarlo."
+            echo "::warning::El secreto CHAIN_TOKEN no sirve ($(echo "${err}" | head -n 1)). Si es 401, el token no es valido o ha caducado; si es 403 o 404, le falta acceso a este repo con permiso Actions."
           fi
 
       - name: Guardar los datos nuevos
