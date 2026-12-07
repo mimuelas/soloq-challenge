@@ -252,6 +252,10 @@ tr.leader .pos { color: var(--accent); }
 .g-future-label { fill: var(--muted); font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
 .g-now { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .g-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.g-line.est { stroke-dasharray: 2 5; stroke-width: 2; opacity: .85; }
+.note { margin-top: 12px; font-size: .82rem; }
+.lane-start.est { background: repeating-linear-gradient(to bottom, var(--fg) 0 3px, transparent 3px 6px); }
+.pcard-lp { margin: 0; font-size: .85rem; line-height: 1.6; }
 .g-dot { stroke: var(--bg); stroke-width: 2; }
 .g-guide { stroke: var(--muted); stroke-width: 1; }
 .tip {

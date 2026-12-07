@@ -66,6 +66,7 @@ Para forzar una actualización: pestaña **Actions → Actualizar reto → Run w
 
 - Solo cuentan las partidas de **SoloQ** (cola 420) que acaban entre `start` y `end`. Los remakes se listan pero no cuentan para las estadísticas.
 - La clasificación ordena por rango actual. Para comparar, cada división vale 100 puntos y cada liga 400 (Hierro IV 0 LP = 0; Master+ = 2800 + LP).
+- **LP vs inicio:** es exacto si hay una lectura del rango anterior al inicio del reto o un `startRank` en `config.json`. Si no (por ejemplo, si el reto empezó antes de montar la web), se estima: Riot no da los LP de cada partida, así que se parte de la primera lectura y se deshacen las partidas jugadas antes con los LP medios que gana y pierde cada jugador. Esos LP medios se miden solos entre lecturas consecutivas (24/22 por defecto hasta tener datos). En la web, lo estimado lleva ≈ y en la gráfica sale con línea discontinua.
 - Pasada la fecha límite, el rango se congela con la última lectura anterior. Como se lee cada 20 minutos, una partida que termine justo antes del final puede no entrar.
 - Los premios (más partidas, mejor winrate y KDA con un mínimo de 5 partidas, rachas, más kills o muertes en una partida, multikills…) se recalculan con cada partida.
 

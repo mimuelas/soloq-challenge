@@ -15,6 +15,9 @@ const DDRAGON = 'https://ddragon.leagueoflegends.com';
 const DEMO = new URLSearchParams(location.search).has('demo');
 const REFRESH_MS = 5 * 60 * 1000;
 const MIN_GAMES = 5;
+// LP medios por partida mientras no haya lecturas suficientes para medirlos en cada jugador.
+const DEFAULT_GAIN = 24;
+const DEFAULT_LOSS = 22;
 
 let state = null;
 let view = null;
@@ -65,6 +68,10 @@ function scoreName(s) {
   const t = Math.floor(s / 400), d = Math.floor((s % 400) / 100);
   return `${TIER_ES[TIERS[t]]} ${DIVS[d]} · ${s % 100} LP`;
 }
+function rankFromScore(s) {
+  if (s >= MASTER_FLOOR) return { tier: 'MASTER', division: 'I', lp: s - MASTER_FLOOR };
+  return { tier: TIERS[Math.floor(s / 400)], division: DIVS[Math.floor((s % 400) / 100)], lp: s % 100 };
+}
 function tierAt(s) { return s >= MASTER_FLOOR ? 'MASTER' : TIERS[Math.floor(s / 400)]; }
 function tierClass(t) { const i = tierIdx(t); return 't-' + (i >= 0 ? TIERS[i].toLowerCase() : 'none'); }
 
@@ -90,13 +97,44 @@ document.addEventListener('error', e => {
 }, true);
 
 /* ---------- cálculo ---------- */
-function baseline(p, start) {
-  if (p.startRank && score(p.startRank) != null) return { score: score(p.startRank), rank: p.startRank };
+// LP medios por victoria y por derrota de un jugador. Riot no da los LP de cada partida, así que
+// se miden entre lecturas consecutivas en las que solo cambió el contador de victorias o el de derrotas.
+function lpRates(history) {
+  const win = [], loss = [];
+  for (let i = 1; i < history.length; i++) {
+    const a = history[i - 1], b = history[i];
+    const sa = score(a), sb = score(b);
+    if (sa == null || sb == null) continue;
+    const dw = (b.wins ?? 0) - (a.wins ?? 0), dl = (b.losses ?? 0) - (a.losses ?? 0), d = sb - sa;
+    if (dw > 0 && dl === 0 && d > 0 && d / dw <= 60) for (let k = 0; k < dw; k++) win.push(d / dw);
+    else if (dl > 0 && dw === 0 && d < 0 && -d / dl <= 60) for (let k = 0; k < dl; k++) loss.push(-d / dl);
+  }
+  const avg = arr => Math.round(arr.reduce((s, x) => s + x, 0) / arr.length);
+  return {
+    gain: win.length ? avg(win) : DEFAULT_GAIN,
+    loss: loss.length ? avg(loss) : DEFAULT_LOSS,
+    winSamples: win.length,
+    lossSamples: loss.length,
+  };
+}
+
+// Rango al empezar el reto. Es exacto si hay una lectura anterior al inicio o un startRank en config.json.
+// Si no, se parte de la primera lectura y se deshacen las partidas jugadas antes con los LP medios del jugador.
+function baseline(p, start, games, rates) {
+  if (p.startRank && score(p.startRank) != null) return { score: score(p.startRank), rank: p.startRank, exact: true, prior: [] };
   const hs = (p.history || []).filter(h => score(h) != null);
-  if (!hs.length) return p.rank && score(p.rank) != null ? { score: score(p.rank), rank: p.rank } : null;
   const before = hs.filter(h => Date.parse(h.t) <= start);
-  const h = before.length ? before[before.length - 1] : hs[0];
-  return { score: score(h), rank: h };
+  if (before.length) {
+    const h = before[before.length - 1];
+    return { score: score(h), rank: h, exact: true, prior: [] };
+  }
+  const anchor = hs[0] || (score(p.rank) != null ? { ...p.rank, t: new Date().toISOString() } : null);
+  if (!anchor) return null;
+  const prior = games.filter(g => g.end < Date.parse(anchor.t));
+  if (!prior.length) return { score: score(anchor), rank: anchor, exact: true, prior };
+  const net = prior.reduce((n, g) => n + (g.win ? rates.gain : -rates.loss), 0);
+  const s = Math.max(0, score(anchor) - net);
+  return { score: s, rank: rankFromScore(s), exact: false, prior };
 }
 
 function streaks(games) {
@@ -113,7 +151,14 @@ function series(p, start, end, now) {
   const until = Math.min(now, end);
   if (!(until > start)) return [];
   const pts = [];
-  if (p.base) pts.push({ t: start, s: p.base.score });
+  if (p.base) {
+    pts.push({ t: start, s: p.base.score, est: !p.base.exact });
+    let s = p.base.score;
+    for (const g of p.base.prior) {
+      s += g.win ? p.rates.gain : -p.rates.loss;
+      pts.push({ t: g.end, s, est: true });
+    }
+  }
   for (const h of p.history || []) {
     const t = Date.parse(h.t), s = score(h);
     if (s == null || t <= start || t > until) continue;
@@ -143,8 +188,9 @@ function buildView(st) {
     const wins = games.filter(m => m.win).length;
     const k = sum(games, 'kills'), d = sum(games, 'deaths'), a = sum(games, 'assists');
     const minutes = sum(games, 'duration') / 60;
+    const rates = lpRates(p.history || []);
     const current = score(p.rank);
-    const base = baseline(p, start);
+    const base = baseline(p, start, games, rates);
     const out = {
       ...p, idx: i, color: `var(--p${i % 8})`, all, games, wins, losses: games.length - wins,
       wr: games.length ? wins / games.length : null,
@@ -154,8 +200,9 @@ function buildView(st) {
       vpm: minutes ? sum(games, 'vision') / minutes : null,
       dpm: minutes ? sum(games, 'damage') / minutes : null,
       streak: streaks(games),
-      current, base,
+      rates, current, base,
       delta: current != null && base ? current - base.score : null,
+      deltaEst: !!base && !base.exact,
       last: all.length ? all[all.length - 1].end : null,
     };
     out.series = series(out, start, end, now);
@@ -272,10 +319,11 @@ function renderRace(v) {
     const b = p.base ? X(p.base.score) : x;
     const dir = p.delta == null ? 'flat' : dirOf(p.delta);
     const bar = `<div class="lane-bar ${dir}" style="left:${Math.min(x, b)}%;width:${Math.abs(x - b)}%;--c:${p.color}"></div>`;
-    const startMark = p.base ? `<div class="lane-start" style="left:${b}%" title="Inicio: ${esc(rankFull(p.base.rank))}"></div>` : '';
+    const approx = p.deltaEst ? '≈' : '';
+    const startMark = p.base ? `<div class="lane-start${p.deltaEst ? ' est' : ''}" style="left:${b}%" title="${p.deltaEst ? 'Inicio estimado' : 'Inicio'}: ${esc(rankFull(p.base.rank))}"></div>` : '';
     const onRight = dir === 'down' ? x < 22 : x <= 78;
-    const tag = p.delta == null ? '' : `<span class="lane-tag ${dir} ${onRight ? '' : 'left'}" style="left:calc(${x}% ${onRight ? '+' : '-'} 24px)">${sign(p.delta)} LP</span>`;
-    const label = `${p.name}: ${rankFull(p.rank)}${p.delta != null ? `, ${sign(p.delta)} LP desde el inicio` : ''}`;
+    const tag = p.delta == null ? '' : `<span class="lane-tag ${dir} ${onRight ? '' : 'left'}" style="left:calc(${x}% ${onRight ? '+' : '-'} 24px)">${approx}${sign(p.delta)} LP</span>`;
+    const label = `${p.name}: ${rankFull(p.rank)}${p.delta != null ? `, ${p.deltaEst ? 'unos ' : ''}${sign(p.delta)} LP desde el inicio` : ''}`;
     return `<div class="lane">${who}<div class="lane-track" role="img" aria-label="${esc(label)}">${track}${bar}${startMark}${avatar(p, '', `left:${x}%`)}${tag}</div></div>`;
   }).join('');
   box.innerHTML = axis + lanes;
@@ -289,7 +337,8 @@ function renderBoard(v) {
       ? `<span class="nowrap"><span class="tier-badge ${tierClass(r.tier)}">${esc(rankName(r))}</span><span class="lp">${r.lp} LP</span></span>
          <div class="lp-bar ${tierClass(r.tier)}"><span style="width:${tierIdx(r.tier) >= 7 ? 100 : Math.min(100, r.lp)}%"></span></div>`
       : '<span class="muted">Sin clasificar</span>';
-    const delta = p.delta == null ? '<span class="muted">—</span>' : `<span class="big ${dirOf(p.delta)}">${sign(p.delta)}</span>`;
+    const delta = p.delta == null ? '<span class="muted">—</span>'
+      : `<span class="big ${dirOf(p.delta)}" title="${p.deltaEst ? 'Estimado. ' : ''}Inicio: ${esc(rankFull(p.base.rank))}">${p.deltaEst ? '≈' : ''}${sign(p.delta)}</span>`;
     const st = p.streak.current;
     const streak = st && st.n >= 2
       ? `<span class="chip ${st.win ? 'win' : 'loss'}" title="${st.n} ${st.win ? 'victorias' : 'derrotas'} seguidas">${st.n}${st.win ? 'V' : 'D'}</span>`
@@ -307,6 +356,9 @@ function renderBoard(v) {
     </tr>`;
   }).join('');
   $('#board').innerHTML = `<thead><tr><th>#</th><th>Jugador</th><th>Rango</th><th class="r">LP vs inicio</th><th class="r">Partidas</th><th class="r">Winrate</th><th class="r">KDA</th><th>Racha</th><th>Última</th></tr></thead><tbody>${rows}</tbody>`;
+  const note = $('#board-note');
+  note.hidden = !v.players.some(p => p.deltaEst);
+  note.textContent = '≈ LP estimados. Riot no da los LP de cada partida, así que el rango de inicio se calcula deshaciendo las partidas jugadas antes del primer registro con los LP que suele ganar y perder cada jugador. Se afina solo a medida que jugáis.';
 }
 
 /* ---------- evolución ---------- */
@@ -314,6 +366,9 @@ function renderChart(v) {
   const box = $('#chart'), legend = $('#legend');
   const ps = v.order.filter(p => p.series.length);
   legend.innerHTML = ps.map(p => `<span class="legend-item" style="--c:${p.color}"><i></i>${esc(p.name)}</span>`).join('');
+  const note = $('#chart-note');
+  note.hidden = !ps.some(p => p.deltaEst);
+  note.textContent = 'Tramo discontinuo: estimado con las victorias y derrotas de cada uno, porque aún no se registraba su rango.';
   if (!ps.length) {
     box.innerHTML = '<p class="empty">La gráfica aparece cuando empiece el reto y haya rangos registrados.</p>';
     return;
@@ -362,10 +417,14 @@ function renderChart(v) {
     out.push(`<text class="g-label" x="${X(t)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === n ? 'end' : 'middle'}">${esc(fmtDate.format(t))}</text>`);
   }
   if (v.now > t0 && v.now < t1) out.push(`<line class="g-now" x1="${nowX}" x2="${nowX}" y1="${m.t}" y2="${H - m.b}"/>`);
+  const path = pts => pts.map((pt, i) => `${i ? 'L' : 'M'}${X(pt.t).toFixed(1)},${Y(pt.s).toFixed(1)}`).join('');
   for (const p of [...ps].reverse()) {
-    const d = p.series.map((pt, i) => `${i ? 'L' : 'M'}${X(pt.t).toFixed(1)},${Y(pt.s).toFixed(1)}`).join('');
-    const last = p.series[p.series.length - 1];
-    out.push(`<path class="g-line" d="${d}" style="stroke:${p.color}"/>`);
+    const pts = p.series;
+    const k = pts.reduce((lastEst, pt, i) => (pt.est ? i : lastEst), -1); // último punto estimado
+    const solid = k >= 0 ? pts.slice(k + 1) : pts;
+    const last = pts[pts.length - 1];
+    if (k >= 0) out.push(`<path class="g-line est" d="${path(pts.slice(0, k + 2))}" style="stroke:${p.color}"/>`);
+    if (solid.length >= 2) out.push(`<path class="g-line" d="${path(solid)}" style="stroke:${p.color}"/>`);
     out.push(`<circle class="g-dot" cx="${X(last.t).toFixed(1)}" cy="${Y(last.s).toFixed(1)}" r="5" style="fill:${p.color}"/>`);
   }
   out.push(`<line class="g-guide" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`);
@@ -383,12 +442,12 @@ function renderChart(v) {
     const gx = X(t);
     guide.setAttribute('x1', gx); guide.setAttribute('x2', gx); guide.setAttribute('visibility', 'visible');
     const rows = ps.map(p => {
-      let val = null;
-      for (const pt of p.series) { if (pt.t <= t) val = pt.s; else break; }
-      return { p, val };
+      let val = null, est = false;
+      for (const pt of p.series) { if (pt.t <= t) { val = pt.s; est = !!pt.est; } else break; }
+      return { p, val, est };
     }).filter(x => x.val != null).sort((a, b) => b.val - a.val);
     tip.innerHTML = `<div class="tip-date">${esc(fmtDateTime.format(t))}</div>` + rows.map(x =>
-      `<div class="tip-row"><span class="dot" style="--c:${x.p.color}"></span><span>${esc(x.p.name)}</span><span>${esc(scoreName(x.val))}</span></div>`).join('');
+      `<div class="tip-row"><span class="dot" style="--c:${x.p.color}"></span><span>${esc(x.p.name)}</span><span>${x.est ? '≈ ' : ''}${esc(scoreName(x.val))}</span></div>`).join('');
     tip.hidden = false;
     const left = (gx / W) * r.width, tw = tip.offsetWidth;
     tip.style.left = `${left + 14 + tw > r.width ? Math.max(0, left - 14 - tw) : left + 14}px`;
@@ -425,9 +484,10 @@ function renderAwards(v) {
   const movers = v.players.filter(p => p.delta != null);
   if (movers.length) {
     const up = best(movers, p => p.delta);
-    if (up.delta > 0) add('Ascensor', 'Más LP subidos desde el inicio', up, `+${up.delta} LP`, `${rankName(up.base.rank)} → ${rankName(up.rank)}`);
+    const fromTo = p => `${rankName(p.base.rank)} → ${rankName(p.rank)}${p.deltaEst ? ' (inicio estimado)' : ''}`;
+    if (up.delta > 0) add('Ascensor', 'Más LP subidos desde el inicio', up, `${up.deltaEst ? '≈' : ''}+${up.delta} LP`, fromTo(up));
     const dn = best(movers, p => -p.delta);
-    if (dn.delta < 0) add('En caída libre', 'Más LP perdidos desde el inicio', dn, `${sign(dn.delta)} LP`, `${rankName(dn.base.rank)} → ${rankName(dn.rank)}`);
+    if (dn.delta < 0) add('En caída libre', 'Más LP perdidos desde el inicio', dn, `${dn.deltaEst ? '≈' : ''}${sign(dn.delta)} LP`, fromTo(dn));
   }
   const all = played.flatMap(p => p.games.map(g => ({ p, g })));
   if (all.length) {
@@ -502,6 +562,10 @@ function renderPlayers(v) {
       ['Visión/min', p.vpm != null ? p.vpm.toFixed(2) : '—'],
       ['Daño/min', p.dpm != null ? Math.round(p.dpm) : '—'],
     ];
+    const measured = p.rates.winSamples + p.rates.lossSamples;
+    const lpSource = !measured ? 'media por defecto hasta que haya partidas registradas'
+      : `medido en ${measured} ${measured === 1 ? 'partida' : 'partidas'}${p.rates.winSamples && p.rates.lossSamples ? '' : '; el resto, media por defecto'}`;
+    const lpLine = `<p class="pcard-lp">LP por partida: <b class="up">+${p.rates.gain}</b> / <b class="down">−${p.rates.loss}</b> <span class="muted">(${esc(lpSource)})</span>${p.base ? `<br>Inicio${p.deltaEst ? ' estimado' : ''}: <b>${p.deltaEst ? '≈ ' : ''}${esc(rankFull(p.base.rank))}</b>` : ''}</p>`;
     const last10 = p.games.slice(-10);
     const form = last10.map(g => `<span class="${g.win ? 'w' : 'l'}" title="${esc(champName(g.champion))} · ${g.kills}/${g.deaths}/${g.assists}">${g.win ? 'V' : 'D'}</span>`).join('');
     const champs = champStats(p.games).slice(0, 4).map(c =>
@@ -511,6 +575,7 @@ function renderPlayers(v) {
       <div class="pcard-rank">${r ? `<span class="tier-badge ${tierClass(r.tier)}">${esc(rankName(r))}</span><span>${r.lp} LP</span>` : '<span>Sin clasificar</span>'}${season ? `<span>${esc(season)}</span>` : ''}</div>
       ${p.error ? `<p class="err">${esc(p.error)}</p>` : ''}
       <div class="stats">${stats.map(([k, val]) => `<div class="stat"><span>${k}</span><b>${esc(val)}</b></div>`).join('')}</div>
+      ${lpLine}
       ${form ? `<div><p class="sub-h">Últimas ${last10.length} (la más reciente a la derecha)</p><div class="form">${form}</div></div>` : ''}
       ${champs ? `<div><p class="sub-h">Campeones</p><div class="champ-rows">${champs}</div></div>` : ''}
       ${rolesHtml(p)}
