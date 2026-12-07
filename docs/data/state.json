@@ -4,9 +4,9 @@
   "message": "Algunos jugadores no se pudieron actualizar.",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "50b4825cd306486ac565748041b328004954dda7f3d708de30db7d1aa3611c1e",
-  "updatedAt": "2026-12-07T16:32:10Z",
-  "checkedAt": "2026-12-07T16:32:10Z"
+  "digest": "f8c7c245953538ccf6215e34de9aabeb970148ec38de43321f36986ea4d5ab34",
+  "updatedAt": "2026-12-07T16:35:10Z",
+  "checkedAt": "2026-12-07T16:35:10Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -25,6 +25,7 @@
    "startRank": null,
    "history": [],
    "frozenAt": null,
+   "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [],
    "error": null
   },
@@ -38,6 +39,7 @@
    "startRank": null,
    "history": [],
    "frozenAt": null,
+   "unrankedAt": null,
    "matches": [],
    "error": "No existe el Riot ID BodyUnity#EUW: revisa el nombre y el #TAG en config.json"
   },
@@ -51,6 +53,7 @@
    "startRank": null,
    "history": [],
    "frozenAt": null,
+   "unrankedAt": null,
    "matches": [],
    "error": "No existe el Riot ID Hectrass#EUW: revisa el nombre y el #TAG en config.json"
   },
@@ -64,6 +67,7 @@
    "startRank": null,
    "history": [],
    "frozenAt": null,
+   "unrankedAt": null,
    "matches": [],
    "error": "No existe el Riot ID NoahScissors#EUW: revisa el nombre y el #TAG en config.json"
   }
