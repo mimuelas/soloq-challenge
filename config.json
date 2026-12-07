@@ -6,6 +6,7 @@
   "players": [
     { "name": "Teno", "riotId": "SportMild#EUW" },
     { "name": "Pini", "riotId": "BodyUnity#EUW" },
-    { "name": "Hector", "riotId": "Hectrass#EUW" }
+    { "name": "Hector", "riotId": "Hectrass#EUW" },
+    { "name": "Ausini", "riotId": "NoahScissors#EUW" }
   ]
 }
