@@ -2,7 +2,7 @@ name: Actualizar reto
 
 on:
   schedule:
-    - cron: "*/20 * * * *"   # cada 20 minutos (GitHub puede retrasarlo unos minutos)
+    - cron: "7,27,47 * * * *"  # cada 20 minutos, evitando las horas en punto (GitHub va saturado y las retrasa o se las salta)
   workflow_dispatch:          # boton "Run workflow" en la pestaña Actions
   push:
     branches: [main]
