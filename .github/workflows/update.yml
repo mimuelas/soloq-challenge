@@ -20,9 +20,10 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
+      status: ${{ steps.update.outputs.status }}
+      publish: ${{ steps.check.outputs.publish }}
     steps:
       - name: Descargar el repo
         uses: actions/checkout@v5
@@ -44,23 +45,64 @@ jobs:
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Preparar Pages
-        if: steps.update.outputs.changed == 'true' || github.event_name != 'schedule'
+        id: pages
         uses: actions/configure-pages@v5
 
+      # Se publica si la web no tiene los ultimos datos (aunque fallase una publicacion anterior)
+      # o si la ejecucion no es la programada.
+      - name: Comprobar si la web esta al dia
+        id: check
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          digest() { python3 -c "import json,sys; print(json.load(sys.stdin)['meta']['digest'])" 2>/dev/null; }
+          live=$(curl -fsSL "${BASE_URL}/data/state.json?t=$(date +%s)" | digest || true)
+          here=$(digest < docs/data/state.json)
+          if [ "$live" != "$here" ] || [ "${GITHUB_EVENT_NAME}" != "schedule" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "La web ya tiene los ultimos datos."
+          fi
+
       - name: Empaquetar la web
-        if: steps.update.outputs.changed == 'true' || github.event_name != 'schedule'
+        if: steps.check.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: docs
 
+  # En un job aparte: si se publica en el mismo job en que se sube la web, a veces GitHub
+  # todavia no la encuentra ("No artifacts named github-pages").
+  deploy:
+    needs: update
+    if: needs.update.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
       - name: Publicar la web
         id: deployment
-        if: steps.update.outputs.changed == 'true' || github.event_name != 'schedule'
+        continue-on-error: true
         uses: actions/deploy-pages@v4
 
-      # Solo falla cuando el problema aparece, para no mandar un correo cada 20 minutos.
+      - name: Esperar antes de reintentar
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Publicar la web (reintento)
+        id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+
+  # Solo falla cuando el problema aparece, para no mandar un correo cada 20 minutos.
+  alert:
+    needs: update
+    if: needs.update.outputs.changed == 'true' && (needs.update.outputs.status == 'key_error' || needs.update.outputs.status == 'no_key')
+    runs-on: ubuntu-latest
+    steps:
       - name: Avisar si la API key falla
-        if: steps.update.outputs.changed == 'true' && (steps.update.outputs.status == 'key_error' || steps.update.outputs.status == 'no_key')
         run: |
           echo "::error::La API key de Riot falta, no es valida o ha caducado. Cambia el secreto RIOT_API_KEY en Settings > Secrets and variables > Actions."
           exit 1

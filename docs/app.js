@@ -128,6 +128,10 @@ function baseline(p, start, games, rates) {
     const h = before[before.length - 1];
     return { score: score(h), rank: h, exact: true, prior: [] };
   }
+  // Empezo sin rango: su punto de partida es el rango con el que se clasifico.
+  if (p.unrankedAt && hs.length && Date.parse(hs[0].t) > Date.parse(p.unrankedAt)) {
+    return { score: score(hs[0]), rank: hs[0], exact: true, prior: [], placed: Date.parse(hs[0].t) };
+  }
   const anchor = hs[0] || (score(p.rank) != null ? { ...p.rank, t: new Date().toISOString() } : null);
   if (!anchor) return null;
   const prior = games.filter(g => g.end < Date.parse(anchor.t));
@@ -151,7 +155,7 @@ function series(p, start, end, now) {
   const until = Math.min(now, end);
   if (!(until > start)) return [];
   const pts = [];
-  if (p.base) {
+  if (p.base && !p.base.placed) {
     pts.push({ t: start, s: p.base.score, est: !p.base.exact });
     let s = p.base.score;
     for (const g of p.base.prior) {
@@ -203,6 +207,7 @@ function buildView(st) {
       rates, current, base,
       delta: current != null && base ? current - base.score : null,
       deltaEst: !!base && !base.exact,
+      baseLabel: !base ? '' : base.placed ? 'Inicio (al clasificarse)' : base.exact ? 'Inicio' : 'Inicio estimado',
       last: all.length ? all[all.length - 1].end : null,
     };
     out.series = series(out, start, end, now);
@@ -320,7 +325,7 @@ function renderRace(v) {
     const dir = p.delta == null ? 'flat' : dirOf(p.delta);
     const bar = `<div class="lane-bar ${dir}" style="left:${Math.min(x, b)}%;width:${Math.abs(x - b)}%;--c:${p.color}"></div>`;
     const approx = p.deltaEst ? '≈' : '';
-    const startMark = p.base ? `<div class="lane-start${p.deltaEst ? ' est' : ''}" style="left:${b}%" title="${p.deltaEst ? 'Inicio estimado' : 'Inicio'}: ${esc(rankFull(p.base.rank))}"></div>` : '';
+    const startMark = p.base ? `<div class="lane-start${p.deltaEst ? ' est' : ''}" style="left:${b}%" title="${p.baseLabel}: ${esc(rankFull(p.base.rank))}"></div>` : '';
     const onRight = dir === 'down' ? x < 22 : x <= 78;
     const tag = p.delta == null ? '' : `<span class="lane-tag ${dir} ${onRight ? '' : 'left'}" style="left:calc(${x}% ${onRight ? '+' : '-'} 24px)">${approx}${sign(p.delta)} LP</span>`;
     const label = `${p.name}: ${rankFull(p.rank)}${p.delta != null ? `, ${p.deltaEst ? 'unos ' : ''}${sign(p.delta)} LP desde el inicio` : ''}`;
@@ -338,7 +343,7 @@ function renderBoard(v) {
          <div class="lp-bar ${tierClass(r.tier)}"><span style="width:${tierIdx(r.tier) >= 7 ? 100 : Math.min(100, r.lp)}%"></span></div>`
       : '<span class="muted">Sin clasificar</span>';
     const delta = p.delta == null ? '<span class="muted">—</span>'
-      : `<span class="big ${dirOf(p.delta)}" title="${p.deltaEst ? 'Estimado. ' : ''}Inicio: ${esc(rankFull(p.base.rank))}">${p.deltaEst ? '≈' : ''}${sign(p.delta)}</span>`;
+      : `<span class="big ${dirOf(p.delta)}" title="${p.baseLabel}: ${esc(rankFull(p.base.rank))}">${p.deltaEst ? '≈' : ''}${sign(p.delta)}</span>`;
     const st = p.streak.current;
     const streak = st && st.n >= 2
       ? `<span class="chip ${st.win ? 'win' : 'loss'}" title="${st.n} ${st.win ? 'victorias' : 'derrotas'} seguidas">${st.n}${st.win ? 'V' : 'D'}</span>`
@@ -565,7 +570,7 @@ function renderPlayers(v) {
     const measured = p.rates.winSamples + p.rates.lossSamples;
     const lpSource = !measured ? 'media por defecto hasta que haya partidas registradas'
       : `medido en ${measured} ${measured === 1 ? 'partida' : 'partidas'}${p.rates.winSamples && p.rates.lossSamples ? '' : '; el resto, media por defecto'}`;
-    const lpLine = `<p class="pcard-lp">LP por partida: <b class="up">+${p.rates.gain}</b> / <b class="down">−${p.rates.loss}</b> <span class="muted">(${esc(lpSource)})</span>${p.base ? `<br>Inicio${p.deltaEst ? ' estimado' : ''}: <b>${p.deltaEst ? '≈ ' : ''}${esc(rankFull(p.base.rank))}</b>` : ''}</p>`;
+    const lpLine = `<p class="pcard-lp">LP por partida: <b class="up">+${p.rates.gain}</b> / <b class="down">−${p.rates.loss}</b> <span class="muted">(${esc(lpSource)})</span>${p.base ? `<br>${p.baseLabel}: <b>${p.deltaEst ? '≈ ' : ''}${esc(rankFull(p.base.rank))}</b>` : ''}</p>`;
     const last10 = p.games.slice(-10);
     const form = last10.map(g => `<span class="${g.win ? 'w' : 'l'}" title="${esc(champName(g.champion))} · ${g.kills}/${g.deaths}/${g.assists}">${g.win ? 'V' : 'D'}</span>`).join('');
     const champs = champStats(p.games).slice(0, 4).map(c =>

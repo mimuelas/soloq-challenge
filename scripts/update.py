@@ -252,6 +252,9 @@ def update_player(client, routes, entry, start, end, now, budget, cache):
                 snap = {k: rank[k] for k in ("tier", "division", "lp", "wins", "losses")}
                 if not last or any(last.get(k) != v for k, v in snap.items()):
                     entry["history"].append({"t": iso(now), **snap})
+            elif not entry["history"] and not entry.get("unrankedAt"):
+                # Sin rango al empezar: su inicio sera el rango con el que se clasifique.
+                entry["unrankedAt"] = iso(now)
             entry["rank"] = rank
 
     # Las partidas de la temporada nueva ya no cuentan.
@@ -317,6 +320,7 @@ def main() -> int:
             "startRank": parse_rank(cp.get("startRank")),
             "history": list(prev.get("history", [])),
             "frozenAt": prev.get("frozenAt"),
+            "unrankedAt": prev.get("unrankedAt"),
             "matches": list(prev.get("matches", [])),
             "error": None,
         })
