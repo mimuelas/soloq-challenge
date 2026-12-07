@@ -27,8 +27,12 @@ jobs:
       status: ${{ steps.update.outputs.status }}
       publish: ${{ steps.check.outputs.publish }}
     steps:
+      # La ultima version de la rama, no la del commit que lanzo la ejecucion: si otra
+      # ejecucion acaba de guardar datos, hay que partir de ellos.
       - name: Descargar el repo
         uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Consultar la API de Riot
         id: update
@@ -43,7 +47,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/state.json
           git commit -m "Datos del reto actualizados"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
+          # Si aun asi choca, mandan los datos recien calculados.
+          git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Preparar Pages
