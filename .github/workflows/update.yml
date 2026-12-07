@@ -1,0 +1,66 @@
+name: Actualizar reto
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"   # cada 20 minutos (GitHub puede retrasarlo unos minutos)
+  workflow_dispatch:          # boton "Run workflow" en la pestaña Actions
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: soloq-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Descargar el repo
+        uses: actions/checkout@v5
+
+      - name: Consultar la API de Riot
+        id: update
+        env:
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+        run: python3 scripts/update.py
+
+      - name: Guardar los datos nuevos
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/state.json
+          git commit -m "Datos del reto actualizados"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Preparar Pages
+        if: steps.update.outputs.changed == 'true' || github.event_name != 'schedule'
+        uses: actions/configure-pages@v5
+
+      - name: Empaquetar la web
+        if: steps.update.outputs.changed == 'true' || github.event_name != 'schedule'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+
+      - name: Publicar la web
+        id: deployment
+        if: steps.update.outputs.changed == 'true' || github.event_name != 'schedule'
+        uses: actions/deploy-pages@v4
+
+      # Solo falla cuando el problema aparece, para no mandar un correo cada 20 minutos.
+      - name: Avisar si la API key falla
+        if: steps.update.outputs.changed == 'true' && (steps.update.outputs.status == 'key_error' || steps.update.outputs.status == 'no_key')
+        run: |
+          echo "::error::La API key de Riot falta, no es valida o ha caducado. Cambia el secreto RIOT_API_KEY en Settings > Secrets and variables > Actions."
+          exit 1
