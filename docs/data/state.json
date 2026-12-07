@@ -1,12 +1,12 @@
 {
  "meta": {
-  "status": "partial",
-  "message": "Algunos jugadores no se pudieron actualizar.",
+  "status": "ok",
+  "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "f165ed1106d6318c876a3ee6ddd0d29549ef5f9aa61f72c2e4b9eaac3ebc0611",
-  "updatedAt": "2026-12-07T17:00:25Z",
-  "checkedAt": "2026-12-07T17:00:25Z"
+  "digest": "60167a7bb4543157a46ceb84e31e72b6fb3e9d33ea6d7621dd45c782ad6db82a",
+  "updatedAt": "2026-12-07T17:06:40Z",
+  "checkedAt": "2026-12-07T17:06:40Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -26,7 +26,27 @@
    "history": [],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
-   "matches": [],
+   "matches": [
+    {
+     "id": "EUW1_8068956946",
+     "end": 1796663161025,
+     "duration": 1998,
+     "champion": "Naafiri",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 11,
+     "deaths": 8,
+     "assists": 17,
+     "cs": 230,
+     "vision": 20,
+     "damage": 29811,
+     "gold": 15538,
+     "multikill": 3,
+     "pentas": 0,
+     "team": 200
+    }
+   ],
    "error": null
   },
   {
@@ -64,18 +84,18 @@
    "error": null
   },
   {
-   "key": "hectrass#euw",
+   "key": "hectras#euw",
    "name": "Hector",
-   "riotId": "Hectrass#EUW",
-   "profileIconId": null,
-   "level": null,
+   "riotId": "Hectras#EUW",
+   "profileIconId": 4534,
+   "level": 29,
    "rank": null,
    "startRank": null,
    "history": [],
    "frozenAt": null,
-   "unrankedAt": null,
+   "unrankedAt": "2026-12-07T17:06:40Z",
    "matches": [],
-   "error": "No existe el Riot ID Hectrass#EUW: revisa el nombre y el #TAG en config.json"
+   "error": null
   },
   {
    "key": "noahscissors#6673",
