@@ -4,9 +4,9 @@
   "message": "Algunos jugadores no se pudieron actualizar.",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "f8c7c245953538ccf6215e34de9aabeb970148ec38de43321f36986ea4d5ab34",
-  "updatedAt": "2026-12-07T16:35:10Z",
-  "checkedAt": "2026-12-07T16:35:10Z"
+  "digest": "aed3ca602978da09ec6e6684a5d8883424ad27a7bd3fedef4c00777e9530f906",
+  "updatedAt": "2026-12-07T16:59:06Z",
+  "checkedAt": "2026-12-07T16:59:06Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -30,9 +30,9 @@
    "error": null
   },
   {
-   "key": "bodyunity#euw",
+   "key": "bodyunit#5693",
    "name": "Pini",
-   "riotId": "BodyUnity#EUW",
+   "riotId": "BodyUnit#5693",
    "profileIconId": null,
    "level": null,
    "rank": null,
@@ -41,7 +41,7 @@
    "frozenAt": null,
    "unrankedAt": null,
    "matches": [],
-   "error": "No existe el Riot ID BodyUnity#EUW: revisa el nombre y el #TAG en config.json"
+   "error": "No existe el Riot ID BodyUnit#5693: revisa el nombre y el #TAG en config.json"
   },
   {
    "key": "hectrass#euw",
@@ -58,18 +58,38 @@
    "error": "No existe el Riot ID Hectrass#EUW: revisa el nombre y el #TAG en config.json"
   },
   {
-   "key": "noahscissors#euw",
+   "key": "noahscissors#6673",
    "name": "Ausini",
-   "riotId": "NoahScissors#EUW",
-   "profileIconId": null,
-   "level": null,
+   "riotId": "NoahScissors#6673",
+   "profileIconId": 29,
+   "level": 30,
    "rank": null,
    "startRank": null,
    "history": [],
    "frozenAt": null,
-   "unrankedAt": null,
-   "matches": [],
-   "error": "No existe el Riot ID NoahScissors#EUW: revisa el nombre y el #TAG en config.json"
+   "unrankedAt": "2026-12-07T16:59:06Z",
+   "matches": [
+    {
+     "id": "EUW1_8068968214",
+     "end": 1796662189232,
+     "duration": 74,
+     "champion": "Ekko",
+     "position": "MIDDLE",
+     "win": false,
+     "remake": true,
+     "kills": 0,
+     "deaths": 0,
+     "assists": 0,
+     "cs": 0,
+     "vision": 0,
+     "damage": 460,
+     "gold": 520,
+     "multikill": 0,
+     "pentas": 0,
+     "team": 100
+    }
+   ],
+   "error": null
   }
  ]
 }
