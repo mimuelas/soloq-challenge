@@ -4,6 +4,8 @@ Web para seguir nuestro reto de soloQ en League of Legends: clasificación, LP s
 
 Los datos salen de la API de Riot cada 20 minutos con una GitHub Action, y la web se publica gratis en GitHub Pages. No hace falta tener ningún PC encendido.
 
+**Web:** https://pablotenorio6.github.io/soloq-challenge/ · **Demo con datos inventados:** https://pablotenorio6.github.io/soloq-challenge/?demo
+
 ```
 config.json             quién juega y las fechas del reto
 scripts/update.py       consulta la API de Riot y escribe docs/data/state.json
