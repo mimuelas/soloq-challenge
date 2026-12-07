@@ -4,9 +4,9 @@
   "message": "Algunos jugadores no se pudieron actualizar.",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "79910d6959fa82325b9592ebe3b455ad2305f7d590391da9385e7f7c9c7fb0cf",
-  "updatedAt": "2026-12-07T16:28:22Z",
-  "checkedAt": "2026-12-07T16:28:22Z"
+  "digest": "5f23ba3972e65b959bc2d68ced76e3574e6958bad1f8fbc05c878bec979729e0",
+  "updatedAt": "2026-12-07T16:30:51Z",
+  "checkedAt": "2026-12-07T16:30:51Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -53,6 +53,19 @@
    "frozenAt": null,
    "matches": [],
    "error": "No existe el Riot ID Hectrass#EUW: revisa el nombre y el #TAG en config.json"
+  },
+  {
+   "key": "noahscissors#euw",
+   "name": "Ausini",
+   "riotId": "NoahScissors#EUW",
+   "profileIconId": null,
+   "level": null,
+   "rank": null,
+   "startRank": null,
+   "history": [],
+   "frozenAt": null,
+   "matches": [],
+   "error": "No existe el Riot ID NoahScissors#EUW: revisa el nombre y el #TAG en config.json"
   }
  ]
 }
