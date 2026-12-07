@@ -1,12 +1,12 @@
 {
  "meta": {
-  "status": "no_key",
-  "message": "Falta la API key de Riot (secreto RIOT_API_KEY).",
+  "status": "partial",
+  "message": "Algunos jugadores no se pudieron actualizar.",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "f4b46c2954e393914fd47dbfb072218743c6d1f342b4d79cf95b7e8884f882e9",
-  "updatedAt": "2026-12-07T13:03:40Z",
-  "checkedAt": "2026-12-07T13:03:40Z"
+  "digest": "e95bce0e4b52bc9420e17e293a46072d60c0e23f8cef4e48b029fff55cf0630d",
+  "updatedAt": "2026-12-07T13:04:38Z",
+  "checkedAt": "2026-12-07T13:04:38Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -25,7 +25,7 @@
    "startRank": null,
    "history": [],
    "matches": [],
-   "error": null
+   "error": "No existe el Riot ID CambiaEsto#EUW: revisa el nombre y el #TAG en config.json"
   },
   {
    "key": "cambiaesto2#euw",
@@ -37,7 +37,7 @@
    "startRank": null,
    "history": [],
    "matches": [],
-   "error": null
+   "error": "No existe el Riot ID CambiaEsto2#EUW: revisa el nombre y el #TAG en config.json"
   },
   {
    "key": "cambiaesto3#euw",
@@ -49,7 +49,7 @@
    "startRank": null,
    "history": [],
    "matches": [],
-   "error": null
+   "error": "No existe el Riot ID CambiaEsto3#EUW: revisa el nombre y el #TAG en config.json"
   }
  ]
 }
