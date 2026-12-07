@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "ab9a60c87fb6dbda74394fbe6a5f61585bea75689f236196f798f9ba22bd36dd",
-  "updatedAt": "2026-12-07T20:30:58Z",
-  "checkedAt": "2026-12-07T20:30:58Z"
+  "digest": "6e735a682820962271adf0a491d31be71100d9eeaf06c8ee93b41eddf0896b20",
+  "updatedAt": "2026-12-07T21:38:51Z",
+  "checkedAt": "2026-12-07T21:38:51Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -369,6 +369,20 @@
      "team": 200
     }
    ],
+   "error": null
+  },
+  {
+   "key": "colorgina#1270",
+   "name": "Tostini",
+   "riotId": "ColorGina#1270",
+   "profileIconId": 29,
+   "level": 30,
+   "rank": null,
+   "startRank": null,
+   "history": [],
+   "frozenAt": null,
+   "unrankedAt": "2026-12-07T21:38:51Z",
+   "matches": [],
    "error": null
   }
  ]
