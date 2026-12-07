@@ -44,12 +44,21 @@ jobs:
         env:
           CHAIN_TOKEN: ${{ secrets.CHAIN_TOKEN }}
         run: |
-          if [ -z "${CHAIN_TOKEN}" ]; then
+          raw="${CHAIN_TOKEN}"
+          tok=$(printf '%s' "${raw}" | tr -d '[:space:]')
+          if [ -z "${tok}" ]; then
             echo "::warning::Falta el secreto CHAIN_TOKEN: la actualizacion cada 20 minutos puede quedarse en cola."
-          elif err=$(GH_TOKEN="${CHAIN_TOKEN}" gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/update.yml" --silent 2>&1); then
+          elif err=$(GH_TOKEN="${tok}" gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/update.yml" --silent 2>&1); then
             echo "CHAIN_TOKEN valido."
           else
-            echo "::warning::El secreto CHAIN_TOKEN no sirve ($(echo "${err}" | head -n 1)). Si es 401, el token no es valido o ha caducado; si es 403 o 404, le falta acceso a este repo con permiso Actions."
+            info="mide ${#tok} caracteres"
+            case "${tok}" in
+              github_pat_*) info="${info}, empieza por github_pat_" ;;
+              ghp_*) info="${info}, es un token clasico (ghp_)" ;;
+              *) info="${info}, NO empieza por github_pat_ ni ghp_" ;;
+            esac
+            [ "${#raw}" != "${#tok}" ] && info="${info}, traia espacios o saltos de linea"
+            echo "::warning::El secreto CHAIN_TOKEN no sirve ($(echo "${err}" | head -n 1); ${info}). Si es 401, el token no es valido o ha caducado; si es 403 o 404, le falta acceso a este repo con permiso Actions."
           fi
 
       - name: Guardar los datos nuevos
@@ -153,7 +162,7 @@ jobs:
             exit 0
           fi
           for i in 1 2 3; do
-            GH_TOKEN="${RUN_TOKEN}" gh workflow run update.yml --ref "${GITHUB_REF_NAME}" && exit 0
+            GH_TOKEN="$(printf '%s' "${RUN_TOKEN}" | tr -d '[:space:]')" gh workflow run update.yml --ref "${GITHUB_REF_NAME}" && exit 0
             sleep 20
           done
           echo "::error::No se pudo lanzar la siguiente actualizacion (revisa que el secreto CHAIN_TOKEN sea valido y no haya caducado). Lanza el workflow a mano para rearrancar la cadena."
