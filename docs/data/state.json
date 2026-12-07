@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "dbebd4f2cb45d4ddab1f401441f7d3e1e71f708080ba910a44b6c63ce5102715",
-  "updatedAt": "2026-12-07T21:46:05Z",
-  "checkedAt": "2026-12-07T21:46:05Z"
+  "digest": "35edc8dd1fad259b7507bc899a335511d1f41bc2f4cdd4dd533fa22f7d488aee",
+  "updatedAt": "2026-12-07T22:07:18Z",
+  "checkedAt": "2026-12-07T22:07:18Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -237,7 +237,7 @@
    "name": "Hector",
    "riotId": "Hectras#EUW",
    "profileIconId": 4534,
-   "level": 29,
+   "level": 30,
    "rank": null,
    "startRank": null,
    "history": [],
@@ -258,6 +258,25 @@
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
+    {
+     "id": "EUW1_8069401749",
+     "end": 1796680471920,
+     "duration": 691,
+     "champion": "Ekko",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 2,
+     "deaths": 0,
+     "assists": 2,
+     "cs": 94,
+     "vision": 7,
+     "damage": 3469,
+     "gold": 4611,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069059534",
      "end": 1796667762422,
