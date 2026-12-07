@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "35edc8dd1fad259b7507bc899a335511d1f41bc2f4cdd4dd533fa22f7d488aee",
-  "updatedAt": "2026-12-07T22:07:18Z",
-  "checkedAt": "2026-12-07T22:07:18Z"
+  "digest": "d60dbce8951292cd32b6b22bc52e0a686e053e79de054b1541885a4b885e5979",
+  "updatedAt": "2026-12-07T22:28:15Z",
+  "checkedAt": "2026-12-07T22:28:15Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -252,9 +252,25 @@
    "riotId": "NoahScissors#6673",
    "profileIconId": 907,
    "level": 31,
-   "rank": null,
+   "rank": {
+    "tier": "BRONZE",
+    "division": "I",
+    "lp": 37,
+    "wins": 5,
+    "losses": 0,
+    "hotStreak": true
+   },
    "startRank": null,
-   "history": [],
+   "history": [
+    {
+     "t": "2026-12-07T22:28:15Z",
+     "tier": "BRONZE",
+     "division": "I",
+     "lp": 37,
+     "wins": 5,
+     "losses": 0
+    }
+   ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
@@ -402,6 +418,25 @@
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8069412978",
+     "end": 1796682045852,
+     "duration": 1664,
+     "champion": "LeeSin",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 8,
+     "deaths": 0,
+     "assists": 10,
+     "cs": 220,
+     "vision": 13,
+     "damage": 13502,
+     "gold": 13102,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069360764",
      "end": 1796679953017,
