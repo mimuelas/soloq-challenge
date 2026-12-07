@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "61b86c9e3ef0e9693b1fa6889080787721f509ef4e52660d04ea6f2822d2b1fe",
-  "updatedAt": "2026-12-07T19:57:45Z",
-  "checkedAt": "2026-12-07T19:57:45Z"
+  "digest": "ab9a60c87fb6dbda74394fbe6a5f61585bea75689f236196f798f9ba22bd36dd",
+  "updatedAt": "2026-12-07T20:30:58Z",
+  "checkedAt": "2026-12-07T20:30:58Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -21,12 +21,47 @@
    "riotId": "SportMild#3294",
    "profileIconId": 29,
    "level": 31,
-   "rank": null,
+   "rank": {
+    "tier": "SILVER",
+    "division": "IV",
+    "lp": 97,
+    "wins": 4,
+    "losses": 1,
+    "hotStreak": false
+   },
    "startRank": null,
-   "history": [],
+   "history": [
+    {
+     "t": "2026-12-07T20:30:58Z",
+     "tier": "SILVER",
+     "division": "IV",
+     "lp": 97,
+     "wins": 4,
+     "losses": 1
+    }
+   ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8069238966",
+     "end": 1796675393249,
+     "duration": 1586,
+     "champion": "Aurora",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 10,
+     "deaths": 1,
+     "assists": 12,
+     "cs": 197,
+     "vision": 28,
+     "damage": 34533,
+     "gold": 13229,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069174395",
      "end": 1796673200895,
