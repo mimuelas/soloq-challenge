@@ -34,9 +34,17 @@ docs/                   la web (HTML, CSS y JS sin dependencias)
 
 4. **Activa Pages:** Settings → Pages → Build and deployment → Source: **GitHub Actions**.
 
-5. **Rellena `config.json`** con los jugadores y las fechas, haz commit y push. La Action se lanza sola con cada push y luego cada 20 minutos. La web queda en `https://TU_USUARIO.github.io/TU_REPO/`.
+5. **Crea el entorno `espera`:** Settings → Environments → *New environment*, nombre `espera`, marca **Wait timer** y pon `20` minutos. Es el despertador de las actualizaciones (abajo se explica).
 
-Para forzar una actualización: pestaña **Actions → Actualizar reto → Run workflow**.
+6. **Rellena `config.json`** con los jugadores y las fechas, haz commit y push. La web queda en `https://TU_USUARIO.github.io/TU_REPO/`.
+
+7. **Arranca la cadena de actualizaciones:** pestaña **Actions → Actualizar reto → Run workflow**.
+
+### Cómo se actualiza sola
+
+La programación de GitHub (cron) se retrasa o se salta muchas veces, sobre todo en repos nuevos, así que no se depende de ella. Cada ejecución lanzada a mano o por el cron acaba con un job `next` que usa el entorno `espera`: GitHub lo deja esperando 20 minutos (sin gastar máquina) y después ese job vuelve a lanzar el workflow. Así se encadenan solas. Si hay dos cadenas a la vez, solo sigue la más nueva.
+
+Los push también actualizan la web, pero no abren cadena. Para forzar una actualización, o rearrancar la cadena si alguna vez se corta, usa **Actions → Actualizar reto → Run workflow**.
 
 ## config.json
 
@@ -75,7 +83,7 @@ Para forzar una actualización: pestaña **Actions → Actualizar reto → Run w
 
 - **La key caduca o es incorrecta:** la web muestra un aviso, los datos anteriores se conservan y la Action falla una vez (GitHub te avisa por correo). Cambia el secreto `RIOT_API_KEY` y lanza el workflow a mano.
 - **Un Riot ID no existe:** sale un aviso con el nombre del jugador. Corrige `config.json`.
-- **La Action deja de ejecutarse:** GitHub puede desactivar los workflows programados en repos sin actividad. Reactívalo desde la pestaña Actions.
+- **La web deja de actualizarse:** si la cadena se corta (por ejemplo, por una caída de GitHub), la última ejecución sale en rojo y GitHub te avisa por correo. Lánzala otra vez con **Run workflow**.
 
 ## Probar en local
 

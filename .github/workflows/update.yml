@@ -1,9 +1,11 @@
 name: Actualizar reto
 
 on:
+  # El motor de verdad es el job "next" (mas abajo): cada ejecucion deja encargada la siguiente.
+  # La programacion de GitHub queda solo de respaldo, porque la retrasa o se la salta a menudo.
   schedule:
-    - cron: "7,27,47 * * * *"  # cada 20 minutos, evitando las horas en punto (GitHub va saturado y las retrasa o se las salta)
-  workflow_dispatch:          # boton "Run workflow" en la pestaña Actions
+    - cron: "7,27,47 * * * *"
+  workflow_dispatch:          # boton "Run workflow" en la pestaña Actions (tambien rearranca la cadena)
   push:
     branches: [main]
 
@@ -11,15 +13,15 @@ permissions:
   contents: write
   pages: write
   id-token: write
-
-concurrency:
-  group: soloq-update
-  cancel-in-progress: false
+  actions: write
 
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: soloq-update
+      cancel-in-progress: false
     outputs:
       changed: ${{ steps.update.outputs.changed }}
       status: ${{ steps.update.outputs.status }}
@@ -49,7 +51,7 @@ jobs:
         uses: actions/configure-pages@v5
 
       # Se publica si la web no tiene los ultimos datos (aunque fallase una publicacion anterior)
-      # o si la ejecucion no es la programada.
+      # o si viene de un push (puede haber cambios en la web).
       - name: Comprobar si la web esta al dia
         id: check
         env:
@@ -58,7 +60,7 @@ jobs:
           digest() { python3 -c "import json,sys; print(json.load(sys.stdin)['meta']['digest'])" 2>/dev/null; }
           live=$(curl -fsSL "${BASE_URL}/data/state.json?t=$(date +%s)" | digest || true)
           here=$(digest < docs/data/state.json)
-          if [ "$live" != "$here" ] || [ "${GITHUB_EVENT_NAME}" != "schedule" ]; then
+          if [ "$live" != "$here" ] || [ "${GITHUB_EVENT_NAME}" = "push" ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
@@ -78,6 +80,9 @@ jobs:
     if: needs.update.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: soloq-deploy
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
@@ -105,4 +110,31 @@ jobs:
       - name: Avisar si la API key falla
         run: |
           echo "::error::La API key de Riot falta, no es valida o ha caducado. Cambia el secreto RIOT_API_KEY en Settings > Secrets and variables > Actions."
+          exit 1
+
+  # Despertador: el entorno "espera" tiene un temporizador de 20 minutos (sin gastar maquina
+  # mientras espera). Pasado ese tiempo, este job lanza otra vez el workflow, y asi sucesivamente.
+  # Si hay varias cadenas a la vez (p. ej. tras lanzarlo a mano), sigue solo la mas nueva.
+  next:
+    needs: update
+    if: always() && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: espera
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Lanzar la siguiente actualizacion
+        run: |
+          newer=$(gh run list --workflow update.yml --limit 50 --json databaseId,event,status             -q "[.[] | select(.event != \"push\" and .status != \"completed\" and .databaseId > ${GITHUB_RUN_ID})] | length")
+          if [ "${newer}" != "0" ]; then
+            echo "Ya hay una ejecucion mas nueva que sigue la cadena."
+            exit 0
+          fi
+          for i in 1 2 3; do
+            gh workflow run update.yml --ref "${GITHUB_REF_NAME}" && exit 0
+            sleep 20
+          done
+          echo "::error::No se pudo lanzar la siguiente actualizacion. Lanza el workflow a mano para rearrancar la cadena."
           exit 1
