@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "d54679adab7ffbc8518d7889fee8171d4fa64cc70d953ab1bed28a7c5ceabae7",
-  "updatedAt": "2026-12-08T09:36:30Z",
-  "checkedAt": "2026-12-08T09:36:30Z"
+  "digest": "8f98f0a42f1927e47a3a4e6d9c7a651b9dc32935b3fd624625d0ed7572c8aae7",
+  "updatedAt": "2026-12-08T10:18:05Z",
+  "checkedAt": "2026-12-08T10:18:05Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -890,14 +890,14 @@
    "name": "Tostini",
    "riotId": "ColorGina#1270",
    "profileIconId": 29,
-   "level": 31,
+   "level": 32,
    "rank": {
     "tier": "SILVER",
-    "division": "IV",
-    "lp": 75,
-    "wins": 7,
+    "division": "III",
+    "lp": 5,
+    "wins": 8,
     "losses": 3,
-    "hotStreak": false
+    "hotStreak": true
    },
    "startRank": null,
    "history": [
@@ -948,11 +948,38 @@
      "lp": 75,
      "wins": 7,
      "losses": 3
+    },
+    {
+     "t": "2026-12-08T10:18:05Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 5,
+     "wins": 8,
+     "losses": 3
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8069713284",
+     "end": 1796724339053,
+     "duration": 2274,
+     "champion": "MonkeyKing",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 8,
+     "deaths": 2,
+     "assists": 13,
+     "cs": 252,
+     "vision": 29,
+     "damage": 32978,
+     "gold": 16836,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069702199",
      "end": 1796721795552,
