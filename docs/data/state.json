@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "4868aa4d0b0cefbde6c8aea40879704cb05c92b140908b214e8d58fe13607947",
-  "updatedAt": "2026-12-08T20:13:18Z",
-  "checkedAt": "2026-12-08T20:13:18Z"
+  "digest": "3b99aebcb49a239141cd1489f0531301143ba03abc6f87b2b9288e7b36a6f019",
+  "updatedAt": "2026-12-08T20:34:22Z",
+  "checkedAt": "2026-12-08T20:34:22Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -658,6 +658,25 @@
    "unrankedAt": "2026-12-07T17:06:40Z",
    "matches": [
     {
+     "id": "EUW1_8070330681",
+     "end": 1796761959562,
+     "duration": 1528,
+     "champion": "Nautilus",
+     "position": "UTILITY",
+     "win": true,
+     "remake": false,
+     "kills": 0,
+     "deaths": 4,
+     "assists": 9,
+     "cs": 34,
+     "vision": 62,
+     "damage": 4287,
+     "gold": 7024,
+     "multikill": 0,
+     "pentas": 0,
+     "team": 200
+    },
+    {
      "id": "EUW1_8069610720",
      "end": 1796694535111,
      "duration": 2103,
@@ -1137,9 +1156,9 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 25,
+    "lp": 15,
     "wins": 13,
-    "losses": 6,
+    "losses": 7,
     "hotStreak": false
    },
    "startRank": null,
@@ -1263,11 +1282,38 @@
      "lp": 25,
      "wins": 13,
      "losses": 6
+    },
+    {
+     "t": "2026-12-08T20:34:22Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 15,
+     "wins": 13,
+     "losses": 7
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8070301071",
+     "end": 1796761381543,
+     "duration": 1931,
+     "champion": "Qiyana",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 6,
+     "deaths": 6,
+     "assists": 3,
+     "cs": 234,
+     "vision": 35,
+     "damage": 25907,
+     "gold": 13802,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070024246",
      "end": 1796749168038,
