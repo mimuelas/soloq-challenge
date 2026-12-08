@@ -330,12 +330,13 @@ let markReady;
 const ready = new Promise(res => { markReady = res; });
 export const stateReady = () => ready;
 
-// The collector v2 writes meta.matchFiles together with stats.json, matches/ and derived/. A
-// state.json without it (a site that hasn't run the new collector yet) has none of those files:
-// pages show a friendly empty state instead of requesting files that would 404.
+// The collector v2 counts the stored matches in meta.matchFiles.stored; derive writes stats.json
+// and derived/ in the same pass, once there is at least one. Without it (a site that hasn't run the
+// new collector yet, or a pass with no key that stored nothing) there are no match files: pages
+// show a friendly empty state instead of requesting files that would 404.
 export const NO_MATCH_DATA = 'no-match-data';
 export const NO_MATCH_DATA_TEXT = 'Aún no hay partidas descargadas. Irán apareciendo solas en las próximas actualizaciones (cada 20 minutos).';
-export const matchFilesReady = () => DEMO || !!store.state?.meta?.matchFiles;
+export const matchFilesReady = () => DEMO || Number(store.state?.meta?.matchFiles?.stored) > 0;
 export function noMatchDataError() {
   const e = new Error(NO_MATCH_DATA_TEXT);
   e.code = NO_MATCH_DATA;
