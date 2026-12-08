@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.24.1",
   "demo": false,
-  "digest": "47b3117dacb911fba665c420fa5552ee0de9344cfc7e7e2118c5f836e8862121",
-  "updatedAt": "2026-12-08T21:58:09Z",
-  "checkedAt": "2026-12-08T21:58:09Z"
+  "digest": "d43ad73ce1c42b4e57698c2adf3e8aef66673fe13a27390c254616b7e895080f",
+  "updatedAt": "2026-12-08T22:19:15Z",
+  "checkedAt": "2026-12-08T22:19:15Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -419,9 +419,9 @@
    "level": 32,
    "rank": {
     "tier": "SILVER",
-    "division": "IV",
-    "lp": 95,
-    "wins": 8,
+    "division": "III",
+    "lp": 25,
+    "wins": 9,
     "losses": 3,
     "hotStreak": true
    },
@@ -482,11 +482,38 @@
      "lp": 95,
      "wins": 8,
      "losses": 3
+    },
+    {
+     "t": "2026-12-08T22:19:15Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 25,
+     "wins": 9,
+     "losses": 3
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8070458335",
+     "end": 1796767616901,
+     "duration": 1817,
+     "champion": "Khazix",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 7,
+     "deaths": 3,
+     "assists": 6,
+     "cs": 266,
+     "vision": 25,
+     "damage": 20151,
+     "gold": 14873,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070026059",
      "end": 1796748805830,
@@ -798,9 +825,9 @@
    "level": 32,
    "rank": {
     "tier": "SILVER",
-    "division": "III",
-    "lp": 87,
-    "wins": 14,
+    "division": "II",
+    "lp": 17,
+    "wins": 15,
     "losses": 2,
     "hotStreak": true
    },
@@ -901,11 +928,38 @@
      "lp": 87,
      "wins": 14,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T22:19:15Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 17,
+     "wins": 15,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
+    {
+     "id": "EUW1_8070455097",
+     "end": 1796767871024,
+     "duration": 2357,
+     "champion": "Ekko",
+     "position": "MIDDLE",
+     "win": true,
+     "remake": false,
+     "kills": 2,
+     "deaths": 6,
+     "assists": 3,
+     "cs": 332,
+     "vision": 23,
+     "damage": 15020,
+     "gold": 15196,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070366179",
      "end": 1796764047534,
