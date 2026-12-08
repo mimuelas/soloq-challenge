@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.24.1",
   "demo": false,
-  "digest": "3c7d91e503c96d4b5c64901ea8d9aeba1623fc9e567fcf4a08ea3d8d1e4402fb",
-  "updatedAt": "2026-12-08T23:01:01Z",
-  "checkedAt": "2026-12-08T23:01:01Z"
+  "digest": "c334b3d727559aa83f2639b601fc4121b439291bfcf1900784904c68d6234efc",
+  "updatedAt": "2026-12-08T23:22:13Z",
+  "checkedAt": "2026-12-08T23:22:13Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -22,10 +22,10 @@
    "profileIconId": 29,
    "level": 32,
    "rank": {
-    "tier": "SILVER",
-    "division": "I",
-    "lp": 87,
-    "wins": 14,
+    "tier": "GOLD",
+    "division": "IV",
+    "lp": 17,
+    "wins": 15,
     "losses": 2,
     "hotStreak": true
    },
@@ -126,11 +126,38 @@
      "lp": 87,
      "wins": 14,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T23:22:13Z",
+     "tier": "GOLD",
+     "division": "IV",
+     "lp": 17,
+     "wins": 15,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8070545171",
+     "end": 1796771753529,
+     "duration": 2115,
+     "champion": "Aurora",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 4,
+     "deaths": 8,
+     "assists": 8,
+     "cs": 227,
+     "vision": 34,
+     "damage": 31340,
+     "gold": 13436,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070493168",
      "end": 1796768914634,
@@ -789,9 +816,9 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 55,
+    "lp": 45,
     "wins": 3,
-    "losses": 2,
+    "losses": 3,
     "hotStreak": false
    },
    "startRank": null,
@@ -803,11 +830,38 @@
      "lp": 55,
      "wins": 3,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T23:22:13Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 45,
+     "wins": 3,
+     "losses": 3
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:06:40Z",
    "matches": [
+    {
+     "id": "EUW1_8070550754",
+     "end": 1796770947613,
+     "duration": 1444,
+     "champion": "Braum",
+     "position": "UTILITY",
+     "win": false,
+     "remake": false,
+     "kills": 0,
+     "deaths": 7,
+     "assists": 6,
+     "cs": 32,
+     "vision": 64,
+     "damage": 5771,
+     "gold": 6078,
+     "multikill": 0,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070480283",
      "end": 1796769204959,
@@ -1418,9 +1472,9 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 65,
+    "lp": 55,
     "wins": 15,
-    "losses": 8,
+    "losses": 9,
     "hotStreak": false
    },
    "startRank": null,
@@ -1576,11 +1630,38 @@
      "lp": 65,
      "wins": 15,
      "losses": 8
+    },
+    {
+     "t": "2026-12-08T23:22:13Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 55,
+     "wins": 15,
+     "losses": 9
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8070550174",
+     "end": 1796771154255,
+     "duration": 1255,
+     "champion": "Qiyana",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 1,
+     "deaths": 4,
+     "assists": 2,
+     "cs": 147,
+     "vision": 10,
+     "damage": 8422,
+     "gold": 7760,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070489296",
      "end": 1796769297297,
