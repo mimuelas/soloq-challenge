@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "2ff111754416f474f2eed55061c0ab60c1c69d9de2a00aade2f7997fccf5f856",
-  "updatedAt": "2026-12-08T01:36:59Z",
-  "checkedAt": "2026-12-08T01:36:59Z"
+  "digest": "1fed471f2c14c3658b73bf7dae30274894c7d84d37564f604fd657d53e271550",
+  "updatedAt": "2026-12-08T01:57:51Z",
+  "checkedAt": "2026-12-08T01:57:51Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -20,12 +20,12 @@
    "name": "Teno",
    "riotId": "SportMild#3294",
    "profileIconId": 29,
-   "level": 31,
+   "level": 32,
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 47,
-    "wins": 9,
+    "lp": 77,
+    "wins": 10,
     "losses": 1,
     "hotStreak": true
    },
@@ -78,11 +78,38 @@
      "lp": 47,
      "wins": 9,
      "losses": 1
+    },
+    {
+     "t": "2026-12-08T01:57:51Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 77,
+     "wins": 10,
+     "losses": 1
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8069610489",
+     "end": 1796693838844,
+     "duration": 1903,
+     "champion": "Akali",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 18,
+     "deaths": 5,
+     "assists": 4,
+     "cs": 229,
+     "vision": 19,
+     "damage": 43100,
+     "gold": 16740,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069586591",
      "end": 1796691667827,
@@ -285,10 +312,10 @@
    "rank": {
     "tier": "BRONZE",
     "division": "I",
-    "lp": 85,
+    "lp": 75,
     "wins": 4,
-    "losses": 2,
-    "hotStreak": true
+    "losses": 3,
+    "hotStreak": false
    },
    "startRank": null,
    "history": [
@@ -307,11 +334,38 @@
      "lp": 85,
      "wins": 4,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T01:57:51Z",
+     "tier": "BRONZE",
+     "division": "I",
+     "lp": 75,
+     "wins": 4,
+     "losses": 3
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8069598300",
+     "end": 1796694137039,
+     "duration": 1899,
+     "champion": "Chogath",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 11,
+     "deaths": 3,
+     "assists": 6,
+     "cs": 248,
+     "vision": 31,
+     "damage": 21498,
+     "gold": 15098,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069574350",
      "end": 1796691831777,
@@ -440,7 +494,27 @@
    "history": [],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:06:40Z",
-   "matches": [],
+   "matches": [
+    {
+     "id": "EUW1_8069610720",
+     "end": 1796694535111,
+     "duration": 2103,
+     "champion": "Sett",
+     "position": "TOP",
+     "win": false,
+     "remake": false,
+     "kills": 3,
+     "deaths": 9,
+     "assists": 12,
+     "cs": 167,
+     "vision": 36,
+     "damage": 23513,
+     "gold": 11658,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    }
+   ],
    "error": null
   },
   {
