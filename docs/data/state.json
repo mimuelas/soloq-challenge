@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "210e12eb51511c1037bb90ac59c787418f0a1c1833084c0c71bc9e135e7606c3",
-  "updatedAt": "2026-12-08T00:13:22Z",
-  "checkedAt": "2026-12-08T00:13:22Z"
+  "digest": "2ae91faafdf0cbd5f0ac4edc5d92fcbf37a3f6111032b77c32d16af3b2873160",
+  "updatedAt": "2026-12-08T00:34:16Z",
+  "checkedAt": "2026-12-08T00:34:16Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -23,9 +23,9 @@
    "level": 31,
    "rank": {
     "tier": "SILVER",
-    "division": "III",
-    "lp": 87,
-    "wins": 7,
+    "division": "II",
+    "lp": 17,
+    "wins": 8,
     "losses": 1,
     "hotStreak": true
    },
@@ -62,11 +62,38 @@
      "lp": 87,
      "wins": 7,
      "losses": 1
+    },
+    {
+     "t": "2026-12-08T00:34:16Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 17,
+     "wins": 8,
+     "losses": 1
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8069565099",
+     "end": 1796689318938,
+     "duration": 730,
+     "champion": "Aurora",
+     "position": "MIDDLE",
+     "win": true,
+     "remake": false,
+     "kills": 4,
+     "deaths": 1,
+     "assists": 2,
+     "cs": 90,
+     "vision": 3,
+     "damage": 6780,
+     "gold": 5410,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069532752",
      "end": 1796688337453,
@@ -228,12 +255,47 @@
    "riotId": "BodyUnity#5693",
    "profileIconId": 29,
    "level": 31,
-   "rank": null,
+   "rank": {
+    "tier": "BRONZE",
+    "division": "I",
+    "lp": 55,
+    "wins": 3,
+    "losses": 2,
+    "hotStreak": true
+   },
    "startRank": null,
-   "history": [],
+   "history": [
+    {
+     "t": "2026-12-08T00:34:16Z",
+     "tier": "BRONZE",
+     "division": "I",
+     "lp": 55,
+     "wins": 3,
+     "losses": 2
+    }
+   ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8069560461",
+     "end": 1796689429978,
+     "duration": 1876,
+     "champion": "Khazix",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 27,
+     "deaths": 3,
+     "assists": 5,
+     "cs": 246,
+     "vision": 27,
+     "damage": 61545,
+     "gold": 20154,
+     "multikill": 3,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069038062",
      "end": 1796667010620,
@@ -336,8 +398,8 @@
    "rank": {
     "tier": "BRONZE",
     "division": "I",
-    "lp": 57,
-    "wins": 6,
+    "lp": 87,
+    "wins": 7,
     "losses": 1,
     "hotStreak": false
    },
@@ -366,11 +428,38 @@
      "lp": 57,
      "wins": 6,
      "losses": 1
+    },
+    {
+     "t": "2026-12-08T00:34:16Z",
+     "tier": "BRONZE",
+     "division": "I",
+     "lp": 87,
+     "wins": 7,
+     "losses": 1
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
+    {
+     "id": "EUW1_8069545875",
+     "end": 1796688991548,
+     "duration": 1954,
+     "champion": "Ekko",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 15,
+     "deaths": 4,
+     "assists": 4,
+     "cs": 272,
+     "vision": 45,
+     "damage": 28849,
+     "gold": 18555,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069509281",
      "end": 1796686726298,
