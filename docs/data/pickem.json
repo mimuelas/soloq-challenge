@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "closesAt": "2026-12-13T23:59:59+01:00",
+  "revealed": false,
+  "players": [
+    {
+      "key": "sportmild#3294",
+      "name": "Teno"
+    },
+    {
+      "key": "bodyunity#5693",
+      "name": "Pini"
+    },
+    {
+      "key": "hectras#euw",
+      "name": "Hector"
+    },
+    {
+      "key": "noahscissors#6673",
+      "name": "Ausini"
+    },
+    {
+      "key": "joinjesus#4825",
+      "name": "Miguelo"
+    },
+    {
+      "key": "colorgina#1270",
+      "name": "Tostini"
+    }
+  ],
+  "duels": [
+    {
+      "id": "teno-pini",
+      "a": "sportmild#3294",
+      "b": "bodyunity#5693",
+      "metric": "lp",
+      "label": "Más LP ganados en el reto"
+    },
+    {
+      "id": "hector-ausini",
+      "a": "hectras#euw",
+      "b": "noahscissors#6673",
+      "metric": "games",
+      "label": "Más partidas jugadas"
+    },
+    {
+      "id": "miguelo-tostini",
+      "a": "joinjesus#4825",
+      "b": "colorgina#1270",
+      "metric": "kda",
+      "label": "Mejor KDA"
+    }
+  ]
+}

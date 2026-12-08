@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "title": "Normas del reto",
+  "intro": "Seis jugadores y un mes de soloQ en EUW. Gana quien esté más alto cuando acabe el reto.",
+  "start": "2026-12-07T17:00:00+01:00",
+  "end": "2027-01-08T23:59:00+01:00",
+  "timezone": "Europe/Madrid",
+  "rules": [
+    {
+      "title": "Fechas",
+      "text": "El reto empieza el lunes 7 de diciembre de 2026 a las 17:00 y acaba el viernes 8 de enero de 2027 a las 23:59, hora de España. Solo cuentan las partidas que terminan dentro de esas fechas."
+    },
+    {
+      "title": "Solo cuenta la soloQ",
+      "text": "Únicamente las partidas de clasificatoria solo/dúo. Normales, flex, ARAM y cualquier otra cola no suman ni restan."
+    },
+    {
+      "title": "Pantalla compartida en Discord",
+      "text": "Cada partida del reto se juega compartiendo pantalla en el Discord del grupo."
+    },
+    {
+      "title": "Gana el más alto",
+      "text": "Manda el rango y los LP al acabar el reto. En la portada se ve la clasificación en cada momento."
+    }
+  ],
+  "punishment": {
+    "title": "Castigo al último",
+    "text": "Por decidir. El último de la clasificación va marcado en la portada."
+  }
+}
