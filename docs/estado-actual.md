@@ -1,0 +1,43 @@
+# Estado actual
+
+Actualizado: 08/12/2026.
+
+## Dónde estamos
+
+- Fork de `pablotenorio6/soloq-challenge` con el plan de la web profesional **aprobado por el usuario el 08/12/2026**. Reto: 07/12 17:00 → 08/01/2027 23:59. Objetivo: todo en la web antes del 20-22/12.
+- Hechos los cimientos: `CLAUDE.md`, este archivo, `knowledge/`, tests (`tests/test_update.py`), `scripts/check.py` y el seguro `SOLOQ_CHAIN` en `.github/workflows/update.yml`.
+- El código de la web y del recolector sigue siendo el de Pablo, sin cambios funcionales.
+- En el fork la variable `SOLOQ_CHAIN=off` ya está puesta, pero la Action sigue sin activar: sin Pages y sin secreto `RIOT_API_KEY`. La web de pruebas (`https://mimuelas.github.io/soloq-challenge/`) no existe todavía.
+
+## Decisiones del usuario (08/12)
+
+- Web estática sin backend ni framework; única excepción, el voto del pickem (Supabase) mientras estén abiertas las apuestas.
+- «Reproducir la partida» = recreación en el minimapa desde la timeline (Riot no da vídeo).
+- Fuera: enlaces a op.gg, clips y vídeo.
+- Pickem: se vota desde la web con código personal; votan los 6 jugadores y el resto del grupo (6 códigos con nombre + 6 de sobra sin nombre); **cierre el viernes 11/12/2026 a las 23:59** (hora de España); hasta el cierre se ve quién ha votado pero no qué; al cierre, volcado a `docs/data/picks.json`.
+- Normas: las que hay (fechas, solo soloQ, compartir pantalla en Discord) y castigo al último «por decidir».
+- Clave de Riot: el usuario le pregunta a Pablo por WhatsApp qué clave tiene y le pide permisos de colaborador; si es de 24 h, la personal la pide Pablo.
+- A Pablo todo le llega por PR, fase a fase, con el OK del usuario en cada uno.
+
+## Plan (unidades del pipeline, en este orden)
+
+| # | Unidad | Qué deja |
+|---|---|---|
+| u1 | Esqueleto de páginas + normas | `docs/js/` con router por hash y navegación; `app.js` como módulo de portada sin cambiar lo que pinta; página `#/normas` |
+| u2 | Pickem | Proyecto Supabase, `supabase/schema.sql`, página `#/pickem` (votar con código, quién ha votado, destape y puntos tras el cierre), script de volcado a `docs/data/picks.json` |
+| u3 | Estadísticas con lo que ya hay | Oro/min, pentas, premios nuevos, por rol, cara a cara, LP y partidas por día; solo web |
+| u4 | Recolector v2 | Paquete `scripts/soloq/` (`riot`, `ingest`), `matches/<id>.json` y `timelines/<id>.json` con `schema`, relleno de las ya jugadas, la Action guarda `docs/data/` entero, tamaños reales medidos |
+| u5 | Cálculos y nota | `derive.py` (rival de línea, diferencias a 10/15, mapas de muertes, agregados), `score.py` (nota 0-10, MVP/ACE), `stats.json`, datos de demo v2 |
+| u6 | Historial y detalle | `#/partidas` con filtros y `#/partida/<id>` con Resumen · Estadísticas · Gráficas |
+| u7 | Ficha a fondo | `#/jugador/<clave>`: todas las estadísticas, por campeón y rol, mapa de muertes, tendencias, premios nuevos, explicación de la nota |
+| u8 | Reproductor | Pestaña Reproductor en la partida: minimapa, eventos, barra de tiempo, velocidades, gráfica de oro sincronizada |
+| u9 | Jugando ahora | `live.py` (spectator-v5) y etiqueta en portada con «visto hace X min» |
+| u10 | Repaso y PRs | Repaso en móvil, README, ramas limpias desde `upstream/main` listas para los PR (sin abrirlos) |
+
+Detalle de cada pantalla y del catálogo de estadísticas: plan aprobado (`~/.claude/harness/orq/personal/soloq-plan-web-profesional/plan.md`). Estado de ejecución: `~/.claude/harness/pipeline/soloq-challenge/`.
+
+## Pendiente
+
+- **Usuario**: mandar a Pablo el WhatsApp (clave y permisos) y contar qué responde; repartir los códigos del pickem cuando existan; decidir el castigo; OK a cada PR.
+- **Clave de pruebas**: hace falta una clave de desarrollo de Riot (24 h) para u4 en adelante y para activar la web de pruebas del fork (Pages + workflow + secreto). Mientras no haya web de pruebas pública, el pickem solo se puede votar cuando esté en la de Pablo: con el cierre el 11/12, o se activa la del fork o el PR 1 tiene que entrar el 09-10/12.
+- **Sin confirmar hasta tener partidas reales**: frame cada 60 s y posición en kills/torres/monstruos de la timeline, tamaños de archivo, y que spectator-v5 responda con la clave.
