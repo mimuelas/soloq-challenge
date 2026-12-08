@@ -14,6 +14,50 @@ docs/                   la web (HTML, CSS y JS sin dependencias)
 .github/workflows/      la Action que actualiza y publica cada 20 minutos
 ```
 
+Y lo que se añadió después (web v2):
+
+```
+scripts/soloq/          recolector v2: cliente de Riot, descarga de partidas, cálculos, nota y «jugando ahora»
+scripts/derive.py       rehace a mano los cálculos (derived/ y stats.json) sin pedir nada a Riot
+scripts/import_picks.py importa las apuestas del pickem a docs/data/picks.json
+scripts/check.py        tests y comprobación del JS
+docs/js/                las páginas de la web (módulos JS, sin dependencias)
+tests/                  tests del recolector, los cálculos y el pickem
+```
+
+## Páginas de la web
+
+| Dirección | Qué hay |
+|---|---|
+| `#/` | Portada: escalada, clasificación (con quién está jugando ahora), hoy, evolución, premios, partidas por día, cara a cara, últimas partidas y fichas. |
+| `#/partidas` | Historial de todas las partidas del reto, con filtros por jugador, campeón, rol y resultado (los filtros van en el enlace, se pueden compartir). |
+| `#/partida/<id>` | Una partida: resumen de los dos equipos, estadísticas, gráficas y reproductor de la partida en el minimapa. |
+| `#/jugador/<clave>` | Ficha de un jugador: todas sus estadísticas comparadas con el grupo, por campeón y por rol, mapa de dónde mata y dónde muere, tendencias y nota de cada partida. |
+| `#/pickem` | Apuestas del reto: orden final, último y tres duelos. |
+| `#/normas` | Normas del reto (salen de `docs/data/rules.json`). |
+| `#/nota` | Cómo se calcula la nota de cada partida (0 a 10), el MVP y el ACE. |
+
+## De dónde salen los datos
+
+En cada pasada (cada 20 minutos), `scripts/update.py`:
+
+1. Lee el rango y las partidas de cada jugador, como siempre, y escribe `docs/data/state.json`.
+2. Descarga cada partida del reto entera y su línea de tiempo (hasta 20 por pasada, para no pasarse del límite de Riot) en `docs/data/matches/<id>.json` y `docs/data/timelines/<id>.json`. No se guarda el PUUID.
+3. Calcula, solo con lo ya descargado, `docs/data/derived/<id>.json` (rival de línea, diferencias a los 10 y 15 minutos, nota, MVP y ACE…) y `docs/data/stats.json` (los totales por jugador, campeón y rol, mapas, tendencias y una fila por partida para el historial).
+4. Mira quién está en partida en ese momento (`live` en `state.json`). `SOLOQ_LIVE=off` lo apaga.
+
+Todo sale de la API de Riot y de Data Dragon (iconos y nombres). Si se cambia un cálculo, `python scripts/derive.py` lo rehace sin pedir nada a Riot.
+
+## Pickem: recoger las apuestas
+
+Cada uno rellena `#/pickem`, pulsa «Copiar apuesta» y manda el texto por privado a un organizador. El organizador:
+
+1. Hace `git pull` y pega los mensajes recibidos en un `.txt` fuera del repo (vale el chat entero).
+2. Antes del cierre: `python scripts/import_picks.py C:/ruta/apuestas.txt --before-close`. Después del cierre, sin `--before-close`. Con `--dry-run` ve el resultado sin escribir nada.
+3. Hace commit y push de `docs/data/picks.json` y `docs/data/pickem.json`. Se puede importar por tandas: cada importación se junta con lo que ya había (una apuesta por nombre, gana la última).
+
+El cierre, los jugadores y los duelos están en `docs/data/pickem.json`.
+
 ## Puesta en marcha
 
 1. **Crea un repositorio público en GitHub** y sube esta carpeta. Tiene que ser público: GitHub Pages es gratis en repos públicos y ahí los minutos de Actions no tienen límite.
@@ -96,6 +140,14 @@ python -m http.server 8000 --directory docs
 ```
 
 Abre http://localhost:8000. Con http://localhost:8000/?demo ves la web con datos inventados.
+
+Para ver la web sin pedir nada a Riot basta con el servidor (`python -m http.server 8000 --directory docs`) y `?demo`: la demo trae sus propias partidas en `docs/data/demo/` (las genera `python scripts/demo_data.py`).
+
+Antes de subir un cambio, los checks (tests y comprobación del JS; el JS necesita Node instalado):
+
+```powershell
+python scripts/check.py
+```
 
 ---
 
