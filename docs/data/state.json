@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.24.1",
   "demo": false,
-  "digest": "26879b0c54385314c28aa07d65a2bdc931f45a1cbd9bdb07349cdb3cee87fa60",
-  "updatedAt": "2026-12-08T21:37:16Z",
-  "checkedAt": "2026-12-08T21:37:16Z"
+  "digest": "47b3117dacb911fba665c420fa5552ee0de9344cfc7e7e2118c5f836e8862121",
+  "updatedAt": "2026-12-08T21:58:09Z",
+  "checkedAt": "2026-12-08T21:58:09Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -1275,9 +1275,9 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 45,
+    "lp": 35,
     "wins": 14,
-    "losses": 7,
+    "losses": 8,
     "hotStreak": false
    },
    "startRank": null,
@@ -1417,11 +1417,38 @@
      "lp": 45,
      "wins": 14,
      "losses": 7
+    },
+    {
+     "t": "2026-12-08T21:58:09Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 35,
+     "wins": 14,
+     "losses": 8
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8070444693",
+     "end": 1796766810162,
+     "duration": 2032,
+     "champion": "MonkeyKing",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 4,
+     "deaths": 3,
+     "assists": 7,
+     "cs": 229,
+     "vision": 33,
+     "damage": 14597,
+     "gold": 12546,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070354350",
      "end": 1796764330175,
