@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "note": "Demo data for ?demo (invented bets). Dates are shifted by the page.",
-  "closesAt": "2026-12-11T22:59:59Z",
+  "closesAt": "2026-12-13T22:59:59Z",
   "voterCount": 12,
   "players": [
     {

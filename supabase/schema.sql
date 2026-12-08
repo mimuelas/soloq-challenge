@@ -22,17 +22,17 @@
 -- a separate INSERT file with their hashes, kept outside the repo.
 
 -- ---------------------------------------------------------------------------
--- Deadline: Friday 11/12/2026 23:59:59, Spain time (CET, UTC+1).
+-- Deadline: Sunday 13/12/2026 23:59:59, Spain time (CET, UTC+1).
 -- ---------------------------------------------------------------------------
 create or replace function public.pickem_closes_at()
 returns timestamptz
 language sql
 immutable
 set search_path = ''
-as $$ select timestamptz '2026-12-11 23:59:59+01' $$;
+as $$ select timestamptz '2026-12-13 23:59:59+01' $$;
 
 comment on function public.pickem_closes_at() is
-  'Pickem deadline (2026-12-11 23:59:59 Europe/Madrid). Bets are accepted only before it; contents are revealed only from it.';
+  'Pickem deadline (2026-12-13 23:59:59 Europe/Madrid). Bets are accepted only before it; contents are revealed only from it.';
 
 -- ---------------------------------------------------------------------------
 -- Tables

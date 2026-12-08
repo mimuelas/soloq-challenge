@@ -3,7 +3,7 @@
 ## Diseño y por qué
 
 - Única pieza con servicio externo: un proyecto gratuito de Supabase, solo mientras está abierta la votación. Al cierre se vuelca a `docs/data/picks.json` y la web deja de llamarlo. (decisión del usuario, 08/12/2026)
-- Cierre: viernes 11/12/2026 23:59 hora de España = `2026-12-11T23:59:59+01:00`. Vive en `public.pickem_closes_at()` (lo compara el servidor con su reloj) y, para la web, en `docs/data/pickem.json` → `closesAt`. (brief u2, 08/12/2026)
+- Cierre: domingo 13/12/2026 23:59 hora de España = `2026-12-13T23:59:59+01:00` (el usuario lo movió del viernes 11/12 el 08/12/2026). Vive en `public.pickem_closes_at()` (lo compara el servidor con su reloj) y, para la web, en `docs/data/pickem.json` → `closesAt`. (brief u2, 08/12/2026)
 - La web solo lleva la URL del proyecto y la clave pública (anon o publishable). Las tablas tienen RLS sin políticas y sin privilegios para `anon`/`authenticated`: todo pasa por 4 funciones `security definer` con `search_path = ''`: `pickem_status`, `pickem_submit`, `pickem_mine`, `pickem_reveal`. (`supabase/schema.sql`, 08/12/2026)
 - Los códigos no se guardan: solo `sha256(sal || código normalizado)` con sal aleatoria por votante. Se usa `sha256()` nativo de Postgres (11+), sin `pgcrypto`. Códigos de 8 caracteres de un alfabeto de 31 sin 0/O/1/I/L (~40 bits): adivinar uno a través de la API no es viable. (`scripts/pickem_codes.py`, 08/12/2026)
 - Normalización igual en SQL y Python: mayúsculas y solo letras y dígitos ASCII, así `abcd 2345` = `ABCD-2345`. (tests y prueba en Postgres 18 local, 08/12/2026)

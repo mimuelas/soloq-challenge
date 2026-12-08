@@ -9,7 +9,7 @@
 import { esc, store, DEMO, loadJson, rankName, sign } from './shared.js';
 
 const ROUTE = 'pickem';
-const DEFAULT_CLOSES_AT = '2026-12-11T23:59:59+01:00';
+const DEFAULT_CLOSES_AT = '2026-12-13T23:59:59+01:00';
 const FORCE_CLOSED = DEMO && new URLSearchParams(location.search).get('pickem') === 'cerrado';
 
 // Scoring, explained on the page.

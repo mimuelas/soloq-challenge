@@ -24,7 +24,7 @@ def reveal(**bet_overrides) -> dict:
         "votedAt": "2026-12-10T20:00:00+00:00",
     }
     bet.update(bet_overrides)
-    return {"closesAt": "2026-12-11T22:59:59+00:00", "players": PLAYERS, "duels": DUELS, "bets": [bet]}
+    return {"closesAt": "2026-12-13T22:59:59+00:00", "players": PLAYERS, "duels": DUELS, "bets": [bet]}
 
 
 class ExportPicksTest(unittest.TestCase):
