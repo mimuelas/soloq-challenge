@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "3b99aebcb49a239141cd1489f0531301143ba03abc6f87b2b9288e7b36a6f019",
-  "updatedAt": "2026-12-08T20:34:22Z",
-  "checkedAt": "2026-12-08T20:34:22Z"
+  "digest": "48bfd2a4e45d42f7ab5f5219848fc77c668272ccb94d4dce731b3a30f4b9e147",
+  "updatedAt": "2026-12-08T20:55:11Z",
+  "checkedAt": "2026-12-08T20:55:11Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -23,9 +23,9 @@
    "level": 32,
    "rank": {
     "tier": "SILVER",
-    "division": "II",
-    "lp": 97,
-    "wins": 11,
+    "division": "I",
+    "lp": 27,
+    "wins": 12,
     "losses": 2,
     "hotStreak": false
    },
@@ -102,11 +102,38 @@
      "lp": 97,
      "wins": 11,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T20:55:11Z",
+     "tier": "SILVER",
+     "division": "I",
+     "lp": 27,
+     "wins": 12,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8070338803",
+     "end": 1796762791371,
+     "duration": 1948,
+     "champion": "Naafiri",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 10,
+     "deaths": 4,
+     "assists": 5,
+     "cs": 264,
+     "vision": 26,
+     "damage": 26880,
+     "gold": 16534,
+     "multikill": 3,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070105059",
      "end": 1796752789505,
