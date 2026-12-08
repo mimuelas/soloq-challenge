@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "4d635fc7a5cd44541ca6a397aa356a5bb663b0751ebc45369fa785dc72264c4e",
-  "updatedAt": "2026-12-08T00:55:05Z",
-  "checkedAt": "2026-12-08T00:55:05Z"
+  "digest": "023294b4ddd017f8020aa57ca005fa47d9a87756d5c0a70648be7936b33bba3f",
+  "updatedAt": "2026-12-08T01:16:02Z",
+  "checkedAt": "2026-12-08T01:16:02Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -24,8 +24,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 17,
-    "wins": 8,
+    "lp": 47,
+    "wins": 9,
     "losses": 1,
     "hotStreak": true
    },
@@ -70,11 +70,38 @@
      "lp": 17,
      "wins": 8,
      "losses": 1
+    },
+    {
+     "t": "2026-12-08T01:16:02Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 47,
+     "wins": 9,
+     "losses": 1
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8069586591",
+     "end": 1796691667827,
+     "duration": 1859,
+     "champion": "Aurora",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 13,
+     "deaths": 7,
+     "assists": 4,
+     "cs": 233,
+     "vision": 25,
+     "damage": 43441,
+     "gold": 15903,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069565099",
      "end": 1796689318938,
@@ -258,8 +285,8 @@
    "rank": {
     "tier": "BRONZE",
     "division": "I",
-    "lp": 55,
-    "wins": 3,
+    "lp": 85,
+    "wins": 4,
     "losses": 2,
     "hotStreak": true
    },
@@ -272,11 +299,38 @@
      "lp": 55,
      "wins": 3,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T01:16:02Z",
+     "tier": "BRONZE",
+     "division": "I",
+     "lp": 85,
+     "wins": 4,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8069574350",
+     "end": 1796691831777,
+     "duration": 1914,
+     "champion": "Akali",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 11,
+     "deaths": 4,
+     "assists": 13,
+     "cs": 184,
+     "vision": 24,
+     "damage": 39838,
+     "gold": 13544,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069560461",
      "end": 1796689429978,
@@ -396,10 +450,10 @@
    "profileIconId": 907,
    "level": 31,
    "rank": {
-    "tier": "BRONZE",
-    "division": "I",
-    "lp": 87,
-    "wins": 7,
+    "tier": "SILVER",
+    "division": "IV",
+    "lp": 17,
+    "wins": 8,
     "losses": 1,
     "hotStreak": false
    },
@@ -436,11 +490,38 @@
      "lp": 87,
      "wins": 7,
      "losses": 1
+    },
+    {
+     "t": "2026-12-08T01:16:02Z",
+     "tier": "SILVER",
+     "division": "IV",
+     "lp": 17,
+     "wins": 8,
+     "losses": 1
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
+    {
+     "id": "EUW1_8069579045",
+     "end": 1796691623346,
+     "duration": 1871,
+     "champion": "Ekko",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 22,
+     "deaths": 3,
+     "assists": 9,
+     "cs": 237,
+     "vision": 25,
+     "damage": 37720,
+     "gold": 17873,
+     "multikill": 3,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069545875",
      "end": 1796688991548,
@@ -656,10 +737,10 @@
    "profileIconId": 29,
    "level": 31,
    "rank": {
-    "tier": "BRONZE",
-    "division": "I",
-    "lp": 95,
-    "wins": 4,
+    "tier": "SILVER",
+    "division": "IV",
+    "lp": 25,
+    "wins": 5,
     "losses": 2,
     "hotStreak": false
    },
@@ -680,11 +761,38 @@
      "lp": 95,
      "wins": 4,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T01:16:02Z",
+     "tier": "SILVER",
+     "division": "IV",
+     "lp": 25,
+     "wins": 5,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8069587980",
+     "end": 1796691522318,
+     "duration": 987,
+     "champion": "Qiyana",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 4,
+     "deaths": 1,
+     "assists": 4,
+     "cs": 126,
+     "vision": 18,
+     "damage": 5643,
+     "gold": 7399,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069566733",
      "end": 1796690227306,
