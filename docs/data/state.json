@@ -2,11 +2,11 @@
  "meta": {
   "status": "ok",
   "message": "",
-  "ddragonVersion": "16.23.1",
+  "ddragonVersion": "16.24.1",
   "demo": false,
-  "digest": "bc6893c8c7dcde75c229e76023a4a3ce781f696c16b534a55c5e8d6878859027",
-  "updatedAt": "2026-12-08T21:16:20Z",
-  "checkedAt": "2026-12-08T21:16:20Z"
+  "digest": "26879b0c54385314c28aa07d65a2bdc931f45a1cbd9bdb07349cdb3cee87fa60",
+  "updatedAt": "2026-12-08T21:37:16Z",
+  "checkedAt": "2026-12-08T21:37:16Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -24,10 +24,10 @@
    "rank": {
     "tier": "SILVER",
     "division": "I",
-    "lp": 27,
-    "wins": 12,
+    "lp": 57,
+    "wins": 13,
     "losses": 2,
-    "hotStreak": false
+    "hotStreak": true
    },
    "startRank": null,
    "history": [
@@ -110,11 +110,38 @@
      "lp": 27,
      "wins": 12,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T21:37:16Z",
+     "tier": "SILVER",
+     "division": "I",
+     "lp": 57,
+     "wins": 13,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8070401906",
+     "end": 1796765123395,
+     "duration": 1849,
+     "champion": "Akali",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 15,
+     "deaths": 6,
+     "assists": 3,
+     "cs": 212,
+     "vision": 22,
+     "damage": 34845,
+     "gold": 15573,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070338803",
      "end": 1796762791371,
@@ -677,13 +704,32 @@
    "name": "Hector",
    "riotId": "Hectras#EUW",
    "profileIconId": 4534,
-   "level": 30,
+   "level": 31,
    "rank": null,
    "startRank": null,
    "history": [],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:06:40Z",
    "matches": [
+    {
+     "id": "EUW1_8070416754",
+     "end": 1796765393827,
+     "duration": 1648,
+     "champion": "Nautilus",
+     "position": "UTILITY",
+     "win": true,
+     "remake": false,
+     "kills": 2,
+     "deaths": 6,
+     "assists": 21,
+     "cs": 32,
+     "vision": 80,
+     "damage": 11134,
+     "gold": 9519,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070371192",
      "end": 1796763493128,
