@@ -10,6 +10,7 @@ import {
   TZ, madridDay, madridMidnight, perMinute, pentaCount, roleStats, lpSince, recentForm,
   gameRecords, busiestDay, groupChampion, headToHead, gamesPerDay,
 } from './stats.js';
+import { loadStats } from './matches.js';
 
 const SKELETON = `
     <section class="block" aria-labelledby="race-h">
@@ -86,6 +87,7 @@ const SKELETON = `
     </section>`;
 
 let recentLimit = 15;
+let statsData = null; // stats.json, for the awards that need it (loaded after the first paint)
 let chartWidth = 0;
 let resizeObs = null;
 
@@ -269,7 +271,7 @@ function renderChart(v) {
 /* ---------- premios ---------- */
 function renderAwards(v) {
   const cards = [];
-  const add = (title, desc, p, value, extra = '', href = '') => cards.push({ title, desc, p, value, extra, href });
+  const add = (title, desc, p, value, extra = '', href = '', link = 'Ver partida') => cards.push({ title, desc, p, value, extra, href, link });
   const best = (arr, f) => arr.reduce((b, x) => (b == null || f(x) > f(b) ? x : b), null);
   const played = v.players.filter(p => p.games.length);
 
@@ -311,10 +313,11 @@ function renderAwards(v) {
     if ((mk.g.multikill || 0) >= 3) add('Multikill', 'La mayor del reto', mk.p, MULTI_ES[Math.min(5, mk.g.multikill)], line(mk));
   }
   newAwards(played, add);
+  for (const a of statsAwards(statsData, v.players)) add(a.title, a.desc, a.p, a.value, a.extra, a.href, a.link);
   $('#awards').innerHTML = cards.length
     ? cards.map(c => `<article class="award"><h3>${esc(c.title)}</h3><p class="award-desc">${esc(c.desc)}</p>
-        <div class="award-win">${avatar(c.p, 'sm')}<span>${esc(c.p.name)}</span></div>
-        <div class="award-value">${esc(c.value)}</div>${c.extra ? `<p class="award-extra">${esc(c.extra)}</p>` : ''}${c.href ? `<a class="award-link" href="${esc(c.href)}">Ver partida</a>` : ''}</article>`).join('')
+        <div class="award-win">${avatar(c.p, 'sm')}<a class="award-who" href="${playerHref(c.p)}">${esc(c.p.name)}</a></div>
+        <div class="award-value">${esc(c.value)}</div>${c.extra ? `<p class="award-extra">${esc(c.extra)}</p>` : ''}${c.href ? `<a class="award-link" href="${esc(c.href)}">${esc(c.link || 'Ver partida')}</a>` : ''}</article>`).join('')
     : '<p class="empty">Los premios aparecen con las primeras partidas del reto.</p>';
 }
 
@@ -345,6 +348,53 @@ function newAwards(played, add) {
     add('El favorito', 'Campeón más jugado del grupo', fav.by[0].p, champName(fav.champion),
       `${fav.games} partidas, ${pct(fav.wins / fav.games)} de victorias · ${fav.by.map(x => `${x.p.name} ${x.games}`).join(', ')}`);
   }
+}
+
+// Awards from stats.json (lane, vision, comebacks, tilt, score), once it has loaded. Each one
+// needs a minimum of games, said on the card; ties go to the player with more games.
+const TILT_MIN = 3; // games played right after a loss
+const dec1 = x => x.toFixed(1).replace('.', ',');
+export function statsAwards(stats, players) {
+  if (!stats?.players) return [];
+  const out = [];
+  const rows = Object.entries(stats.players).map(([key, s]) => {
+    const p = players.find(x => String(x.key || '').toLowerCase() === key);
+    return p && s.global ? { p, g: s.global, t: s.trends || {} } : null;
+  }).filter(Boolean);
+  const elig = rows.filter(r => r.g.games >= MIN_GAMES);
+  const pick = (arr, f) => arr.filter(r => f(r) != null)
+    .reduce((b, r) => (b == null || f(r) > f(b) || (f(r) === f(b) && r.g.games > b.g.games) ? r : b), null);
+  const tiedWith = (arr, f, w) => arr.filter(r => r !== w && f(r) === f(w)).map(r => r.p.name);
+  const games = n => `${n} ${n === 1 ? 'partida' : 'partidas'}`;
+
+  const lane = pick(elig, r => r.g.goldDiff15);
+  if (lane) {
+    const d = Math.round(lane.g.goldDiff15);
+    out.push({ title: 'El rey de la línea', desc: `Mejor diferencia de oro con su rival al minuto 15, de media (mín. ${MIN_GAMES} partidas)`, p: lane.p,
+      value: `${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmtInt.format(Math.abs(d))} de oro`, extra: `Por delante al 15 en el ${pct(lane.g.laneAhead15 ?? 0)} de sus partidas` });
+  }
+  const blind = pick(elig, r => (r.g.vpm == null ? null : -r.g.vpm));
+  if (blind) out.push({ title: 'El más ciego', desc: `Menos visión por minuto (mín. ${MIN_GAMES} partidas)`, p: blind.p,
+    value: `${blind.g.vpm.toFixed(2).replace('.', ',')} /min`, extra: `${dec1(blind.g.wardsPlaced ?? 0)} wards y ${dec1(blind.g.controlWards ?? 0)} de control por partida` });
+  const back = pick(elig, r => r.g.comebacks || null);
+  if (back) out.push({ title: 'El que más remonta', desc: `Más victorias yendo su equipo 1.000 de oro por detrás al minuto 15 (mín. ${MIN_GAMES} partidas)`, p: back.p,
+    value: `${back.g.comebacks} ${back.g.comebacks === 1 ? 'remontada' : 'remontadas'}`, extra: `En ${games(back.g.games)}`,
+    href: (back.t.comebacks || []).length ? matchHref(back.t.comebacks[back.t.comebacks.length - 1]) : '', link: 'Ver la última' });
+  const tiltRows = rows.filter(r => (r.t.afterLoss?.[0] || 0) >= TILT_MIN);
+  const tilt = pick(tiltRows, r => -r.t.afterLoss[1] / r.t.afterLoss[0]);
+  if (tilt) {
+    const [n, w] = tilt.t.afterLoss;
+    out.push({ title: 'El más tilteado', desc: `Peor winrate en la partida siguiente a una derrota (mín. ${TILT_MIN} partidas tras perder)`, p: tilt.p,
+      value: `${pct(w / n)} tras perder`, extra: `${w}V ${n - w}D justo después de una derrota` });
+  }
+  const best = pick(elig, r => r.g.score);
+  if (best) {
+    const tied = tiedWith(elig, r => r.g.score, best);
+    out.push({ title: 'Mejor nota media', desc: `Nota de partida de 0 a 10, de media (mín. ${MIN_GAMES} partidas)`, p: best.p,
+      value: dec1(best.g.score), extra: `${games(best.g.games)} · MVP ${best.g.mvp} · ACE ${best.g.ace}${tied.length ? ` · empata con ${tied.join(', ')} (gana quien tiene más partidas)` : ''}`,
+      href: '#/nota', link: 'Cómo se calcula' });
+  }
+  return out;
 }
 
 /* ---------- hoy ---------- */
@@ -525,6 +575,11 @@ function update(root) {
     $('#race').innerHTML = '<p class="empty">Aún no hay datos. Añade los Riot ID en <code>config.json</code> y espera a la primera actualización (cada 20 minutos) o lánzala a mano desde la pestaña Actions de GitHub. <a href="?demo">Ver cómo queda con datos de ejemplo</a></p>';
     return;
   }
+  loadStats().then(s => {
+    if (s === statsData) return;
+    statsData = s;
+    if (store.view && document.getElementById('awards')) renderAwards(store.view);
+  }).catch(() => { /* the awards that need stats.json are left out */ });
   renderRace(v);
   renderBoard(v);
   renderChart(v);
@@ -551,29 +606,5 @@ export const homePage = {
   unmount() {
     if (resizeObs) resizeObs.disconnect();
     resizeObs = null;
-  },
-};
-
-/* ---------- player page (#/jugador/<clave>) ---------- */
-// Until the full player page exists, it shows the same card as the home page.
-export const playerPage = {
-  title: 'Jugador',
-  mount(root, params) { this.update(root, params); },
-  update(root, params) {
-    const v = store.view;
-    if (!v) {
-      root.innerHTML = `<section class="block"><p class="empty">${store.error ? 'No se pudieron cargar los datos.' : 'Cargando…'}</p></section>`;
-      return;
-    }
-    const p = v.players.find(x => String(x.key || '').toLowerCase() === String(params.key || '').toLowerCase());
-    if (!p) {
-      root.innerHTML = `<section class="block"><div class="block-head"><h2>Jugador</h2></div>
-        <p class="empty">No hay ningún jugador del reto con la clave «${esc(params.key)}». <a href="#/">Volver a la portada</a></p></section>`;
-      return;
-    }
-    root.innerHTML = `<section class="block" aria-labelledby="player-h">
-      <div class="block-head"><h2 id="player-h">${esc(p.name)}</h2><p class="hint">${p.pos ? `${p.pos}.º en la clasificación` : 'Sin clasificar'}. La ficha completa, con todas las estadísticas, llega pronto.</p></div>
-      <div class="players player-one">${playerCard(p)}</div>
-    </section>`;
   },
 };

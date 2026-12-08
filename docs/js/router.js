@@ -1,7 +1,9 @@
-// Hash router: #/, #/partidas, #/partida/<id>, #/jugador/<clave>, #/pickem, #/normas.
+// Hash router: #/, #/partidas, #/partida/<id>, #/jugador/<clave>, #/pickem, #/normas, #/nota.
 // Each page is { title?, mount(root, params), update(root, params), unmount?() }.
 import { store, DEMO } from './shared.js';
-import { homePage, playerPage } from './home.js';
+import { homePage } from './home.js';
+import { playerPage } from './player.js';
+import { scoreHelpPage } from './score-help.js';
 import { rulesPage } from './rules.js';
 import { pickemPage } from './pickem.js';
 import { matchesPage } from './matches.js';
@@ -23,6 +25,7 @@ const ROUTES = [
   { name: 'jugador', nav: null, re: /^\/jugador\/([^/]+)\/?$/, keys: ['key'], page: playerPage },
   { name: 'pickem', nav: 'pickem', re: /^\/pickem\/?$/, page: pickemPage },
   { name: 'normas', nav: 'normas', re: /^\/normas\/?$/, page: rulesPage },
+  { name: 'nota', nav: null, re: /^\/nota\/?$/, page: scoreHelpPage },
 ];
 
 function resolve() {

@@ -155,7 +155,7 @@ function playerRow(M, p) {
 function summaryHtml(M) {
   const order = [...M.teams].sort((a, b) => a.teamId - b.teamId);
   return `<div class="teams">${order.map(t => teamHtml(M, t)).join('')}</div>
-    <p class="hint note">Nota de 0 a 10: compara a cada jugador con los otros nueve en lo que más pesa para su rol. MVP es la mejor nota del equipo ganador y ACE la del perdedor.</p>`;
+    <p class="hint note">Nota de 0 a 10: compara a cada jugador con los otros nueve en lo que más pesa para su rol. MVP es la mejor nota del equipo ganador y ACE la del perdedor. <a href="#/nota">Cómo se calcula la nota</a></p>`;
 }
 
 /* ---------- Estadísticas ---------- */
