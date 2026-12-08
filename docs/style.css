@@ -307,6 +307,44 @@ code { font-size: .9em; padding: 1px 5px; border-radius: 4px; background: var(--
 .award-win { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-top: 4px; }
 .award-value { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1.1; }
 .award-extra { margin: 0; color: var(--muted); font-size: .82rem; }
+.award-link { font-size: .82rem; font-weight: 600; justify-self: start; }
+
+/* ---------- hoy ---------- */
+.board.today { min-width: 0; max-width: 680px; }
+.board.today td { padding-block: 9px; }
+.today-games { display: block; color: var(--muted); font-size: .78rem; }
+
+/* ---------- partidas por día ---------- */
+.days { position: relative; }
+.days-plot {
+  position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px;
+  height: 190px; padding-top: 18px; border-bottom: 1px solid var(--line);
+}
+.days-max {
+  position: absolute; top: 0; left: 0; right: 0; height: 18px; font-size: .72rem; color: var(--muted);
+  border-bottom: 1px dashed var(--line); line-height: 1;
+}
+.day { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; cursor: default; outline-offset: 1px; }
+.day:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+.day:hover .day-stack, .day:focus-visible .day-stack { filter: brightness(1.15); }
+.day-stack { display: flex; flex-direction: column-reverse; gap: 2px; height: 100%; justify-content: flex-start; }
+.day-stack span { display: block; background: var(--c); min-height: 3px; }
+.day-stack span:last-child { border-radius: 4px 4px 0 0; }
+.day-x {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px;
+  font-size: .72rem; color: var(--muted); white-space: nowrap;
+}
+.day.is-today .day-x { color: var(--fg); font-weight: 700; }
+#days { margin-bottom: 26px; }
+
+/* ---------- cara a cara ---------- */
+.h2h { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.h2h-who { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.h2h-who .award-win { margin-top: 0; }
+.h2h-row { display: grid; grid-template-columns: 74px auto minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.h2h-row .sub-h { margin: 0; }
+.h2h-row small { color: var(--muted); font-size: .8rem; text-align: right; white-space: nowrap; }
+.h2h-score { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
 
 /* ---------- últimas partidas ---------- */
 .recent { list-style: none; margin: 0; padding: 0; }
@@ -368,7 +406,7 @@ button.link:hover { border-color: var(--accent); }
 .champ-row span { font-variant-numeric: tabular-nums; text-align: right; color: var(--muted); }
 .champ-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .roles { display: grid; gap: 5px; }
-.role { display: grid; grid-template-columns: 64px minmax(0, 1fr) 28px; gap: 8px; align-items: center; font-size: .82rem; }
+.role { display: grid; grid-template-columns: 64px minmax(0, 1fr) 24px 38px 58px; gap: 8px; align-items: center; font-size: .82rem; }
 .role i { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; display: block; }
 .role i span { display: block; height: 100%; background: var(--c); }
 .role em { font-style: normal; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }

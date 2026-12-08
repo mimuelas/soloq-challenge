@@ -27,6 +27,15 @@ PLAYERS = [
     ("Pistacho", "Pistacho#DEMO", 1205, 0.53, "UTILITY", ["Thresh", "Nautilus", "Lulu", "Leona"], 23),
     ("Garbanzo", "Garbanzo#DEMO", 1560, 0.46, "TOP", ["Darius", "Garen", "Ornn", "Sett"], 28),
 ]
+# Rol secundario y sus campeones: a veces juegan fuera de su rol (para las estadisticas por rol).
+SECOND = {
+    "Kaiser": ("TOP", ["Jayce", "Gragas"]),
+    "Torpedo": ("MIDDLE", ["Viktor", "Akali"]),
+    "Nebulosa": ("MIDDLE", ["Lux", "Ziggs"]),
+    "Pistacho": ("BOTTOM", ["MissFortune", "Ashe"]),
+    "Garbanzo": ("JUNGLE", ["Warwick", "Amumu"]),
+}
+SECOND_SHARE = 0.25
 ROLE = {  # kills, muertes, asistencias, cs/min, vision/min, dano/min
     "MIDDLE": (6.5, 4.2, 7, 7.3, 0.7, 820),
     "JUNGLE": (6, 4.8, 8, 5.9, 1.2, 640),
@@ -73,6 +82,10 @@ def main() -> None:
             busy[w].add(day)
     sessions.append((10, (1, 4), 1, False))  # Torpedo contra Garbanzo
     busy[1].add(10); busy[4].add(10)
+    sessions.append((7, (0, 3), 2, False))  # Kaiser contra Pistacho (cara a cara)
+    busy[0].add(7); busy[3].add(7)
+    sessions.append((9, (2,), 6, True))  # Nebulosa: el dia con mas partidas
+    busy[2].add(9)
     for i in range(len(PLAYERS)):
         for day in range(today + 1):
             if day in busy[i] or rnd.random() > 0.62:
@@ -132,8 +145,12 @@ def main() -> None:
             if not penta_done and name == "Nebulosa" and win and kills >= 9:
                 multikill, pentas, penta_done = 5, 1, True
             champ = champs[0] if rnd.random() < 0.45 else rnd.choice(champs)
+            position = role
+            if rnd.random() < SECOND_SHARE:
+                position, extra = SECOND[name]
+                champ = rnd.choice(extra)
             matches.append({
-                "id": match_id, "end": ms(t), "duration": dur, "champion": champ, "position": role,
+                "id": match_id, "end": ms(t), "duration": dur, "champion": champ, "position": position,
                 "win": win, "remake": False, "kills": kills, "deaths": deaths, "assists": assists,
                 "cs": max(0, round(rnd.gauss(cs0, 0.8) * minutes)),
                 "vision": max(0, round(rnd.gauss(v0, 0.25) * minutes)),

@@ -6,6 +6,10 @@ import {
   tierIdx, rankName, rankFull, scoreName, tierAt, tierClass,
   champName, champImg, avatar, champStats, store, dataFile,
 } from './shared.js';
+import {
+  TZ, madridDay, madridMidnight, perMinute, pentaCount, roleStats, lpSince, recentForm,
+  gameRecords, busiestDay, groupChampion, headToHead, gamesPerDay,
+} from './stats.js';
 
 const SKELETON = `
     <section class="block" aria-labelledby="race-h">
@@ -25,6 +29,14 @@ const SKELETON = `
       <p id="board-note" class="hint note" hidden></p>
     </section>
 
+    <section class="block" aria-labelledby="today-h" id="today-block">
+      <div class="block-head">
+        <h2 id="today-h">Hoy</h2>
+        <p class="hint">LP y partidas desde las 00:00 (hora de España) y en las últimas 24 horas.</p>
+      </div>
+      <div class="table-scroll"><table class="board today" id="today"></table></div>
+    </section>
+
     <section class="block" aria-labelledby="chart-h">
       <div class="block-head">
         <h2 id="chart-h">Evolución</h2>
@@ -40,6 +52,22 @@ const SKELETON = `
         <p class="hint">Se recalculan con cada partida.</p>
       </div>
       <div id="awards" class="awards"></div>
+    </section>
+
+    <section class="block" aria-labelledby="days-h" id="days-block">
+      <div class="block-head">
+        <h2 id="days-h">Partidas por día</h2>
+        <div id="days-legend" class="legend"></div>
+      </div>
+      <div id="days" class="days"></div>
+    </section>
+
+    <section class="block" aria-labelledby="h2h-h" id="h2h-block">
+      <div class="block-head">
+        <h2 id="h2h-h">Cara a cara</h2>
+        <p class="hint">Partidas en las que coincidieron dos del reto, en el mismo equipo o en contra.</p>
+      </div>
+      <div id="h2h" class="h2h"></div>
     </section>
 
     <section class="block" aria-labelledby="recent-h">
@@ -240,7 +268,7 @@ function renderChart(v) {
 /* ---------- premios ---------- */
 function renderAwards(v) {
   const cards = [];
-  const add = (title, desc, p, value, extra = '') => cards.push({ title, desc, p, value, extra });
+  const add = (title, desc, p, value, extra = '', href = '') => cards.push({ title, desc, p, value, extra, href });
   const best = (arr, f) => arr.reduce((b, x) => (b == null || f(x) > f(b) ? x : b), null);
   const played = v.players.filter(p => p.games.length);
 
@@ -281,11 +309,121 @@ function renderAwards(v) {
     const mk = best(all, x => x.g.multikill || 0);
     if ((mk.g.multikill || 0) >= 3) add('Multikill', 'La mayor del reto', mk.p, MULTI_ES[Math.min(5, mk.g.multikill)], line(mk));
   }
+  newAwards(played, add);
   $('#awards').innerHTML = cards.length
     ? cards.map(c => `<article class="award"><h3>${esc(c.title)}</h3><p class="award-desc">${esc(c.desc)}</p>
         <div class="award-win">${avatar(c.p, 'sm')}<span>${esc(c.p.name)}</span></div>
-        <div class="award-value">${esc(c.value)}</div>${c.extra ? `<p class="award-extra">${esc(c.extra)}</p>` : ''}</article>`).join('')
+        <div class="award-value">${esc(c.value)}</div>${c.extra ? `<p class="award-extra">${esc(c.extra)}</p>` : ''}${c.href ? `<a class="award-link" href="${esc(c.href)}">Ver partida</a>` : ''}</article>`).join('')
     : '<p class="empty">Los premios aparecen con las primeras partidas del reto.</p>';
+}
+
+const fmtInt = new Intl.NumberFormat('es-ES');
+const fmtDur = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const matchHref = id => `#/partida/${encodeURIComponent(id)}`;
+const fmtDayEs = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: TZ });
+const dayLabel = ms => fmtDayEs.format(ms); // calendar days are Spain days
+
+// Awards from single-game records and group totals (stats.js). A record whose field
+// is missing from the data is simply not shown.
+function newAwards(played, add) {
+  if (!played.length) return;
+  const game = x => `${champName(x.g.champion)} · ${x.g.kills}/${x.g.deaths}/${x.g.assists} · ${fmtDur(x.g.duration)} min · ${fmtDate.format(x.g.end)}`;
+  const recs = Object.fromEntries(gameRecords(played).map(r => [r.id, r]));
+  const award = (r, title, desc, value) => r && add(title, desc, r.p, value, game(r), matchHref(r.g.id));
+  award(recs.damage, 'Picadora', 'Más daño a campeones en una partida', recs.damage && `${fmtInt.format(recs.damage.value)} de daño`);
+  award(recs.gold, 'Bolsillos llenos', 'Más oro en una partida', recs.gold && `${fmtInt.format(recs.gold.value)} de oro`);
+  if (recs.csm) {
+    const r = recs.csm;
+    add('Segadora', 'Mejor CS por minuto en una partida', r.p, `${r.value.toFixed(1)} CS/min`, `${r.g.cs} CS · ${game(r)}`, matchHref(r.g.id));
+  }
+  award(recs.longest, 'Maratón', 'La partida más larga', recs.longest && `${fmtDur(recs.longest.value)} min`);
+  const day = busiestDay(played);
+  if (day && day.games >= 2) add('Sin vida social', 'Más partidas en un mismo día', day.p, `${day.games} partidas`, `${dayLabel(day.at)} · ${day.wins}V ${day.losses}D`);
+  const fav = groupChampion(played);
+  if (fav && fav.games >= 2) {
+    add('El favorito', 'Campeón más jugado del grupo', fav.by[0].p, champName(fav.champion),
+      `${fav.games} partidas, ${pct(fav.wins / fav.games)} de victorias · ${fav.by.map(x => `${x.p.name} ${x.games}`).join(', ')}`);
+  }
+}
+
+/* ---------- hoy ---------- */
+function lpCell(x) {
+  const lp = x.lp;
+  const value = lp == null ? '<span class="muted">—</span>'
+    : `<span class="big ${dirOf(lp.lp)}">${lp.est ? '≈' : ''}${sign(lp.lp)}</span>`;
+  const games = x.games ? `${x.wins}V ${x.losses}D` : 'sin partidas';
+  return `${value}<small class="today-games">${games}</small>`;
+}
+function renderToday(v) {
+  const rows = recentForm(v).map(({ p, today, last24 }) => `<tr>
+      <td><div class="who">${avatar(p, 'sm')}<b>${esc(p.name)}</b></div></td>
+      <td class="r">${lpCell(today)}</td>
+      <td class="r">${lpCell(last24)}</td>
+    </tr>`).join('');
+  $('#today').innerHTML = `<thead><tr><th>Jugador</th><th class="r">Hoy (LP)</th><th class="r">Últimas 24 h (LP)</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+/* ---------- partidas por día ---------- */
+function renderDays(v) {
+  const box = $('#days'), legend = $('#days-legend');
+  const days = gamesPerDay(v);
+  const block = $('#days-block');
+  if (!days.length || !days.some(d => d.total)) { block.hidden = true; return; }
+  block.hidden = false;
+  legend.innerHTML = v.order.map(p => `<span class="legend-item" style="--c:${p.color}"><i></i>${esc(p.name)}</span>`).join('');
+  const max = Math.max(...days.map(d => d.total));
+  const narrow = (box.clientWidth || 800) < 560;
+  const every = Math.max(1, Math.ceil(days.length / (narrow ? 5 : 10)));
+  const todayKey = madridDay(Date.now());
+  const cols = days.map((d, i) => {
+    const segs = d.per.filter(c => c.games).map(c =>
+      `<span style="height:${(c.games / max) * 100}%;--c:${c.p.color}"></span>`).join('');
+    const who = d.per.filter(c => c.games).map(c => `${c.p.name} ${c.games}`).join(', ');
+    const label = `${dayLabel(d.at)}: ${d.total} ${d.total === 1 ? 'partida' : 'partidas'}${who ? ` (${who})` : ''}`;
+    return `<div class="day${d.day === todayKey ? ' is-today' : ''}" data-i="${i}" tabindex="0" aria-label="${esc(label)}"><div class="day-stack">${segs}</div>
+      <span class="day-x">${i % every === 0 || d.day === todayKey ? esc(d.day === todayKey ? 'Hoy' : dayLabel(d.at)) : ''}</span></div>`;
+  }).join('');
+  box.innerHTML = `<div class="days-plot" style="--n:${days.length}"><span class="days-max">${max}</span>${cols}</div><div class="tip" hidden></div>`;
+
+  const tip = box.querySelector('.tip'), plot = box.querySelector('.days-plot');
+  const show = el => {
+    const d = days[Number(el.dataset.i)];
+    tip.innerHTML = `<div class="tip-date">${esc(dayLabel(d.at))} · ${d.total} ${d.total === 1 ? 'partida' : 'partidas'} · ${d.wins}V ${d.total - d.wins}D</div>` +
+      (d.per.filter(c => c.games).map(c => `<div class="tip-row"><span class="dot" style="--c:${c.p.color}"></span><span>${esc(c.p.name)}</span><span>${c.games} (${c.wins}V)</span></div>`).join('') || '<div class="muted">Nadie jugó</div>');
+    tip.hidden = false;
+    const r = box.getBoundingClientRect(), e = el.getBoundingClientRect(), tw = tip.offsetWidth;
+    const x = e.left - r.left + e.width / 2;
+    tip.style.left = `${Math.max(0, Math.min(r.width - tw, x - tw / 2))}px`;
+  };
+  const hide = () => { tip.hidden = true; };
+  plot.addEventListener('pointerover', e => { const el = e.target.closest('.day'); if (el) show(el); });
+  plot.addEventListener('pointerleave', hide);
+  plot.addEventListener('focusin', e => { const el = e.target.closest('.day'); if (el) show(el); });
+  plot.addEventListener('focusout', hide);
+}
+
+/* ---------- cara a cara ---------- */
+function renderH2H(v) {
+  const pairs = headToHead(v.players);
+  const block = $('#h2h-block');
+  block.hidden = !pairs.length;
+  if (!pairs.length) return;
+  $('#h2h').innerHTML = pairs.map(r => {
+    const rows = [];
+    if (r.vs.games) {
+      rows.push(`<div class="h2h-row"><span class="sub-h">En contra</span><span class="h2h-score"><b class="${r.vs.aWins > r.vs.bWins ? 'up' : ''}">${r.vs.aWins}</b>–<b class="${r.vs.bWins > r.vs.aWins ? 'up' : ''}">${r.vs.bWins}</b></span><small>${r.vs.games} ${r.vs.games === 1 ? 'partida' : 'partidas'}</small></div>`);
+    }
+    if (r.with.games) {
+      rows.push(`<div class="h2h-row"><span class="sub-h">Juntos</span><span class="h2h-score">${r.with.wins}V ${r.with.games - r.with.wins}D</span><small>${pct(r.with.wins / r.with.games)} de victorias</small></div>`);
+    }
+    const m = r.matches[0];
+    const res = m.same ? (m.aWin ? 'Victoria juntos' : 'Derrota juntos') : `Gana ${m.aWin ? r.a.name : r.b.name}`;
+    const last = `<p class="award-extra">Última: ${esc(champName(m.aChamp))} ${m.same ? 'con' : 'contra'} ${esc(champName(m.bChamp))} · ${esc(fmtDate.format(m.end))} · ${esc(res)}</p>`;
+    return `<article class="award h2h-card">
+      <div class="h2h-who"><span class="award-win">${avatar(r.a, 'sm')}<span>${esc(r.a.name)}</span></span><span class="muted">y</span><span class="award-win">${avatar(r.b, 'sm')}<span>${esc(r.b.name)}</span></span></div>
+      ${rows.join('')}${last}<a class="award-link" href="${esc(matchHref(m.id))}">Ver partida</a>
+    </article>`;
+  }).join('');
 }
 
 /* ---------- últimas partidas ---------- */
@@ -325,11 +463,9 @@ function renderRecent(v) {
 /* ---------- fichas ---------- */
 function rolesHtml(p) {
   if (!p.games.length) return '';
-  const counts = {};
-  for (const g of p.games) { const k = POS_ES[g.position] ? g.position : ''; counts[k] = (counts[k] || 0) + 1; }
-  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-  return `<div><p class="sub-h">Roles</p><div class="roles">${rows.map(([k, n]) =>
-    `<div class="role"><span>${esc(POS_ES[k] || 'Otro')}</span><i><span style="width:${(n / p.games.length) * 100}%;--c:${p.color}"></span></i><em>${n}</em></div>`).join('')}</div></div>`;
+  const rows = roleStats(p.games.map(g => (POS_ES[g.position] ? g : { ...g, position: '' })));
+  return `<div><p class="sub-h">Roles</p><div class="roles">${rows.map(r =>
+    `<div class="role" title="${esc(`${POS_ES[r.position] || 'Otro'}: ${r.games} partidas, ${r.wins}V ${r.games - r.wins}D, KDA ${r.kda.toFixed(2)}${r.gpm != null ? `, ${Math.round(r.gpm)} oro/min` : ''}`)}"><span>${esc(POS_ES[r.position] || 'Otro')}</span><i><span style="width:${(r.games / p.games.length) * 100}%;--c:${p.color}"></span></i><em>${r.games}</em><em>${pct(r.wr)}</em><em>${r.kda.toFixed(1)} KDA</em></div>`).join('')}</div></div>`;
 }
 
 export function playerCard(p) {
@@ -343,6 +479,12 @@ export function playerCard(p) {
     ['Visión/min', p.vpm != null ? p.vpm.toFixed(2) : '—'],
     ['Daño/min', p.dpm != null ? Math.round(p.dpm) : '—'],
   ];
+  const gpm = perMinute(p.games, 'gold');
+  if (gpm != null) stats.push(['Oro/min', Math.round(gpm)]);
+  const pentas = pentaCount(p.games);
+  if (pentas != null) stats.push(['Pentas', pentas]);
+  const today = store.view ? lpSince(p, madridMidnight(Date.now()), store.view.start) : null;
+  if (today) stats.push(['LP hoy', `${today.est ? '≈' : ''}${sign(today.lp)}`]);
   const measured = p.rates.winSamples + p.rates.lossSamples;
   const lpSource = !measured ? 'media por defecto hasta que haya partidas registradas'
     : `medido en ${measured} ${measured === 1 ? 'partida' : 'partidas'}${p.rates.winSamples && p.rates.lossSamples ? '' : '; el resto, media por defecto'}`;
@@ -385,7 +527,10 @@ function update(root) {
   renderRace(v);
   renderBoard(v);
   renderChart(v);
+  renderToday(v);
   renderAwards(v);
+  renderDays(v);
+  renderH2H(v);
   renderRecent(v);
   renderPlayers(v);
 }
