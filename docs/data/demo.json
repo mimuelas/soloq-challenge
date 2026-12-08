@@ -4,8 +4,8 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": true,
-  "updatedAt": "2026-12-08T18:24:00Z",
-  "checkedAt": "2026-12-08T18:24:00Z"
+  "updatedAt": "2026-12-08T21:08:00Z",
+  "checkedAt": "2026-12-08T21:08:00Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -231,7 +231,7 @@
      "losses": 56
     },
     {
-     "t": "2026-12-08T13:31:03Z",
+     "t": "2026-12-08T16:31:03Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 63,
@@ -239,7 +239,7 @@
      "losses": 57
     },
     {
-     "t": "2026-12-08T14:08:16Z",
+     "t": "2026-12-08T17:08:16Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 89,
@@ -247,7 +247,7 @@
      "losses": 57
     },
     {
-     "t": "2026-12-08T14:39:45Z",
+     "t": "2026-12-08T17:39:45Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 70,
@@ -255,7 +255,7 @@
      "losses": 58
     },
     {
-     "t": "2026-12-08T15:06:47Z",
+     "t": "2026-12-08T18:06:47Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 96,
@@ -263,7 +263,7 @@
      "losses": 58
     },
     {
-     "t": "2026-12-08T15:49:26Z",
+     "t": "2026-12-08T18:49:26Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 78,
@@ -274,7 +274,7 @@
    "matches": [
     {
      "id": "EUW1_7412004551",
-     "end": 1796744306640,
+     "end": 1796755106640,
      "duration": 2079,
      "champion": "Ahri",
      "position": "MIDDLE",
@@ -293,7 +293,7 @@
     },
     {
      "id": "EUW1_7412004514",
-     "end": 1796741687640,
+     "end": 1796752487640,
      "duration": 1322,
      "champion": "Ahri",
      "position": "MIDDLE",
@@ -312,7 +312,7 @@
     },
     {
      "id": "EUW1_7412004477",
-     "end": 1796740065640,
+     "end": 1796750865640,
      "duration": 1949,
      "champion": "Ahri",
      "position": "MIDDLE",
@@ -331,7 +331,7 @@
     },
     {
      "id": "EUW1_7412004403",
-     "end": 1796737876640,
+     "end": 1796748676640,
      "duration": 1693,
      "champion": "Ahri",
      "position": "MIDDLE",
@@ -350,7 +350,7 @@
     },
     {
      "id": "EUW1_7412004329",
-     "end": 1796735643640,
+     "end": 1796746443640,
      "duration": 1359,
      "champion": "Ahri",
      "position": "MIDDLE",
@@ -1893,7 +1893,7 @@
      "losses": 49
     },
     {
-     "t": "2026-12-08T15:47:05Z",
+     "t": "2026-12-08T18:47:05Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 62,
@@ -1901,7 +1901,7 @@
      "losses": 49
     },
     {
-     "t": "2026-12-08T16:39:12Z",
+     "t": "2026-12-08T19:39:12Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 40,
@@ -1909,7 +1909,7 @@
      "losses": 50
     },
     {
-     "t": "2026-12-08T17:03:30Z",
+     "t": "2026-12-08T20:03:30Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 66,
@@ -1917,7 +1917,7 @@
      "losses": 50
     },
     {
-     "t": "2026-12-08T17:58:26Z",
+     "t": "2026-12-08T20:58:26Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 87,
@@ -1928,7 +1928,7 @@
    "matches": [
     {
      "id": "EUW1_7412004773",
-     "end": 1796751566812,
+     "end": 1796762366812,
      "duration": 1856,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -1947,7 +1947,7 @@
     },
     {
      "id": "EUW1_7412004699",
-     "end": 1796749170812,
+     "end": 1796759970812,
      "duration": 1818,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -1966,7 +1966,7 @@
     },
     {
      "id": "EUW1_7412004625",
-     "end": 1796746992812,
+     "end": 1796757792812,
      "duration": 2227,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -1985,7 +1985,7 @@
     },
     {
      "id": "EUW1_7412004588",
-     "end": 1796744465812,
+     "end": 1796755265812,
      "duration": 1834,
      "champion": "Ziggs",
      "position": "MIDDLE",
@@ -2672,7 +2672,7 @@
      "losses": 55
     },
     {
-     "t": "2026-12-08T12:44:29Z",
+     "t": "2026-12-08T15:44:29Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 42,
@@ -2680,7 +2680,7 @@
      "losses": 55
     },
     {
-     "t": "2026-12-08T13:25:55Z",
+     "t": "2026-12-08T16:25:55Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 23,
@@ -2688,7 +2688,7 @@
      "losses": 56
     },
     {
-     "t": "2026-12-08T14:03:53Z",
+     "t": "2026-12-08T17:03:53Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 47,
@@ -2699,7 +2699,7 @@
    "matches": [
     {
      "id": "EUW1_7412004440",
-     "end": 1796738033766,
+     "end": 1796748833766,
      "duration": 1378,
      "champion": "Thresh",
      "position": "UTILITY",
@@ -2718,7 +2718,7 @@
     },
     {
      "id": "EUW1_7412004366",
-     "end": 1796735935766,
+     "end": 1796746735766,
      "duration": 1706,
      "champion": "Ashe",
      "position": "BOTTOM",
@@ -2737,7 +2737,7 @@
     },
     {
      "id": "EUW1_7412004292",
-     "end": 1796733689766,
+     "end": 1796744489766,
      "duration": 1870,
      "champion": "Leona",
      "position": "UTILITY",
@@ -3498,7 +3498,7 @@
      "losses": 46
     },
     {
-     "t": "2026-12-08T16:54:42Z",
+     "t": "2026-12-08T19:54:42Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 19,
@@ -3506,7 +3506,7 @@
      "losses": 47
     },
     {
-     "t": "2026-12-08T17:26:59Z",
+     "t": "2026-12-08T20:26:59Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 45,
@@ -3514,7 +3514,7 @@
      "losses": 47
     },
     {
-     "t": "2026-12-08T18:01:42Z",
+     "t": "2026-12-08T21:01:42Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 22,
@@ -3525,7 +3525,7 @@
    "matches": [
     {
      "id": "EUW1_7412004810",
-     "end": 1796752602089,
+     "end": 1796763402089,
      "duration": 2083,
      "champion": "Amumu",
      "position": "JUNGLE",
@@ -3544,7 +3544,7 @@
     },
     {
      "id": "EUW1_7412004736",
-     "end": 1796750159089,
+     "end": 1796760959089,
      "duration": 2057,
      "champion": "Darius",
      "position": "TOP",
@@ -3563,7 +3563,7 @@
     },
     {
      "id": "EUW1_7412004662",
-     "end": 1796747802089,
+     "end": 1796758602089,
      "duration": 2141,
      "champion": "Darius",
      "position": "TOP",
