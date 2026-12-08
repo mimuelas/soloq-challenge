@@ -7,12 +7,12 @@
   "matchFiles": {
    "matchSchema": 1,
    "timelineSchema": 1,
-   "stored": 73,
+   "stored": 75,
    "pending": 0
   },
-  "digest": "d104589854d094fa337188ae42ccb73aac57eadd088a41a502b6fa2ce6aaf4cb",
-  "updatedAt": "2026-12-08T22:30:02Z",
-  "checkedAt": "2026-12-08T22:30:02Z"
+  "digest": "7cc18715bc220eabc12896ba1451a73ee041ed597f311d6e02e307e11544f4ec",
+  "updatedAt": "2026-12-08T22:39:23Z",
+  "checkedAt": "2026-12-08T22:39:23Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -765,12 +765,47 @@
    "riotId": "Hectras#EUW",
    "profileIconId": 4534,
    "level": 31,
-   "rank": null,
+   "rank": {
+    "tier": "SILVER",
+    "division": "II",
+    "lp": 55,
+    "wins": 3,
+    "losses": 2,
+    "hotStreak": false
+   },
    "startRank": null,
-   "history": [],
+   "history": [
+    {
+     "t": "2026-12-08T22:39:23Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 55,
+     "wins": 3,
+     "losses": 2
+    }
+   ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:06:40Z",
    "matches": [
+    {
+     "id": "EUW1_8070480283",
+     "end": 1796769204959,
+     "duration": 2545,
+     "champion": "Nautilus",
+     "position": "UTILITY",
+     "win": true,
+     "remake": false,
+     "kills": 1,
+     "deaths": 7,
+     "assists": 13,
+     "cs": 44,
+     "vision": 154,
+     "damage": 7075,
+     "gold": 11210,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070416754",
      "end": 1796765393827,
@@ -1346,8 +1381,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 35,
-    "wins": 14,
+    "lp": 65,
+    "wins": 15,
     "losses": 8,
     "hotStreak": false
    },
@@ -1496,11 +1531,38 @@
      "lp": 35,
      "wins": 14,
      "losses": 8
+    },
+    {
+     "t": "2026-12-08T22:39:23Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 65,
+     "wins": 15,
+     "losses": 8
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8070489296",
+     "end": 1796769297297,
+     "duration": 2170,
+     "champion": "Qiyana",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 10,
+     "deaths": 2,
+     "assists": 9,
+     "cs": 299,
+     "vision": 37,
+     "damage": 37378,
+     "gold": 19362,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070444693",
      "end": 1796766810162,
