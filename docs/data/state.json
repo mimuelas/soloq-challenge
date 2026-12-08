@@ -7,12 +7,12 @@
   "matchFiles": {
    "matchSchema": 1,
    "timelineSchema": 1,
-   "stored": 63,
+   "stored": 65,
    "pending": 0
   },
-  "digest": "4fb375b78f552a96d3ce7eb1c6447048a994b7a6387cb0eaefe9ae75f3484709",
-  "updatedAt": "2026-12-08T20:43:36Z",
-  "checkedAt": "2026-12-08T20:43:36Z"
+  "digest": "d4856a1ffa204d5a7eee215ac1e7fb0d35e2722e1daa2f9398ce082240845da6",
+  "updatedAt": "2026-12-08T21:03:52Z",
+  "checkedAt": "2026-12-08T21:03:52Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -29,9 +29,9 @@
    "level": 32,
    "rank": {
     "tier": "SILVER",
-    "division": "II",
-    "lp": 97,
-    "wins": 11,
+    "division": "I",
+    "lp": 27,
+    "wins": 12,
     "losses": 2,
     "hotStreak": false
    },
@@ -108,11 +108,38 @@
      "lp": 97,
      "wins": 11,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T21:03:52Z",
+     "tier": "SILVER",
+     "division": "I",
+     "lp": 27,
+     "wins": 12,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8070338803",
+     "end": 1796762791371,
+     "duration": 1948,
+     "champion": "Naafiri",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 10,
+     "deaths": 4,
+     "assists": 5,
+     "cs": 264,
+     "vision": 26,
+     "damage": 26880,
+     "gold": 16534,
+     "multikill": 3,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070105059",
      "end": 1796752789505,
@@ -663,6 +690,25 @@
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:06:40Z",
    "matches": [
+    {
+     "id": "EUW1_8070371192",
+     "end": 1796763493128,
+     "duration": 1216,
+     "champion": "Braum",
+     "position": "UTILITY",
+     "win": false,
+     "remake": false,
+     "kills": 1,
+     "deaths": 8,
+     "assists": 11,
+     "cs": 27,
+     "vision": 57,
+     "damage": 5581,
+     "gold": 5521,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070330681",
      "end": 1796761959562,
