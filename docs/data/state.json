@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "16ea9a5bd0a3272b39291f1d61e374c2e58a6a6adc151e9f81a111b49694125b",
-  "updatedAt": "2026-12-08T17:36:22Z",
-  "checkedAt": "2026-12-08T17:36:22Z"
+  "digest": "7bbf721d7f4edb72bf3a4bc6b60ba3d4f8f7522c12630b25fd1a54ae9f3e0e27",
+  "updatedAt": "2026-12-08T17:57:17Z",
+  "checkedAt": "2026-12-08T17:57:17Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -661,8 +661,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "IV",
-    "lp": 37,
-    "wins": 9,
+    "lp": 67,
+    "wins": 10,
     "losses": 2,
     "hotStreak": false
    },
@@ -723,11 +723,38 @@
      "lp": 37,
      "wins": 9,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T17:57:17Z",
+     "tier": "SILVER",
+     "division": "IV",
+     "lp": 67,
+     "wins": 10,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
+    {
+     "id": "EUW1_8070099779",
+     "end": 1796751830429,
+     "duration": 1205,
+     "champion": "Ekko",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 6,
+     "deaths": 1,
+     "assists": 4,
+     "cs": 174,
+     "vision": 22,
+     "damage": 10238,
+     "gold": 9134,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070046960",
      "end": 1796750231084,
