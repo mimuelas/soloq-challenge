@@ -25,6 +25,9 @@
   /* bandos de la partida (validados para daltonismo contra --surface) */
   --side-blue: #3d8ff0; --side-red: #f25a74;
 
+  /* tipos de evento del reproductor (validados para daltonismo contra --surface; placas en neutro) */
+  --ev-kill: #d07a0a; --ev-build: #a07cf0; --ev-dragon: #7fa52a; --ev-epic: #e8608c;
+
   --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
   --font-body: "Barlow", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
@@ -51,6 +54,8 @@
     --t-grandmaster: #c82c38; --t-challenger: #ad8100; --t-none: #8691a6;
 
     --side-blue: #1f6fd1; --side-red: #d03a5a;
+
+    --ev-kill: #c06a00; --ev-build: #7445f0; --ev-dragon: #5b8a10; --ev-epic: #c8306a;
   }
 }
 
@@ -1007,4 +1012,137 @@ button.link:hover { border-color: var(--accent); }
 }
 @media (min-width: 681px) {
   .game .show-sm { display: none; }
+}
+
+/* ---------- reproductor (pestaña de la partida) ---------- */
+.k-kill { --k: var(--ev-kill); } .k-build { --k: var(--ev-build); } .k-dragon { --k: var(--ev-dragon); }
+.k-epic { --k: var(--ev-epic); } .k-plate { --k: var(--muted); } .k-end { --k: var(--fg); }
+.rp .blue { --side: var(--side-blue); } .rp .red { --side: var(--side-red); }
+.rp-stage { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 18px 26px; align-items: stretch; }
+.rp-main { display: grid; gap: 12px; align-content: start; min-width: 0; }
+
+.rp-score { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 12px; }
+.rp-team { display: grid; gap: 0; min-width: 0; padding-left: 10px; border-left: 4px solid var(--side); }
+.rp-team.red { text-align: right; padding: 0 10px 0 0; border-left: 0; border-right: 4px solid var(--side); }
+.rp-tname { font: 700 .95rem var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-tname .side-dot { display: none; }
+.rp-tname small { font: 600 .82rem var(--font-body); text-transform: none; letter-spacing: 0; color: var(--fg); }
+.rp-kills { font: 800 2.3rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.rp-sub { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rp-sub { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.rp-team.red .rp-sub { justify-content: flex-end; }
+.rp-sub > span:first-child::after { content: " ·"; }
+.rp-sub b { color: var(--fg); font-weight: 600; }
+.rp-clock { font: 800 1.9rem/1 var(--font-display); font-variant-numeric: tabular-nums; padding-bottom: 4px; letter-spacing: .02em; }
+
+.rp-map { position: relative; width: 100%; }
+.rp-svg { touch-action: manipulation; }
+.rp-svg .mm-shade { opacity: .3; }
+.rp-st rect { fill: var(--side); stroke: var(--bg); stroke-width: 1.5; }
+.rp-st .rp-x { stroke: none; stroke-width: 2; stroke-linecap: round; }
+.rp-st.down rect { fill: var(--bg); fill-opacity: .7; stroke: var(--muted); stroke-dasharray: 2 2; }
+.rp-st.down .rp-x { stroke: var(--side); }
+.rp-mk circle { fill: color-mix(in srgb, var(--k) 30%, transparent); stroke: var(--k); stroke-width: 2.5; }
+.rp-mk.k-kill { --k: var(--side); }
+.rp-mk.k-kill path { stroke: var(--fg); stroke-width: 2.5; stroke-linecap: round; }
+.rp-mk text { fill: var(--fg); font: 800 13px var(--font-display); text-anchor: middle; }
+.rp-mk.k-plate circle { fill: var(--fg); fill-opacity: .55; stroke: var(--side); stroke-width: 2; }
+.rp-tok .rp-ring { fill: var(--side); }
+.rp-tok .rp-halo { fill: none; stroke: var(--fg); stroke-width: 2; }
+.rp-tok .rp-face { fill: var(--surface-2); }
+.rp-tok .rp-init { fill: var(--fg); font: 700 11px var(--font-body); text-anchor: middle; }
+.rp-tok .rp-name {
+  fill: var(--fg); font: 700 12px var(--font-body); text-anchor: middle;
+  paint-order: stroke; stroke: var(--bg); stroke-width: 3.5px; stroke-linejoin: round;
+}
+.rp-tok.dead { opacity: .28; }
+
+.rp-ctrl { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "play bar time" "speed speed speed"; align-items: center; gap: 8px 12px; }
+.rp-play {
+  grid-area: play; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: var(--accent); color: var(--bg);
+}
+.rp-play svg { width: 22px; height: 22px; fill: currentColor; }
+.rp-play:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.rp-bar { grid-area: bar; position: relative; height: 44px; }
+.rp-bar::before { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 4px; border-radius: 2px; background: var(--surface-2); }
+.rp-fill { position: absolute; left: 0; right: 0; bottom: 8px; height: 4px; border-radius: 2px; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.rp-marks { position: absolute; left: 0; right: 0; top: 6px; bottom: 14px; }
+.rp-tick { position: absolute; bottom: 0; width: 2px; margin-left: -1px; height: 12px; border-radius: 1px 1px 0 0; background: var(--k); }
+.rp-marks .k-build, .rp-marks .k-epic, .rp-marks .k-dragon { height: 22px; width: 3px; }
+.rp-marks .k-plate { height: 6px; opacity: .7; }
+.rp-range {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; cursor: pointer;
+  -webkit-appearance: none; appearance: none; touch-action: none;
+}
+.rp-range::-webkit-slider-runnable-track { height: 44px; background: transparent; }
+.rp-range::-moz-range-track { height: 44px; background: transparent; }
+.rp-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 14px; height: 40px; margin-top: 2px; border-radius: 7px;
+  background: var(--fg); border: 4px solid var(--bg); box-shadow: 0 0 0 1px var(--line);
+}
+.rp-range::-moz-range-thumb { width: 6px; height: 32px; border-radius: 7px; background: var(--fg); border: 4px solid var(--bg); box-shadow: 0 0 0 1px var(--line); }
+.rp-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.rp-time { grid-area: time; font: 700 1rem var(--font-display); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.rp-time span { color: var(--fg); }
+.rp-speeds { grid-area: speed; justify-self: start; }
+.rp-speeds .seg { min-width: 48px; font-variant-numeric: tabular-nums; }
+.rp-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .78rem; color: var(--muted); }
+.rp-leg { display: inline-flex; align-items: center; gap: 6px; }
+.rp-leg .rp-tick { position: static; height: 12px; width: 3px; margin: 0; }
+.rp-note { font-size: .8rem; }
+
+.rp-side { position: relative; min-width: 0; min-height: 320px; display: flex; flex-direction: column; }
+.rp-side-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.rp-side h3 { font-size: 1.3rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.rp-plates {
+  min-height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--muted); font: 600 .85rem var(--font-body); cursor: pointer;
+}
+.rp-plates[aria-pressed="true"] { color: var(--fg); background: var(--surface-2); box-shadow: inset 0 -2px 0 var(--accent); }
+.rp-plates:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rp-list {
+  position: relative; flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line);
+}
+.rp:not(.with-plates) .rp-ev.k-plate { display: none; }
+.rp-ev button {
+  display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); gap: 10px; width: 100%; padding: 7px 8px 7px 10px;
+  border: 0; border-bottom: 1px solid var(--line); border-left: 3px solid var(--k); background: none;
+  color: var(--fg); font: 400 .88rem/1.4 var(--font-body); text-align: left; cursor: pointer;
+}
+.rp-ev button:hover { background: var(--surface); }
+.rp-ev button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rp-ev time { font: 700 .95rem var(--font-display); font-variant-numeric: tabular-nums; color: var(--muted); }
+.rp-ev.k-kill button { border-left-color: var(--side, var(--k)); }
+.rp-ev.k-plate button { font-size: .8rem; color: var(--muted); }
+.rp-ev.fut button { opacity: .45; }
+.rp-ev.now button { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.rp-ev.now time { color: var(--accent); }
+.rp-me { color: var(--c); font-weight: 700; }
+.rp-tag {
+  display: inline-block; padding: 0 6px; border-radius: 4px; vertical-align: 1px;
+  font: 700 .7rem/1.5 var(--font-body); background: var(--surface-2); color: var(--fg);
+}
+.rp-chart { margin-top: 28px; }
+
+@media (min-width: 900px) {
+  .rp-list { position: absolute; inset: 44px 0 0 0; }
+}
+@media (max-width: 899px) {
+  .rp-stage { grid-template-columns: minmax(0, 1fr); }
+  .rp-main { max-width: 560px; }
+  .rp-side { min-height: 0; }
+  .rp-list { max-height: 22rem; flex: none; }
+}
+@media (max-width: 480px) {
+  .rp-kills { font-size: 1.9rem; }
+  .rp-clock { font-size: 1.5rem; }
+  .rp-sub { font-size: .74rem; display: grid; }
+  .rp-sub > span:first-child::after { content: none; }
+  .rp-tname small { display: none; }
+  .mtabs { gap: 4px 14px; } /* the four match tabs fit on a 390 px phone */
+  .mtabs [role="tab"] { letter-spacing: .02em; }
+  .rp-speeds { justify-self: stretch; display: flex; }
+  .rp-speeds .seg { flex: 1; }
 }

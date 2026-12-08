@@ -19,7 +19,26 @@ export function toPixel(x, y, size = MAP_SIZE, b = MAP_BOUNDS) {
   ];
 }
 
-export const mapUrl = () => (dd.version ? `${DDRAGON}/cdn/${encodeURIComponent(dd.version)}/img/map/map11.png` : '');
+// Towers and inhibitors of Summoner's Rift (owner team, kind, lane, map position). Positions are the
+// ones Riot writes in BUILDING_KILL events: every distinct one across the 65 stored games of the
+// challenge (08/12/2026), always the same 28 points. Inhibitors respawn 5 minutes after falling.
+export const STRUCTURES = [
+  [100, 'OUTER_TURRET', 'TOP_LANE', 981, 10441], [100, 'INNER_TURRET', 'TOP_LANE', 1512, 6699], [100, 'BASE_TURRET', 'TOP_LANE', 1167, 4274],
+  [100, 'OUTER_TURRET', 'MID_LANE', 5846, 6396], [100, 'INNER_TURRET', 'MID_LANE', 5048, 4812], [100, 'BASE_TURRET', 'MID_LANE', 3651, 3696],
+  [100, 'OUTER_TURRET', 'BOT_LANE', 10504, 1029], [100, 'INNER_TURRET', 'BOT_LANE', 6919, 1483], [100, 'BASE_TURRET', 'BOT_LANE', 4281, 1253],
+  [100, 'NEXUS_TURRET', 'MID_LANE', 1758, 2246], [100, 'NEXUS_TURRET', 'MID_LANE', 2177, 1807],
+  [100, 'INHIBITOR', 'TOP_LANE', 1172, 3583], [100, 'INHIBITOR', 'MID_LANE', 3191, 3233], [100, 'INHIBITOR', 'BOT_LANE', 3462, 1246],
+  [200, 'OUTER_TURRET', 'TOP_LANE', 4318, 13875], [200, 'INNER_TURRET', 'TOP_LANE', 7943, 13411], [200, 'BASE_TURRET', 'TOP_LANE', 10481, 13650],
+  [200, 'OUTER_TURRET', 'MID_LANE', 8955, 8510], [200, 'INNER_TURRET', 'MID_LANE', 9767, 10113], [200, 'BASE_TURRET', 'MID_LANE', 11134, 11207],
+  [200, 'OUTER_TURRET', 'BOT_LANE', 13861, 4516], [200, 'INNER_TURRET', 'BOT_LANE', 13327, 8226], [200, 'BASE_TURRET', 'BOT_LANE', 13624, 10572],
+  [200, 'NEXUS_TURRET', 'MID_LANE', 12611, 13084], [200, 'NEXUS_TURRET', 'MID_LANE', 13052, 12612],
+  [200, 'INHIBITOR', 'TOP_LANE', 11275, 13657], [200, 'INHIBITOR', 'MID_LANE', 11593, 11669], [200, 'INHIBITOR', 'BOT_LANE', 13599, 11319],
+].map(([team, kind, lane, x, y]) => ({ team, kind, lane, x, y }));
+
+// Where champions respawn (about the middle of the frame-0 positions of each team).
+export const FOUNTAIN = { 100: { x: 550, y: 500 }, 200: { x: 14300, y: 14400 } };
+
+export const mapUrl =() => (dd.version ? `${DDRAGON}/cdn/${encodeURIComponent(dd.version)}/img/map/map11.png` : '');
 
 // Pure: heat cells [[cellX, cellY, count]] (cells of `cell` map units, as in stats.json) ->
 // rectangles in pixels with an opacity that grows with the count (one hue, light -> strong).
@@ -51,5 +70,6 @@ export function minimapSvg(opts) {
     const [px, py] = toPixel(p.x, p.y, S);
     out.push(`<circle class="mm-pt" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${p.r || 6}" style="fill:${p.color}">${p.title ? `<title>${esc(p.title)}</title>` : ''}</circle>`);
   }
-  return `<svg class="mm-svg" viewBox="0 0 ${S} ${S}" role="img" aria-label="${esc(opts.label || 'Minimapa')}">${out.join('')}</svg>`;
+  if (opts.layers) out.push(opts.layers); // raw SVG already in pixels (the replay's structures, markers and champions)
+  return `<svg class="mm-svg${opts.cls ? ` ${esc(opts.cls)}` : ''}" viewBox="0 0 ${S} ${S}" role="img" aria-label="${esc(opts.label || 'Minimapa')}">${out.join('')}</svg>`;
 }

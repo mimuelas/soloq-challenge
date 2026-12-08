@@ -1,7 +1,8 @@
 // Match page (#/partida/<id>): matches/<id>.json (the game as downloaded) plus derived/<id>.json
 // (lane diffs, shares, score, MVP/ACE). Tabs: Resumen · Estadísticas · Gráficas · Reproductor;
-// the tab lives in the hash query (?tab=…) so a link opens it directly. The timeline is only
-// downloaded when the charts tab is opened.
+// the tab lives in the hash query (?tab=…) so a link opens it directly; the replay also keeps its
+// second there (?tab=reproductor&t=843; ?tab=replay works too). The timeline is only downloaded
+// when the charts or the replay tab is opened.
 import {
   esc, store, DEMO, POS_ES, fmtInt, fmtDur, matchData, playerByKey, playerHref, loadJson, avatar,
 } from './shared.js';
@@ -10,6 +11,7 @@ import {
   loadSets, champImg, champName, champByKey, itemImg, spellImg, runeImg, runeName,
 } from './ddragon.js';
 import { lineChart, barHtml } from './charts.js';
+import { mountReplay } from './replay.js';
 
 const TABS = [
   { id: 'resumen', label: 'Resumen' },
@@ -330,16 +332,37 @@ function drawCharts(root, M) {
     }));
   }
 }
-function destroyCharts() { st.charts.forEach(c => c.destroy()); st.charts = []; }
+// keepPlaying: the replay is being repainted in place (same tab), so playback continues after it.
+function destroyCharts(keepPlaying = false) {
+  st.charts.forEach(c => c.destroy()); st.charts = [];
+  if (st.replay) { st.replay.destroy(keepPlaying); st.replay = null; }
+}
 
 async function ensureTimeline(root) {
   if (st.timeline !== undefined || !st.data || st.data.M.m.remake) return;
   const id = st.id;
+  let tl;
   try {
-    st.timeline = await loadJson(matchData(`timelines/${id}`));
-  } catch { st.timeline = null; }
-  if (st.id !== id || root.dataset.route !== 'partida') return;
-  if (st.tab === 'graficas') renderTab(root);
+    tl = await loadJson(matchData(`timelines/${id}`));
+  } catch { tl = null; }
+  if (st.id !== id) return; // another match opened meanwhile: this timeline is not its own
+  st.timeline = tl;
+  if (root.dataset.route !== 'partida') return;
+  if (st.tab === 'graficas' || st.tab === 'reproductor') renderTab(root);
+}
+
+/* ---------- Reproductor (replay.js) ---------- */
+function replayTab(panel, M) {
+  if (M.m.remake) { panel.innerHTML = '<p class="empty">Es un remake: no hay nada que reproducir.</p>'; return; }
+  if (st.timeline === undefined) { panel.innerHTML = '<p class="empty">Cargando la línea de tiempo…</p>'; return; }
+  if (st.timeline === null) { panel.innerHTML = '<p class="empty">Esta partida no tiene línea de tiempo guardada, así que no se puede reproducir.</p>'; return; }
+  const id = st.id;
+  st.replay = mountReplay(panel, {
+    M, tl: st.timeline, id, t0: st.t0,
+    team: (M.ours[0] || M.parts[0])?.teamId,
+    onTime: t => { if (st.id === id && st.tab === 'reproductor') history.replaceState(null, '', `#/partida/${encodeURIComponent(id)}?tab=reproductor&t=${t}`); },
+  });
+  st.t0 = null; // the link's second is used once; later repaints keep the replay's own time
 }
 
 /* ---------- page ---------- */
@@ -359,7 +382,7 @@ function renderTab(root) {
   const panel = root.querySelector('#m-panel');
   if (!panel || !st.data) return;
   const M = st.data.M;
-  destroyCharts();
+  destroyCharts(st.tab === 'reproductor');
   panel.setAttribute('aria-labelledby', `tab-${st.tab}`);
   if (st.tab === 'resumen') panel.innerHTML = summaryHtml(M);
   else if (st.tab === 'estadisticas') panel.innerHTML = statsHtml(M);
@@ -370,14 +393,15 @@ function renderTab(root) {
     panel.querySelectorAll('.pick').forEach(b => b.addEventListener('click', () => { st.focus = Number(b.dataset.pid); renderTab(root); panel.querySelector(`.pick[data-pid="${st.focus}"]`)?.focus(); }));
     ensureTimeline(root);
   } else {
-    panel.innerHTML = '<div class="soon-box"><p class="soon-title">Próximamente</p><p>La repetición de la partida en el minimapa: los diez campeones moviéndose, las kills en su sitio y su segundo, torres, dragones y barones, con barra de tiempo y velocidades.</p></div>';
+    replayTab(panel, M);
+    ensureTimeline(root);
   }
 }
 
 function render(root) {
   const M = st.data.M;
   if (st.focus == null) st.focus = (M.ours[0] || M.parts[0])?.participantId ?? null;
-  const tabs = TABS.map(t => `<button type="button" role="tab" id="tab-${t.id}" data-tab="${t.id}" aria-controls="m-panel" aria-selected="${t.id === st.tab}" tabindex="${t.id === st.tab ? 0 : -1}">${t.label}${t.id === 'reproductor' ? ' <small>pronto</small>' : ''}</button>`).join('');
+  const tabs = TABS.map(t => `<button type="button" role="tab" id="tab-${t.id}" data-tab="${t.id}" aria-controls="m-panel" aria-selected="${t.id === st.tab}" tabindex="${t.id === st.tab ? 0 : -1}">${t.label}</button>`).join('');
   root.innerHTML = `<section class="block match" aria-labelledby="m-title">
     <div id="m-title">${headHtml(M)}</div>
     <div class="mtabs" role="tablist" aria-label="Secciones de la partida">${tabs}</div>
@@ -428,12 +452,14 @@ export const matchPage = {
   get title() { return st.title || 'Partida'; },
   mount(root, params) {
     const id = String(params.id || '');
-    const tab = params.query?.get('tab');
-    Object.assign(st, { title: null, id, tab: TABS.some(t => t.id === tab) ? tab : 'resumen', data: null, raw: null, error: null, rendered: false, timeline: undefined, focus: null, key: null, ddReady: false, ddAsked: false });
+    const rawTab = params.query?.get('tab');
+    const tab = rawTab === 'replay' ? 'reproductor' : rawTab;
+    const t0 = params.query?.has('t') ? Number(params.query.get('t')) : null;
+    Object.assign(st, { title: null, id, tab: TABS.some(t => t.id === tab) ? tab : 'resumen', data: null, raw: null, error: null, rendered: false, timeline: undefined, focus: null, key: null, ddReady: false, ddAsked: false, replay: null, t0: Number.isFinite(t0) ? t0 : null });
     if (!/^[A-Z0-9]+_\d+$/.test(id)) { st.error = `«${esc(id)}» no es un identificador de partida válido.`; update(root); return; }
     update(root);
     Promise.all([loadJson(matchData(`matches/${id}`)), loadJson(matchData(`derived/${id}`)).catch(() => null)])
-      .then(([m, d]) => { if (st.id !== id) return; st.raw = { m, d }; update(root); if (st.tab === 'graficas') ensureTimeline(root); })
+      .then(([m, d]) => { if (st.id !== id) return; st.raw = { m, d }; update(root); if (st.tab === 'graficas' || st.tab === 'reproductor') ensureTimeline(root); })
       .catch(e => {
         if (st.id !== id) return;
         st.error = /404/.test(e.message) ? 'Esta partida no está guardada (puede que aún no se haya descargado o que no sea del reto).' : `No se pudo cargar la partida (${esc(e.message)}).`;

@@ -10,7 +10,8 @@
 //   y: { fmt: v => label, zero?: true },         // zero: always include 0 and draw it as baseline
 //   diverging: { pos: color, neg: color, posLabel, negLabel },  // single series: fill above/below 0
 //   height: { wide: 300, narrow: 230 }, label: 'aria label',
-//   tip: (x, rows) => html                       // optional custom tooltip; rows = [{ s, y }]
+//   tip: (x, rows) => html,                      // optional custom tooltip; rows = [{ s, y }]
+//   onPick: x => {}                              // optional: click/tap on the plot gives the x under it
 // }
 let uid = 0;
 
@@ -132,8 +133,24 @@ export function lineChart(box, opts) {
     };
     svg.addEventListener('pointermove', move);
     svg.addEventListener('pointerdown', move);
-    svg.addEventListener('pointerleave', hide);
+    // A finger "leaves" the moment it lifts, which used to hide the tooltip the tap had just opened:
+    // on touch the tooltip stays until the next tap outside the chart (see outside()).
+    svg.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hide(); });
+    hideTip = hide;
+    if (opts.onPick) {
+      svg.style.cursor = 'pointer';
+      svg.addEventListener('click', e => {
+        const { W, m, x0, x1 } = geo;
+        const r = svg.getBoundingClientRect();
+        const px = (e.clientX - r.left) * (W / r.width);
+        if (px < m.l - 6 || px > W - m.r + 6) return;
+        opts.onPick(Math.min(x1, Math.max(x0, x0 + ((px - m.l) / (W - m.l - m.r)) * (x1 - x0))));
+      });
+    }
   }
+  let hideTip = null;
+  const outside = e => { if (hideTip && !box.contains(e.target)) hideTip(); };
+  document.addEventListener('pointerdown', outside);
 
   function setCursor(x) {
     cursorX = x;
@@ -149,7 +166,7 @@ export function lineChart(box, opts) {
     if (Math.abs(Math.floor(box.clientWidth) - width) > 4) draw();
   });
   obs.observe(box);
-  return { setCursor, redraw: draw, destroy() { obs.disconnect(); box.innerHTML = ''; } };
+  return { setCursor, redraw: draw, destroy() { obs.disconnect(); document.removeEventListener('pointerdown', outside); box.innerHTML = ''; } };
 }
 
 // Horizontal bar used inside tables and lists: value / max as a filled track.
