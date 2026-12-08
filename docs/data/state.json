@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "aba05c4df471e2dee8453956ab9381b97745405d76db02337e0df0dafbf0aa83",
-  "updatedAt": "2026-12-08T15:51:23Z",
-  "checkedAt": "2026-12-08T15:51:23Z"
+  "digest": "a36e4086bcceb15ed1c6684100d9c32cf3461d40cbe3bdaf07ecc5d37ba6770f",
+  "updatedAt": "2026-12-08T16:33:18Z",
+  "checkedAt": "2026-12-08T16:33:18Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -312,10 +312,10 @@
    "rank": {
     "tier": "SILVER",
     "division": "IV",
-    "lp": 35,
-    "wins": 6,
+    "lp": 65,
+    "wins": 7,
     "losses": 3,
-    "hotStreak": false
+    "hotStreak": true
    },
    "startRank": null,
    "history": [
@@ -358,11 +358,38 @@
      "lp": 35,
      "wins": 6,
      "losses": 3
+    },
+    {
+     "t": "2026-12-08T16:33:18Z",
+     "tier": "SILVER",
+     "division": "IV",
+     "lp": 65,
+     "wins": 7,
+     "losses": 3
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8069985086",
+     "end": 1796746838226,
+     "duration": 1907,
+     "champion": "Khazix",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 20,
+     "deaths": 5,
+     "assists": 6,
+     "cs": 234,
+     "vision": 26,
+     "damage": 42237,
+     "gold": 18395,
+     "multikill": 3,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069634304",
      "end": 1796699695210,
@@ -894,8 +921,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "III",
-    "lp": 65,
-    "wins": 11,
+    "lp": 95,
+    "wins": 12,
     "losses": 6,
     "hotStreak": false
    },
@@ -1004,11 +1031,38 @@
      "lp": 65,
      "wins": 11,
      "losses": 6
+    },
+    {
+     "t": "2026-12-08T16:33:18Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 95,
+     "wins": 12,
+     "losses": 6
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8069983173",
+     "end": 1796746919428,
+     "duration": 2075,
+     "champion": "LeeSin",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 7,
+     "deaths": 3,
+     "assists": 10,
+     "cs": 222,
+     "vision": 23,
+     "damage": 15398,
+     "gold": 14719,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069944657",
      "end": 1796744251235,
