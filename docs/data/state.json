@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "026faf95079559701f5fa9847a4ebced0fad0be347b9f678ece5638ee67d1ff0",
-  "updatedAt": "2026-12-08T08:54:54Z",
-  "checkedAt": "2026-12-08T08:54:54Z"
+  "digest": "d54679adab7ffbc8518d7889fee8171d4fa64cc70d953ab1bed28a7c5ceabae7",
+  "updatedAt": "2026-12-08T09:36:30Z",
+  "checkedAt": "2026-12-08T09:36:30Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -894,8 +894,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "IV",
-    "lp": 45,
-    "wins": 6,
+    "lp": 75,
+    "wins": 7,
     "losses": 3,
     "hotStreak": false
    },
@@ -940,11 +940,38 @@
      "lp": 45,
      "wins": 6,
      "losses": 3
+    },
+    {
+     "t": "2026-12-08T09:36:30Z",
+     "tier": "SILVER",
+     "division": "IV",
+     "lp": 75,
+     "wins": 7,
+     "losses": 3
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8069702199",
+     "end": 1796721795552,
+     "duration": 2189,
+     "champion": "LeeSin",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 4,
+     "deaths": 2,
+     "assists": 19,
+     "cs": 265,
+     "vision": 33,
+     "damage": 22418,
+     "gold": 15612,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069693129",
      "end": 1796719310266,
