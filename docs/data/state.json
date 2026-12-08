@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.24.1",
   "demo": false,
-  "digest": "d43ad73ce1c42b4e57698c2adf3e8aef66673fe13a27390c254616b7e895080f",
-  "updatedAt": "2026-12-08T22:19:15Z",
-  "checkedAt": "2026-12-08T22:19:15Z"
+  "digest": "0060c26a2efb3577fe2260fe19117f30d3c3548bf159aceca246e65e5cd720be",
+  "updatedAt": "2026-12-08T22:40:09Z",
+  "checkedAt": "2026-12-08T22:40:09Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -24,8 +24,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "I",
-    "lp": 57,
-    "wins": 13,
+    "lp": 87,
+    "wins": 14,
     "losses": 2,
     "hotStreak": true
    },
@@ -118,11 +118,38 @@
      "lp": 57,
      "wins": 13,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T22:40:09Z",
+     "tier": "SILVER",
+     "division": "I",
+     "lp": 87,
+     "wins": 14,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8070493168",
+     "end": 1796768914634,
+     "duration": 1764,
+     "champion": "Aurora",
+     "position": "MIDDLE",
+     "win": true,
+     "remake": false,
+     "kills": 6,
+     "deaths": 11,
+     "assists": 11,
+     "cs": 185,
+     "vision": 12,
+     "damage": 19473,
+     "gold": 12098,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070401906",
      "end": 1796765123395,
@@ -732,12 +759,47 @@
    "riotId": "Hectras#EUW",
    "profileIconId": 4534,
    "level": 31,
-   "rank": null,
+   "rank": {
+    "tier": "SILVER",
+    "division": "II",
+    "lp": 55,
+    "wins": 3,
+    "losses": 2,
+    "hotStreak": false
+   },
    "startRank": null,
-   "history": [],
+   "history": [
+    {
+     "t": "2026-12-08T22:40:09Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 55,
+     "wins": 3,
+     "losses": 2
+    }
+   ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:06:40Z",
    "matches": [
+    {
+     "id": "EUW1_8070480283",
+     "end": 1796769204959,
+     "duration": 2545,
+     "champion": "Nautilus",
+     "position": "UTILITY",
+     "win": true,
+     "remake": false,
+     "kills": 1,
+     "deaths": 7,
+     "assists": 13,
+     "cs": 44,
+     "vision": 154,
+     "damage": 7075,
+     "gold": 11210,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070416754",
      "end": 1796765393827,
@@ -1329,8 +1391,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 35,
-    "wins": 14,
+    "lp": 65,
+    "wins": 15,
     "losses": 8,
     "hotStreak": false
    },
@@ -1479,11 +1541,38 @@
      "lp": 35,
      "wins": 14,
      "losses": 8
+    },
+    {
+     "t": "2026-12-08T22:40:09Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 65,
+     "wins": 15,
+     "losses": 8
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8070489296",
+     "end": 1796769297297,
+     "duration": 2170,
+     "champion": "Qiyana",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 10,
+     "deaths": 2,
+     "assists": 9,
+     "cs": 299,
+     "vision": 37,
+     "damage": 37378,
+     "gold": 19362,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070444693",
      "end": 1796766810162,
