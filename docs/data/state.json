@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "bb538dea4de741d6bb44faa6abb476933e68bf8e0c942e035b7b19150373ef37",
-  "updatedAt": "2026-12-07T23:52:09Z",
-  "checkedAt": "2026-12-07T23:52:09Z"
+  "digest": "210e12eb51511c1037bb90ac59c787418f0a1c1833084c0c71bc9e135e7606c3",
+  "updatedAt": "2026-12-08T00:13:22Z",
+  "checkedAt": "2026-12-08T00:13:22Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -24,8 +24,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "III",
-    "lp": 57,
-    "wins": 6,
+    "lp": 87,
+    "wins": 7,
     "losses": 1,
     "hotStreak": true
    },
@@ -54,11 +54,38 @@
      "lp": 57,
      "wins": 6,
      "losses": 1
+    },
+    {
+     "t": "2026-12-08T00:13:22Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 87,
+     "wins": 7,
+     "losses": 1
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8069532752",
+     "end": 1796688337453,
+     "duration": 2304,
+     "champion": "Aurora",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 13,
+     "deaths": 8,
+     "assists": 13,
+     "cs": 272,
+     "vision": 33,
+     "damage": 54183,
+     "gold": 18121,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069484152",
      "end": 1796685661486,
@@ -539,12 +566,47 @@
    "riotId": "ColorGina#1270",
    "profileIconId": 29,
    "level": 31,
-   "rank": null,
+   "rank": {
+    "tier": "BRONZE",
+    "division": "I",
+    "lp": 65,
+    "wins": 3,
+    "losses": 2,
+    "hotStreak": false
+   },
    "startRank": null,
-   "history": [],
+   "history": [
+    {
+     "t": "2026-12-08T00:13:22Z",
+     "tier": "BRONZE",
+     "division": "I",
+     "lp": 65,
+     "wins": 3,
+     "losses": 2
+    }
+   ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8069523425",
+     "end": 1796687997990,
+     "duration": 2031,
+     "champion": "Qiyana",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 9,
+     "deaths": 6,
+     "assists": 9,
+     "cs": 227,
+     "vision": 34,
+     "damage": 26879,
+     "gold": 15349,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069509637",
      "end": 1796685725642,
