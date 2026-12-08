@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "5eb8cea68d33949d60919d083fae5ac13f9f91072ca2e7f60c3a5297f82860c7",
-  "updatedAt": "2026-12-08T18:07:47Z",
-  "checkedAt": "2026-12-08T18:07:47Z"
+  "digest": "d8904a7f07692452efe5b76dd65ffc5f4c33971f91c74041bbaf1272cb3bb46d",
+  "updatedAt": "2026-12-08T18:28:44Z",
+  "checkedAt": "2026-12-08T18:28:44Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -688,8 +688,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "IV",
-    "lp": 67,
-    "wins": 10,
+    "lp": 97,
+    "wins": 11,
     "losses": 2,
     "hotStreak": false
    },
@@ -758,11 +758,38 @@
      "lp": 67,
      "wins": 10,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T18:28:44Z",
+     "tier": "SILVER",
+     "division": "IV",
+     "lp": 97,
+     "wins": 11,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
+    {
+     "id": "EUW1_8070120432",
+     "end": 1796754000070,
+     "duration": 1907,
+     "champion": "Taliyah",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 11,
+     "deaths": 5,
+     "assists": 12,
+     "cs": 289,
+     "vision": 33,
+     "damage": 30829,
+     "gold": 16396,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070099779",
      "end": 1796751830429,
