@@ -1,12 +1,14 @@
 // Pickem page (#/pickem). No database: until the deadline the page is a form that builds a short
 // text with the bet encoded inside (one PICKEM line); the voter copies it and sends it privately to
-// the organizer, who imports every text with scripts/import_picks.py into data/picks.json.
-// After the deadline the page reveals every bet with live points from the current standings.
+// one of the organizers (Teno or Miguelo), who import the texts with scripts/import_picks.py into
+// data/picks.json, incrementally and also before the deadline. Bets already imported are listed
+// below the form (no points yet); after the deadline the page shows them all with live points.
 //
 // Data sources:
-//   ?demo                    data/demo-picks.json (add &pickem=cerrado to see the reveal)
+//   ?demo                    data/demo-picks.json, listed as received (add &pickem=cerrado to see the reveal)
 //   data/pickem.json         { closesAt, revealed, players, duels }
-//   data/picks.json          the imported bets; only fetched once closed and `revealed` is true
+//   data/picks.json          the imported bets; only fetched when `revealed` is true (import_picks.py
+//                            sets it when it first writes picks.json), so no 404 before any import
 //
 // Bet line (parsed by scripts/import_picks.py; keep both sides in sync):
 //   PICKEM:v1:<base64url of UTF-8 JSON {v, n, r, l, d, t}>:FIN
@@ -19,6 +21,7 @@ const DEFAULT_CLOSES_AT = '2026-12-13T23:59:59+01:00';
 const FORCE_CLOSED = DEMO && new URLSearchParams(location.search).get('pickem') === 'cerrado';
 const DRAFT_KEY = DEMO ? 'soloq-pickem-draft-demo' : 'soloq-pickem-draft';
 const OTHER = '__other';
+const ORGANIZERS = 'Teno o a Miguelo';
 
 // Scoring, explained on the page.
 export const POINTS = { exact: 3, near: 1, last: 5, duel: 2 };
@@ -38,7 +41,7 @@ const fmtShort = new Intl.DateTimeFormat('es-ES', {
 
 /* ---------- state ---------- */
 let gen = 0;          // mount generation: stale async results are dropped
-let model = null;     // { mode: 'loading'|'open'|'waiting'|'closed'|'error', closesAt, data, error, source }
+let model = null;     // { mode: 'loading'|'open'|'waiting'|'closed'|'error', closesAt, data, received, error, source }
 let ranking = [];     // player keys in the order being edited
 let touched = false; // the voter has reordered (or a draft was restored): keep their order
 
@@ -59,20 +62,19 @@ function shiftDemo(d) {
 async function fetchModel() {
   if (DEMO) {
     const d = shiftDemo(await loadJson('demo-picks'));
-    return { mode: FORCE_CLOSED ? 'closed' : 'open', closesAt: Date.parse(d.closesAt), data: d, source: 'demo' };
+    return { mode: FORCE_CLOSED ? 'closed' : 'open', closesAt: Date.parse(d.closesAt), data: d, received: d.bets || [], source: 'demo' };
   }
   const cfg = await loadJson('pickem');
   const closesAt = Date.parse(cfg.closesAt || DEFAULT_CLOSES_AT);
-  if (Date.now() < closesAt) return { mode: 'open', closesAt, data: cfg };
-  // Closed: picks.json only exists once the organizer has imported the bets (`revealed`),
+  // picks.json only exists once the organizers have imported some bets (`revealed`),
   // so the page does not ask for it before (no 404 on every visit).
-  if (!cfg.revealed) return { mode: 'waiting', closesAt, data: cfg };
-  try {
-    const picks = await loadJson('picks');
-    return { mode: 'closed', closesAt: Date.parse(picks.closesAt) || closesAt, data: picks };
-  } catch {
-    return { mode: 'waiting', closesAt, data: cfg };
+  let picks = null;
+  if (cfg.revealed) {
+    try { picks = await loadJson('picks'); } catch { picks = null; }
   }
+  if (Date.now() < closesAt) return { mode: 'open', closesAt, data: cfg, received: picks?.bets || [] };
+  if (!picks) return { mode: 'waiting', closesAt, data: cfg };
+  return { mode: 'closed', closesAt: Date.parse(picks.closesAt) || closesAt, data: picks };
 }
 
 /* ---------- helpers ---------- */
@@ -255,9 +257,9 @@ function stepsHtml() {
   return `<ol class="pk-steps">
       <li>Rellena tu apuesta.</li>
       <li>Pulsa <b>Copiar apuesta</b>: se copia un mensaje corto con tu apuesta dentro.</li>
-      <li>Pégalo en un chat y mándaselo por privado al organizador.</li>
+      <li>Pégalo en un chat y mándaselo por privado a ${ORGANIZERS}.</li>
     </ol>
-    <p class="hint">¿Cambias de idea antes del cierre? Manda otra: vale la última. Al cerrar se destapan todas aquí.</p>`;
+    <p class="hint">¿Cambias de idea antes del cierre? Manda otra: vale la última. Las que van llegando salen aquí abajo en cuanto se cargan; los puntos, al cerrar.</p>`;
 }
 
 function renderOpen(root) {
@@ -318,7 +320,7 @@ function renderOpen(root) {
           </fieldset>
           <fieldset class="pk-set pk-send">
             <legend>Enviar</legend>
-            <p class="hint">Copia tu apuesta y mándasela por privado al organizador.</p>
+            <p class="hint">Copia tu apuesta y mándasela por privado a ${ORGANIZERS}.</p>
             <div class="pk-actions">
               <button type="submit" class="pk-btn" id="pk-copy">Copiar apuesta</button>
               ${canShare ? '<button type="button" class="pk-btn ghost" id="pk-share">Compartir</button>' : ''}
@@ -335,7 +337,8 @@ function renderOpen(root) {
           <div class="pk-card"><h3 class="pk-side-h">Cómo se puntúa</h3>${scoringHtml(players, duels)}</div>
         </aside>
       </div>
-    </section>`;
+    </section>
+    ${receivedHtml(model.received || [], players, duels)}`;
   restoreDraft(root, draft, players, duels);
   bindForm(root);
 }
@@ -466,8 +469,8 @@ function bindForm(root) {
     const ok = await copyText(text, ta);
     if (!mounted(root)) return;
     message(root, ok
-      ? '<b>Apuesta copiada.</b> Pégala en un chat y mándasela por privado al organizador.'
-      : 'No se pudo copiar solo: mantén pulsado el mensaje de abajo, cópialo y mándaselo por privado al organizador.',
+      ? `<b>Apuesta copiada.</b> Pégala en un chat y mándasela por privado a ${ORGANIZERS}.`
+      : `No se pudo copiar solo: mantén pulsado el mensaje de abajo, cópialo y mándaselo por privado a ${ORGANIZERS}.`,
     ok ? 'ok' : 'bad');
   });
 
@@ -476,11 +479,37 @@ function bindForm(root) {
     if (!text) return;
     try {
       await navigator.share({ text });
-      if (mounted(root)) message(root, '<b>Listo.</b> Mándasela por privado al organizador.', 'ok');
+      if (mounted(root)) message(root, `<b>Listo.</b> Mándasela por privado a ${ORGANIZERS}.`, 'ok');
     } catch (err) {
       if (err?.name !== 'AbortError' && mounted(root)) message(root, 'No se pudo compartir: usa «Copiar apuesta».', 'bad');
     }
   });
+}
+
+/* open: bets already imported, without points until the deadline */
+function receivedCard(bet, players, duels) {
+  const rows = bet.ranking.map((key, i) => `<li class="pk-brow" style="--c:${colorOf(key, players.findIndex(p => p.key === key))}">
+      <span class="pk-pos num">${i + 1}</span><b>${esc(nameOf(players, key))}</b></li>`).join('');
+  const duelRows = duels.map(du => `<li><span>${esc(du.label)}: <b>${esc(nameOf(players, bet.duels?.[du.id]))}</b></span></li>`).join('');
+  return `<article class="pk-bet">
+      <header class="pk-bet-head"><h3>${esc(bet.label)}</h3></header>
+      <ol class="pk-blist">${rows}</ol>
+      <ul class="pk-bextra">
+        <li><span>Último: <b>${esc(nameOf(players, bet.last))}</b></span></li>
+        ${duelRows}
+      </ul>
+      <p class="pk-bmeta">Apostó el ${esc(fmtShort.format(Date.parse(bet.votedAt)))}</p>
+    </article>`;
+}
+
+function receivedHtml(bets, players, duels) {
+  if (!bets.length) return '';
+  const sorted = [...bets].sort((a, b) => Date.parse(a.votedAt) - Date.parse(b.votedAt));
+  return `<section class="block" aria-labelledby="pk-recv-h">
+      <div class="block-head"><h2 id="pk-recv-h">Apuestas recibidas (${bets.length})</h2>
+        <p class="hint">Las que ya han cargado los organizadores. Los puntos empiezan a contar al cerrar las apuestas.</p></div>
+      <div class="pk-bets">${sorted.map(b => receivedCard(b, players, duels)).join('')}</div>
+    </section>`;
 }
 
 /* closed: the reveal */

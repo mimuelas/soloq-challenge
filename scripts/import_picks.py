@@ -14,14 +14,20 @@ n voter name, r ranking (player names, first to last), l last place (name), d du
 around the lines (chat timestamps, other messages) is ignored, and so are spaces or line
 breaks a chat app may insert inside the encoded part.
 
+Incremental: the bets already in picks.json are kept and merged with the new texts, so the
+organizers can import as bets arrive (re-pasting texts already imported is harmless).
+--fresh ignores the existing picks.json.
+
 Rules: player and duel names must match docs/data/pickem.json exactly; one bet per voter
-name (case and spaces ignored), the most recent `t` wins (ties: the one later in the input),
-with a warning. Invalid bets are listed and nothing is written unless --skip-invalid. Bets
-copied after the deadline are skipped unless --allow-late. Before the deadline the script
-refuses to write (picks.json is public once pushed) unless --before-close.
+name (case and spaces ignored), the most recent `t` wins (ties: the one later in the input,
+and new texts over picks.json), with a warning. Invalid bets are listed and nothing is
+written unless --skip-invalid. Bets copied after the deadline are skipped unless
+--allow-late. Before the deadline the script refuses to write unless --before-close:
+picks.json is public once pushed, and the page lists those bets under the form.
 
 On success writes picks.json ({schema, closesAt, players, duels, bets}, the format the page
-reads) and sets "revealed": true in pickem.json so the page starts loading it.
+reads) and sets "revealed": true in pickem.json, which tells the page that picks.json exists
+(before the deadline it lists the bets received; after it, the reveal with points).
 """
 from __future__ import annotations
 
@@ -119,12 +125,19 @@ def to_bet(data: dict, config: dict) -> dict:
     }
 
 
-def parse_texts(texts: list[str], config: dict, allow_late: bool = False):
-    """Returns (bets, warnings, errors). Bets: one per voter, sorted by time."""
+def parse_texts(texts: list[str], config: dict, allow_late: bool = False, existing: list[dict] | None = None):
+    """Returns (bets, warnings, errors). Bets: one per voter, sorted by time.
+
+    `existing` are the bets already in picks.json: they are kept unless a new text from the
+    same voter is more recent (or equally recent: the new text wins)."""
     closes = datetime.fromisoformat(config["closesAt"])
     chosen: dict[str, tuple[float, int, dict]] = {}
     warnings: list[str] = []
     errors: list[str] = []
+    old_bets = existing or []
+    for i, bet in enumerate(old_bets):
+        stamp = datetime.fromisoformat(bet["votedAt"].replace("Z", "+00:00")).timestamp()
+        chosen[voter_id(bet["label"])] = (stamp, i - len(old_bets), bet)
     seq = 0
     for text in texts:
         for version, blob in extract(text):
@@ -146,6 +159,8 @@ def parse_texts(texts: list[str], config: dict, allow_late: bool = False):
             stamp = voted.timestamp()
             if vid in chosen:
                 old = chosen[vid]
+                if old[2] == bet:
+                    continue  # the same text imported again
                 keep_new = (stamp, seq) >= (old[0], old[1])
                 warnings.append(f"#{seq}: {bet['label']} has more than one bet; keeping the one from "
                                 f"{(bet if keep_new else old[2])['votedAt']}")
@@ -187,6 +202,7 @@ def main(argv: list[str] | None = None, now: datetime | None = None) -> int:
     parser.add_argument("--skip-invalid", action="store_true", help="write the valid bets even if some are invalid")
     parser.add_argument("--allow-late", action="store_true", help="accept bets copied after the deadline")
     parser.add_argument("--before-close", action="store_true", help="write even if voting is still open")
+    parser.add_argument("--fresh", action="store_true", help="ignore the bets already in the output file")
     parser.add_argument("--dry-run", action="store_true", help="print the result, write nothing")
     args = parser.parse_args(argv)
     # Names may carry accents or emoji: never crash on a cp1252 console.
@@ -195,7 +211,11 @@ def main(argv: list[str] | None = None, now: datetime | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
 
     config = json.loads(args.config.read_text(encoding="utf-8"))
-    bets, warnings, errors = parse_texts(read_inputs(args.inputs), config, args.allow_late)
+    existing = []
+    if args.out.exists() and not args.fresh:
+        existing = json.loads(args.out.read_text(encoding="utf-8")).get("bets") or []
+        print(f"{len(existing)} bet(s) already in {args.out.name}: merging")
+    bets, warnings, errors = parse_texts(read_inputs(args.inputs), config, args.allow_late, existing)
     for w in warnings:
         print(f"warning {w}", file=sys.stderr)
     for e in errors:

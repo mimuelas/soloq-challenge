@@ -212,6 +212,36 @@ class MainTest(unittest.TestCase):
         code, _, _ = self.run_main(message("Dani"), "--before-close", now=before)
         self.assertEqual(code, 0)
 
+    def test_incremental_import_before_close(self):
+        before = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+        code, _, _ = self.run_main(message("Lucía") + "\n" + message("Dani"), "--before-close", now=before)
+        self.assertEqual(code, 0)
+        self.assertTrue(json.loads(self.config.read_text(encoding="utf-8"))["revealed"])
+        # Second batch: a new voter, Dani changes the bet, and Lucía's text pasted again.
+        code, out, err = self.run_main(
+            "\n".join([message("Lucía"), message("Dani", last="Teno", t=T0 + 60), message("Pepe")]),
+            "--before-close", now=before)
+        self.assertEqual(code, 0, err)
+        self.assertIn("2 bet(s) already", out)
+        bets = json.loads(self.out.read_text(encoding="utf-8"))["bets"]
+        self.assertEqual(sorted(b["label"] for b in bets), ["Dani", "Lucía", "Pepe"])
+        self.assertEqual(next(b for b in bets if b["label"] == "Dani")["last"], KEY["Teno"])
+        self.assertEqual(err.count("more than one bet"), 1, err)  # Dani only: Lucía's repeat is silent
+
+    def test_older_text_does_not_replace_imported_bet(self):
+        self.run_main(message("Dani", last="Teno", t=T0 + 60))
+        code, _, err = self.run_main(message("Dani", last="Pini", t=T0))
+        self.assertEqual(code, 0)
+        self.assertIn("more than one bet", err)
+        bets = json.loads(self.out.read_text(encoding="utf-8"))["bets"]
+        self.assertEqual([b["last"] for b in bets], [KEY["Teno"]])
+
+    def test_fresh_ignores_existing(self):
+        self.run_main(message("Dani"))
+        self.run_main(message("Lucía"), "--fresh")
+        bets = json.loads(self.out.read_text(encoding="utf-8"))["bets"]
+        self.assertEqual([b["label"] for b in bets], ["Lucía"])
+
 
 if __name__ == "__main__":
     unittest.main()
