@@ -4,9 +4,15 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "5eb8cea68d33949d60919d083fae5ac13f9f91072ca2e7f60c3a5297f82860c7",
-  "updatedAt": "2026-12-08T18:07:47Z",
-  "checkedAt": "2026-12-08T18:07:47Z"
+  "matchFiles": {
+   "matchSchema": 1,
+   "timelineSchema": 1,
+   "stored": 63,
+   "pending": 0
+  },
+  "digest": "4fb375b78f552a96d3ce7eb1c6447048a994b7a6387cb0eaefe9ae75f3484709",
+  "updatedAt": "2026-12-08T20:43:36Z",
+  "checkedAt": "2026-12-08T20:43:36Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -658,6 +664,25 @@
    "unrankedAt": "2026-12-07T17:06:40Z",
    "matches": [
     {
+     "id": "EUW1_8070330681",
+     "end": 1796761959562,
+     "duration": 1528,
+     "champion": "Nautilus",
+     "position": "UTILITY",
+     "win": true,
+     "remake": false,
+     "kills": 0,
+     "deaths": 4,
+     "assists": 9,
+     "cs": 34,
+     "vision": 62,
+     "damage": 4287,
+     "gold": 7024,
+     "multikill": 0,
+     "pentas": 0,
+     "team": 200
+    },
+    {
      "id": "EUW1_8069610720",
      "end": 1796694535111,
      "duration": 2103,
@@ -687,11 +712,11 @@
    "level": 32,
    "rank": {
     "tier": "SILVER",
-    "division": "IV",
-    "lp": 67,
-    "wins": 10,
+    "division": "III",
+    "lp": 57,
+    "wins": 13,
     "losses": 2,
-    "hotStreak": false
+    "hotStreak": true
    },
    "startRank": null,
    "history": [
@@ -758,11 +783,76 @@
      "lp": 67,
      "wins": 10,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T20:38:26Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 57,
+     "wins": 13,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
+    {
+     "id": "EUW1_8070246614",
+     "end": 1796759607663,
+     "duration": 2689,
+     "champion": "Ekko",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 10,
+     "deaths": 7,
+     "assists": 11,
+     "cs": 334,
+     "vision": 50,
+     "damage": 39862,
+     "gold": 19379,
+     "multikill": 4,
+     "pentas": 0,
+     "team": 200
+    },
+    {
+     "id": "EUW1_8070190225",
+     "end": 1796756608040,
+     "duration": 1502,
+     "champion": "Ekko",
+     "position": "MIDDLE",
+     "win": true,
+     "remake": false,
+     "kills": 9,
+     "deaths": 1,
+     "assists": 9,
+     "cs": 187,
+     "vision": 7,
+     "damage": 31408,
+     "gold": 11801,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
+    {
+     "id": "EUW1_8070120432",
+     "end": 1796754000070,
+     "duration": 1907,
+     "champion": "Taliyah",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 11,
+     "deaths": 5,
+     "assists": 12,
+     "cs": 289,
+     "vision": 33,
+     "damage": 30829,
+     "gold": 16396,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070099779",
      "end": 1796751830429,
@@ -1056,9 +1146,9 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 25,
+    "lp": 15,
     "wins": 13,
-    "losses": 6,
+    "losses": 7,
     "hotStreak": false
    },
    "startRank": null,
@@ -1182,11 +1272,38 @@
      "lp": 25,
      "wins": 13,
      "losses": 6
+    },
+    {
+     "t": "2026-12-08T20:38:26Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 15,
+     "wins": 13,
+     "losses": 7
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8070301071",
+     "end": 1796761381543,
+     "duration": 1931,
+     "champion": "Qiyana",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 6,
+     "deaths": 6,
+     "assists": 3,
+     "cs": 234,
+     "vision": 35,
+     "damage": 25907,
+     "gold": 13802,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070024246",
      "end": 1796749168038,
