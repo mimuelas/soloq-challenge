@@ -3,6 +3,7 @@
 import { esc, store, DEMO } from './shared.js';
 import { homePage, playerPage } from './home.js';
 import { rulesPage } from './rules.js';
+import { pickemPage } from './pickem.js';
 
 function soon(title, text) {
   const page = {
@@ -32,7 +33,7 @@ const ROUTES = [
   { name: 'partidas', nav: 'partidas', re: /^\/partidas\/?$/, page: soon('Partidas', 'Aquí estará el historial completo de partidas del reto, con filtros por jugador, campeón, rol y resultado.') },
   { name: 'partida', nav: 'partidas', re: /^\/partida\/([^/]+)\/?$/, keys: ['id'], page: soon('Partida', 'Aquí verás el detalle de cada partida: los diez jugadores, estadísticas, gráficas y la repetición en el minimapa.') },
   { name: 'jugador', nav: null, re: /^\/jugador\/([^/]+)\/?$/, keys: ['key'], page: playerPage },
-  { name: 'pickem', nav: 'pickem', re: /^\/pickem\/?$/, page: soon('Pickem', 'Aquí se votarán las apuestas del reto y se verá quién va acertando.') },
+  { name: 'pickem', nav: 'pickem', re: /^\/pickem\/?$/, page: pickemPage },
   { name: 'normas', nav: 'normas', re: /^\/normas\/?$/, page: rulesPage },
 ];
 

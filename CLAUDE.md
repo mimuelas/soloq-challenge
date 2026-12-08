@@ -54,4 +54,4 @@ Corre los tests (`python -m unittest discover -s tests`) y la comprobación de s
 
 ## Conocimiento
 
-Temas: `knowledge/riot-api.md` (claves, límites, qué trae match-v5 y la timeline, política), `knowledge/github.md` (Pages, Actions en forks).
+Temas: `knowledge/riot-api.md` (claves, límites, qué trae match-v5 y la timeline, política), `knowledge/github.md` (Pages, Actions en forks), `knowledge/pickem.md` (diseño del pickem en Supabase, puntos, pasos de la parte B).
