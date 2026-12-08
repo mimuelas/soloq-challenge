@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "023294b4ddd017f8020aa57ca005fa47d9a87756d5c0a70648be7936b33bba3f",
-  "updatedAt": "2026-12-08T01:16:02Z",
-  "checkedAt": "2026-12-08T01:16:02Z"
+  "digest": "2ff111754416f474f2eed55061c0ab60c1c69d9de2a00aade2f7997fccf5f856",
+  "updatedAt": "2026-12-08T01:36:59Z",
+  "checkedAt": "2026-12-08T01:36:59Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -448,14 +448,14 @@
    "name": "Ausini",
    "riotId": "NoahScissors#6673",
    "profileIconId": 907,
-   "level": 31,
+   "level": 32,
    "rank": {
     "tier": "SILVER",
     "division": "IV",
-    "lp": 17,
-    "wins": 8,
+    "lp": 47,
+    "wins": 9,
     "losses": 1,
-    "hotStreak": false
+    "hotStreak": true
    },
    "startRank": null,
    "history": [
@@ -498,11 +498,38 @@
      "lp": 17,
      "wins": 8,
      "losses": 1
+    },
+    {
+     "t": "2026-12-08T01:36:59Z",
+     "tier": "SILVER",
+     "division": "IV",
+     "lp": 47,
+     "wins": 9,
+     "losses": 1
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
+    {
+     "id": "EUW1_8069607602",
+     "end": 1796693458439,
+     "duration": 1521,
+     "champion": "Ekko",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 8,
+     "deaths": 1,
+     "assists": 4,
+     "cs": 222,
+     "vision": 25,
+     "damage": 20670,
+     "gold": 12648,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069579045",
      "end": 1796691623346,
@@ -739,9 +766,9 @@
    "rank": {
     "tier": "SILVER",
     "division": "IV",
-    "lp": 25,
+    "lp": 15,
     "wins": 5,
-    "losses": 2,
+    "losses": 3,
     "hotStreak": false
    },
    "startRank": null,
@@ -769,11 +796,38 @@
      "lp": 25,
      "wins": 5,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T01:36:59Z",
+     "tier": "SILVER",
+     "division": "IV",
+     "lp": 15,
+     "wins": 5,
+     "losses": 3
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8069601949",
+     "end": 1796693275740,
+     "duration": 1452,
+     "champion": "LeeSin",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 1,
+     "deaths": 9,
+     "assists": 2,
+     "cs": 120,
+     "vision": 15,
+     "damage": 7728,
+     "gold": 6968,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069587980",
      "end": 1796691522318,
