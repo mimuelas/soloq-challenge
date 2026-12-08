@@ -5,6 +5,7 @@
 // when the charts or the replay tab is opened.
 import {
   esc, store, DEMO, POS_ES, fmtInt, fmtDur, matchData, playerByKey, playerHref, loadJson, avatar,
+  stateReady, matchFilesReady, noMatchDataError, NO_MATCH_DATA,
 } from './shared.js';
 import { TZ } from './stats.js';
 import {
@@ -458,11 +459,15 @@ export const matchPage = {
     Object.assign(st, { title: null, id, tab: TABS.some(t => t.id === tab) ? tab : 'resumen', data: null, raw: null, error: null, rendered: false, timeline: undefined, focus: null, key: null, ddReady: false, ddAsked: false, replay: null, t0: Number.isFinite(t0) ? t0 : null });
     if (!/^[A-Z0-9]+_\d+$/.test(id)) { st.error = `«${esc(id)}» no es un identificador de partida válido.`; update(root); return; }
     update(root);
-    Promise.all([loadJson(matchData(`matches/${id}`)), loadJson(matchData(`derived/${id}`)).catch(() => null)])
+    stateReady()
+      .then(() => {
+        if (!matchFilesReady()) throw noMatchDataError();
+        return Promise.all([loadJson(matchData(`matches/${id}`)), loadJson(matchData(`derived/${id}`)).catch(() => null)]);
+      })
       .then(([m, d]) => { if (st.id !== id) return; st.raw = { m, d }; update(root); if (st.tab === 'graficas' || st.tab === 'reproductor') ensureTimeline(root); })
       .catch(e => {
         if (st.id !== id) return;
-        st.error = /404/.test(e.message) ? 'Esta partida no está guardada (puede que aún no se haya descargado o que no sea del reto).' : `No se pudo cargar la partida (${esc(e.message)}).`;
+        st.error = e.code === NO_MATCH_DATA ? esc(e.message) : /404/.test(e.message) ? 'Esta partida no está guardada (puede que aún no se haya descargado o que no sea del reto).' : `No se pudo cargar la partida (${esc(e.message)}).`;
         if (root.dataset.route === 'partida') update(root);
       });
   },

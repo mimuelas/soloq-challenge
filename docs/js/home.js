@@ -124,7 +124,8 @@ function renderRace(v) {
     const who = `<div class="lane-who">${avatar(p)}<div><span class="lane-name">${p.pos ? p.pos + '. ' : ''}${esc(p.name)}${liveChip(p)}</span><span class="lane-rank">${esc(rankFull(p.rank))}</span></div></div>`;
     if (p.current == null) {
       const note = p.error ? esc(p.error) : 'Sin clasificar: jugando partidas de clasificación';
-      return `<div class="lane">${who}<div class="lane-track">${track}<div class="lane-note">${note}</div></div></div>`;
+      // no division ticks behind the note: on a phone they cross the text
+      return `<div class="lane">${who}<div class="lane-track">${track.replace(ticks, '')}<div class="lane-note">${note}</div></div></div>`;
     }
     const x = X(p.current);
     const b = p.base ? X(p.base.score) : x;

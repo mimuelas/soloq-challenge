@@ -3,7 +3,7 @@
 // (players[key]: global, champions, roles, map, trends; rows for the score chart and last games).
 import {
   esc, store, DEMO, POS_ES, avatar, champImg, champName, rankName, tierClass, matchHref,
-  fmtInt, fmtDur, ago,
+  fmtInt, fmtDur, ago, NO_MATCH_DATA,
 } from './shared.js';
 import { TZ } from './stats.js';
 import { loadStats } from './matches.js';
@@ -427,6 +427,12 @@ function render(root, params, full = true) {
   const s = stats?.players?.[key] || null;
   const shift = DEMO ? store.demoShift : 0;
   root.querySelector('#pl-top').innerHTML = topHtml(p, s, shift);
+  if (!stats && st.error?.code === NO_MATCH_DATA) {
+    // nothing downloaded yet: only the header, plus the notice, instead of empty sections
+    root.querySelectorAll('.block:not(.pl-head)').forEach(el => { el.hidden = true; });
+    root.querySelector('#pl-top').insertAdjacentHTML('beforeend', `<p class="empty">${esc(st.error.message)} Entonces salen aquí sus estadísticas a fondo.</p>`);
+    return;
+  }
   if (!stats) {
     root.querySelector('#pl-stats').innerHTML = `<p class="empty">${st.error ? `No se pudo leer stats.json (${esc(st.error.message)}).` : 'Cargando…'}</p>`;
     return;
@@ -493,7 +499,10 @@ export const playerPage = {
     // stats.json is refreshed with the same period as state.json
     loadStats().then(s => {
       if (s === st.stats) return;
+      // first stats.json after an empty state: rebuild the page so the hidden sections come back
+      if (!st.stats) st.key = null;
       st.stats = s;
+      st.error = null;
       // the user may have left the page while stats.json was downloading
       if (lastRoot === root && lastParams === params) render(root, params, false);
     }).catch(() => {});

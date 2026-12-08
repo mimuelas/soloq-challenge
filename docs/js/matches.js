@@ -4,7 +4,7 @@
 // so a filtered list can be shared and reloaded.
 import {
   esc, store, DEMO, POS_ES, ago, champName, champImg, matchData, matchHref,
-  playerByKey, REFRESH_MS,
+  playerByKey, REFRESH_MS, stateReady, matchFilesReady, noMatchDataError, NO_MATCH_DATA,
 } from './shared.js';
 import { TZ } from './stats.js';
 
@@ -25,7 +25,11 @@ export function loadStats() {
   if (!statsCache.promise || Date.now() - statsCache.at > REFRESH_MS) {
     statsCache.at = Date.now();
     const prev = statsCache.promise;
-    statsCache.promise = fetch(`data/${matchData('stats')}.json?t=${Date.now()}`, { cache: 'no-store' })
+    statsCache.promise = stateReady()
+      .then(() => {
+        if (!matchFilesReady()) throw noMatchDataError();
+        return fetch(`data/${matchData('stats')}.json?t=${Date.now()}`, { cache: 'no-store' });
+      })
       .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
       .catch(e => { statsCache.promise = prev; statsCache.at = 0; if (prev) return prev; throw e; });
   }
@@ -196,8 +200,10 @@ function update(root) {
     if (again) window.scrollTo(0, scrolled);
   }).catch(e => {
     if (root.dataset.route !== 'partidas') return;
+    const text = e.code === NO_MATCH_DATA ? esc(e.message)
+      : `No se pudo leer el historial (data/${esc(matchData('stats'))}.json: ${esc(e.message)}).`;
     root.innerHTML = `<section class="block"><div class="block-head"><h2>Partidas</h2></div>
-      <p class="empty">No se pudo leer el historial (data/${esc(matchData('stats'))}.json: ${esc(e.message)}).</p></section>`;
+      <p class="empty">${text}</p></section>`;
   });
 }
 

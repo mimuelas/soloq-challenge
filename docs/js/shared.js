@@ -207,10 +207,15 @@ function liveByKey(st, now) {
   return out;
 }
 
-// Approximate game minute now: Riot's game time at the pass plus the time since. null while loading.
+// Never project the game minute more than this past the pass: the game may well be over by then.
+const LIVE_MAX_PROJECTION = 10 * 60e3;
+
+// Approximate game minute now: Riot's game time at the pass plus the time since (at most 10 min).
+// null while loading.
 export function liveMinute(e, now = Date.now()) {
-  let s = Number.isFinite(e.gameLength) ? e.gameLength + (now - e.seen) / 1000
-    : e.gameStart ? (now - Date.parse(e.gameStart)) / 1000 : null;
+  const since = Math.min(Math.max(0, now - e.seen), LIVE_MAX_PROJECTION);
+  let s = Number.isFinite(e.gameLength) ? e.gameLength + since / 1000
+    : e.gameStart ? (e.seen + since - Date.parse(e.gameStart)) / 1000 : null;
   if (s == null || !Number.isFinite(s) || s < 0) return null;
   return Math.max(1, Math.round(s / 60));
 }
@@ -307,6 +312,7 @@ export async function load(first) {
     if (DEMO) st = shiftDemo(st);
     store.state = st;
     store.error = null;
+    markReady();
   } catch (e) {
     if (first) { store.error = e; notify(); }
     return;
@@ -318,6 +324,23 @@ export async function load(first) {
 
 // Match files (stats.json, matches/, derived/, timelines/): the demo keeps its own copies under data/demo/.
 export const matchData = name => (DEMO ? `demo/${name}` : name);
+
+// Resolves once state.json (or demo.json) has loaded for the first time.
+let markReady;
+const ready = new Promise(res => { markReady = res; });
+export const stateReady = () => ready;
+
+// The collector v2 writes meta.matchFiles together with stats.json, matches/ and derived/. A
+// state.json without it (a site that hasn't run the new collector yet) has none of those files:
+// pages show a friendly empty state instead of requesting files that would 404.
+export const NO_MATCH_DATA = 'no-match-data';
+export const NO_MATCH_DATA_TEXT = 'Aún no hay partidas descargadas. Irán apareciendo solas en las próximas actualizaciones (cada 20 minutos).';
+export const matchFilesReady = () => DEMO || !!store.state?.meta?.matchFiles;
+export function noMatchDataError() {
+  const e = new Error(NO_MATCH_DATA_TEXT);
+  e.code = NO_MATCH_DATA;
+  return e;
+}
 export const matchHref = id => `#/partida/${encodeURIComponent(id)}`;
 export const fmtInt = new Intl.NumberFormat('es-ES');
 export const fmtDur = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
