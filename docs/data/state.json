@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "a36e4086bcceb15ed1c6684100d9c32cf3461d40cbe3bdaf07ecc5d37ba6770f",
-  "updatedAt": "2026-12-08T16:33:18Z",
-  "checkedAt": "2026-12-08T16:33:18Z"
+  "digest": "aeaa8a410ebeeeb5d85abe3fd0da0f2fab52e044947658866fc9cd77f950d658",
+  "updatedAt": "2026-12-08T16:54:18Z",
+  "checkedAt": "2026-12-08T16:54:18Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -308,12 +308,12 @@
    "name": "Pini",
    "riotId": "BodyUnity#5693",
    "profileIconId": 29,
-   "level": 31,
+   "level": 32,
    "rank": {
     "tier": "SILVER",
     "division": "IV",
-    "lp": 65,
-    "wins": 7,
+    "lp": 95,
+    "wins": 8,
     "losses": 3,
     "hotStreak": true
    },
@@ -366,11 +366,38 @@
      "lp": 65,
      "wins": 7,
      "losses": 3
+    },
+    {
+     "t": "2026-12-08T16:54:18Z",
+     "tier": "SILVER",
+     "division": "IV",
+     "lp": 95,
+     "wins": 8,
+     "losses": 3
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8070026059",
+     "end": 1796748805830,
+     "duration": 1640,
+     "champion": "Khazix",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 9,
+     "deaths": 2,
+     "assists": 5,
+     "cs": 192,
+     "vision": 22,
+     "damage": 24751,
+     "gold": 13060,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069985086",
      "end": 1796746838226,
