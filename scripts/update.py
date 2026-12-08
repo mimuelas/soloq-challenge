@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from soloq import derive, ingest, store  # noqa: E402
+from soloq import derive, ingest, live as live_games, store  # noqa: E402
 from soloq.riot import (MIN_INTERVAL, SERVERS, USER_AGENT, KeyProblem, RiotClient,  # noqa: E402,F401
                         log)
 
@@ -288,6 +288,7 @@ def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Pat
     players = build_players(config, previous)
 
     status, message, calls, files = "ok", "", 0, 0
+    live: list = []
     if not api_key:
         status, message = "no_key", "Falta la API key de Riot (secreto RIOT_API_KEY)."
         log(message)
@@ -321,6 +322,9 @@ def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Pat
                 raise
             except Exception as e:  # noqa: BLE001 - match files must not stop the state update
                 log(f"Match files: error ({e})")
+            if live_games.enabled() and start <= now < end:
+                live = live_games.fetch(client, routes[0], puuids, now)
+                log(f"Live: {len(live)} player(s) in a game")
         except KeyProblem as e:
             status = "key_error"
             message = "La API key de Riot no es valida o ha caducado. Renueva el secreto RIOT_API_KEY."
@@ -354,6 +358,7 @@ def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Pat
             "end": iso(end),
         },
         "players": players,
+        "live": live,
     }
     digest = hashlib.sha256(json.dumps(state, sort_keys=True).encode("utf-8")).hexdigest()
     changed = digest != prev_meta.get("digest") or files > 0

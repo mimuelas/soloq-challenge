@@ -1,6 +1,6 @@
 // Shared helpers for every page: constants, formatting, rank maths, Data Dragon images,
 // the derived view of state.json and the data store (load, ?demo, periodic refresh hooks).
-import { DDRAGON, champName, champImg, profileIconUrl, resolveVersion, loadSet } from './ddragon.js';
+import { DDRAGON, champName, champImg, champByKey, profileIconUrl, resolveVersion, loadSet } from './ddragon.js';
 
 /* ---------- constantes ---------- */
 export const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
@@ -187,9 +187,41 @@ export function champStats(games) {
   return [...m.values()].sort((a, b) => b.games - a.games || b.wins - a.wins);
 }
 
+/* ---------- jugando ahora ---------- */
+// state.json → live: who was in a game at the last collector pass (spectator-v5). The pass runs
+// every ~20 min, so the page says «visto hace X min» and drops entries older than LIVE_MAX_AGE.
+export const LIVE_MAX_AGE = 30 * 60e3;
+const QUEUE_ES = {
+  420: 'soloQ', 440: 'flex', 400: 'normal', 430: 'normal', 490: 'normal', 480: 'partida rápida',
+  450: 'ARAM', 1700: 'Arena', 1710: 'Arena', 0: 'personalizada', 900: 'URF', 1900: 'URF',
+};
+export const queueName = id => QUEUE_ES[id] ?? 'otra cola';
+
+function liveByKey(st, now) {
+  const out = new Map();
+  for (const e of Array.isArray(st.live) ? st.live : []) {
+    const seen = Date.parse(e?.seenAt);
+    if (!e?.key || !Number.isFinite(seen) || now - seen > LIVE_MAX_AGE || seen - now > 5 * 60e3) continue;
+    out.set(String(e.key).toLowerCase(), { ...e, seen });
+  }
+  return out;
+}
+
+// Approximate game minute now: Riot's game time at the pass plus the time since. null while loading.
+export function liveMinute(e, now = Date.now()) {
+  let s = Number.isFinite(e.gameLength) ? e.gameLength + (now - e.seen) / 1000
+    : e.gameStart ? (now - Date.parse(e.gameStart)) / 1000 : null;
+  if (s == null || !Number.isFinite(s) || s < 0) return null;
+  return Math.max(1, Math.round(s / 60));
+}
+
+// Champion of a live entry (Riot sends only the numeric id): Data Dragon row, or null until it loads.
+export const liveChamp = e => champByKey(e.championId);
+
 export function buildView(st) {
   const ch = st.challenge || {};
   const start = Date.parse(ch.start), end = Date.parse(ch.end), now = Date.now();
+  const live = liveByKey(st, now);
   const players = (st.players || []).map((p, i) => {
     const all = (p.matches || []).filter(m => m.end >= start && m.end <= end).sort((a, b) => a.end - b.end);
     const games = all.filter(m => !m.remake);
@@ -213,6 +245,7 @@ export function buildView(st) {
       deltaEst: !!base && !base.exact,
       baseLabel: !base ? '' : base.placed ? 'Inicio (al clasificarse)' : base.exact ? 'Inicio' : 'Inicio estimado',
       last: all.length ? all[all.length - 1].end : null,
+      live: live.get(String(p.key || '').toLowerCase()) || null,
     };
     out.series = series(out, start, end, now);
     return out;
@@ -246,6 +279,10 @@ function shiftDemo(st) {
   for (const p of st.players) {
     for (const h of p.history || []) h.t = move(h.t);
     for (const m of p.matches || []) m.end += shift;
+  }
+  for (const e of Array.isArray(st.live) ? st.live : []) {
+    if (e.seenAt) e.seenAt = move(e.seenAt);
+    if (e.gameStart) e.gameStart = move(e.gameStart);
   }
   return st;
 }

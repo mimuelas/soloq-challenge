@@ -5,6 +5,7 @@ import {
   TIERS, TIER_ES, TIER_SHORT, DIVS, MASTER_FLOOR, POS_ES, MULTI_ES, MIN_GAMES,
   tierIdx, rankName, rankFull, scoreName, tierAt, tierClass,
   champName, champImg, avatar, champStats, store, dataFile,
+  queueName, liveMinute, liveChamp,
 } from './shared.js';
 import {
   TZ, madridDay, madridMidnight, perMinute, pentaCount, roleStats, lpSince, recentForm,
@@ -120,7 +121,7 @@ function renderRace(v) {
     `<span class="axis-label ${tierClass(b.tier)}" style="left:${X(b.from)}%;width:${X(b.to) - X(b.from)}%">${esc(b.label)}</span>`).join('')}</div></div>`;
 
   const lanes = v.order.map(p => {
-    const who = `<div class="lane-who">${avatar(p)}<div><span class="lane-name">${p.pos ? p.pos + '. ' : ''}${esc(p.name)}</span><span class="lane-rank">${esc(rankFull(p.rank))}</span></div></div>`;
+    const who = `<div class="lane-who">${avatar(p)}<div><span class="lane-name">${p.pos ? p.pos + '. ' : ''}${esc(p.name)}${liveChip(p)}</span><span class="lane-rank">${esc(rankFull(p.rank))}</span></div></div>`;
     if (p.current == null) {
       const note = p.error ? esc(p.error) : 'Sin clasificar: jugando partidas de clasificación';
       return `<div class="lane">${who}<div class="lane-track">${track}<div class="lane-note">${note}</div></div></div>`;
@@ -137,6 +138,35 @@ function renderRace(v) {
     return `<div class="lane">${who}<div class="lane-track" role="img" aria-label="${esc(label)}">${track}${bar}${startMark}${avatar(p, '', `left:${x}%`)}${tag}</div></div>`;
   }).join('');
   box.innerHTML = axis + lanes;
+}
+
+/* ---------- jugando ahora ---------- */
+// From the last collector pass (every ~20 min): champion, approximate minute and when it was seen.
+// Never presented as live: the time since the pass is always shown.
+function liveInfo(e) {
+  const row = liveChamp(e);
+  const min = liveMinute(e);
+  return {
+    champ: row ? row.name : 'campeón por cargar',
+    icon: row ? champImg(row.id, 'live-champ', 22) : '',
+    when: min == null ? 'en la pantalla de carga' : `min ${min} aprox.`,
+    seen: `visto ${ago(e.seen)}`,
+    queue: e.soloQ ? '' : `${queueName(e.queueId)}, no cuenta`,
+  };
+}
+
+function liveLine(p) {
+  if (!p.live) return '';
+  const i = liveInfo(p.live);
+  const queue = i.queue ? `<span class="live-queue">${esc(i.queue)}</span>` : '';
+  return `<div class="live" title="Dato de la última actualización (cada ~20 min), no es en directo">${i.icon}<span class="live-label">Jugando ahora</span>${queue}<span class="live-meta">${esc(i.champ)}, ${esc(i.when)} · ${esc(i.seen)}</span></div>`;
+}
+
+function liveChip(p) {
+  if (!p.live) return '';
+  const i = liveInfo(p.live);
+  const title = `Jugando ahora: ${i.champ}${i.queue ? ` (${i.queue})` : ''}, ${i.when}, ${i.seen}`;
+  return `<span class="live-chip" title="${esc(title)}">${i.icon}<span>${p.live.soloQ ? 'jugando' : `en ${esc(queueName(p.live.queueId))}`}</span></span>`;
 }
 
 /* ---------- clasificación ---------- */
@@ -158,7 +188,7 @@ function renderBoard(v) {
     const rowCls = [p.pos === 1 ? 'leader' : '', isLast ? 'last-place' : ''].filter(Boolean).join(' ');
     return `<tr class="${rowCls}">
       <td class="pos">${p.pos ?? '—'}</td>
-      <td><div class="who">${avatar(p)}<div><b>${esc(p.name)}${lastTag}</b><small>${esc(p.riotId)}</small>${p.error ? `<div class="err">${esc(p.error)}</div>` : ''}</div></div></td>
+      <td><div class="who">${avatar(p)}<div><b>${esc(p.name)}${lastTag}</b><small>${esc(p.riotId)}</small>${liveLine(p)}${p.error ?`<div class="err">${esc(p.error)}</div>` : ''}</div></div></td>
       <td>${rankCell}</td>
       <td class="r">${delta}</td>
       <td class="r">${p.games.length ? `${p.wins}V ${p.losses}D` : '<span class="muted">0</span>'}</td>

@@ -4039,5 +4039,25 @@
    ],
    "error": null
   }
+ ],
+ "live": [
+  {
+   "key": "kaiser#demo",
+   "championId": 103,
+   "queueId": 420,
+   "soloQ": true,
+   "gameStart": "2026-12-08T20:51:30Z",
+   "gameLength": 840,
+   "seenAt": "2026-12-08T21:08:00Z"
+  },
+  {
+   "key": "garbanzo#demo",
+   "championId": 122,
+   "queueId": 440,
+   "soloQ": false,
+   "gameStart": "2026-12-08T20:43:30Z",
+   "gameLength": 1320,
+   "seenAt": "2026-12-08T21:08:00Z"
+  }
  ]
 }

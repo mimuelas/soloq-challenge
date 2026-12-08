@@ -354,6 +354,15 @@ def write_demo_v2(state: dict) -> dict:
     return derive.run(DEMO_DIR, state)
 
 
+def demo_live(seen: datetime) -> list:
+    """«Jugando ahora» at the last pass: Kaiser in soloQ with Ahri, Garbanzo in flex with Darius."""
+    def entry(key, champion_id, queue, minutes):
+        return {"key": key, "championId": champion_id, "queueId": queue, "soloQ": queue == 420,
+                "gameStart": iso(seen - timedelta(minutes=minutes, seconds=150)), "gameLength": minutes * 60,
+                "seenAt": iso(seen)}
+    return [entry("kaiser#demo", 103, 420, 14), entry("garbanzo#demo", 122, 440, 22)]
+
+
 def main() -> None:
     rnd = random.Random(42)
     now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
@@ -465,6 +474,7 @@ def main() -> None:
                  "updatedAt": iso(now - timedelta(minutes=7)), "checkedAt": iso(now - timedelta(minutes=7))},
         "challenge": {"name": "SoloQ Challenge", "server": "EUW", "start": iso(start), "end": iso(end)},
         "players": out_players,
+        "live": demo_live(now - timedelta(minutes=7)),
     }
     v2 = write_demo_v2(state)  # may move a summary's position when two players share a role
     OUT.parent.mkdir(parents=True, exist_ok=True)

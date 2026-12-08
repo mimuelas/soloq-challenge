@@ -24,7 +24,7 @@ Estado y plan: `docs/estado-actual.md` (se lee al empezar y se actualiza en el m
 
 | Archivo | Contenido | Regla |
 |---|---|---|
-| `docs/data/state.json` | clasificación, rangos, resumen de partidas | **solo se añaden campos**: la web vieja de Pablo debe seguir funcionando con el archivo nuevo |
+| `docs/data/state.json` | clasificación, rangos, resumen de partidas; `live` (quién estaba en partida en la última pasada, de `scripts/soloq/live.py`: `key`, `championId`, `queueId`, `soloQ`, `gameStart`, `gameLength`, `seenAt`; lista vacía si nadie juega) | **solo se añaden campos**: la web vieja de Pablo debe seguir funcionando con el archivo nuevo |
 | `docs/data/stats.json` | agregados por jugador (global, por campeón, por rol), mapas de kills y muertes, tendencias, cara a cara y una fila compacta por partida (`rows`, la más nueva primero) | derivado; lo rehace `scripts/soloq/derive.py` en cada pasada |
 | `docs/data/derived/<matchId>.json` | lo calculado de una partida: rival de línea, diferencias a 10/15, cuotas, por minuto, objetivos, kills y muertes con posición, oro de equipo al 15, nota, MVP/ACE | derivado; lleva `derivedVersion` y `scoreVersion`; se rehace entero sin tocar `matches/` |
 | `docs/data/matches/<matchId>.json` | la partida entera tal como se descargó (10 jugadores, equipos) | inmutable; lleva `schema` y se rehace solo si la versión es vieja |
@@ -50,6 +50,7 @@ Corre los tests (`python -m unittest discover -s tests`) y la comprobación de s
 ## Secretos y configuración de GitHub
 
 - `RIOT_API_KEY`: secreto de Actions de cada repo; en local, variable de entorno. Nunca en un archivo del repo. La clave de desarrollo caduca cada 24 h.
+- `SOLOQ_LIVE=off` (variable de entorno) apaga «Jugando ahora» (spectator-v5, una petición por jugador y pasada); por defecto va encendido.
 - Variable de Actions `SOLOQ_CHAIN=off` en el fork: apaga el cron y la cadena de 20 min (aquí la Action solo corre con push o a mano). En el repo de Pablo no existe y todo sigue igual.
 - `docs/` entero es público (lo publica Pages), incluido `docs/estado-actual.md`.
 
