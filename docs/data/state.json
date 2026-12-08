@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "aeaa8a410ebeeeb5d85abe3fd0da0f2fab52e044947658866fc9cd77f950d658",
-  "updatedAt": "2026-12-08T16:54:18Z",
-  "checkedAt": "2026-12-08T16:54:18Z"
+  "digest": "94fd8174ad275441fb8762958acce9d0d2273d467e17a5c35d0cfef9131b3718",
+  "updatedAt": "2026-12-08T17:15:23Z",
+  "checkedAt": "2026-12-08T17:15:23Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -944,12 +944,12 @@
    "name": "Tostini",
    "riotId": "ColorGina#1270",
    "profileIconId": 29,
-   "level": 32,
+   "level": 33,
    "rank": {
     "tier": "SILVER",
-    "division": "III",
-    "lp": 95,
-    "wins": 12,
+    "division": "II",
+    "lp": 25,
+    "wins": 13,
     "losses": 6,
     "hotStreak": false
    },
@@ -1066,11 +1066,38 @@
      "lp": 95,
      "wins": 12,
      "losses": 6
+    },
+    {
+     "t": "2026-12-08T17:15:23Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 25,
+     "wins": 13,
+     "losses": 6
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8070024246",
+     "end": 1796749168038,
+     "duration": 1861,
+     "champion": "Qiyana",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 14,
+     "deaths": 3,
+     "assists": 2,
+     "cs": 250,
+     "vision": 37,
+     "damage": 24097,
+     "gold": 15482,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069983173",
      "end": 1796746919428,
