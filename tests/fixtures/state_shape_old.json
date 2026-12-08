@@ -1,0 +1,316 @@
+{
+ "types": [
+  "object"
+ ],
+ "fields": {
+  "meta": {
+   "types": [
+    "object"
+   ],
+   "fields": {
+    "status": {
+     "types": [
+      "string"
+     ]
+    },
+    "message": {
+     "types": [
+      "string"
+     ]
+    },
+    "ddragonVersion": {
+     "types": [
+      "string"
+     ]
+    },
+    "demo": {
+     "types": [
+      "boolean"
+     ]
+    },
+    "digest": {
+     "types": [
+      "string"
+     ]
+    },
+    "updatedAt": {
+     "types": [
+      "string"
+     ]
+    },
+    "checkedAt": {
+     "types": [
+      "string"
+     ]
+    }
+   }
+  },
+  "challenge": {
+   "types": [
+    "object"
+   ],
+   "fields": {
+    "name": {
+     "types": [
+      "string"
+     ]
+    },
+    "server": {
+     "types": [
+      "string"
+     ]
+    },
+    "start": {
+     "types": [
+      "string"
+     ]
+    },
+    "end": {
+     "types": [
+      "string"
+     ]
+    }
+   }
+  },
+  "players": {
+   "types": [
+    "array"
+   ],
+   "items": {
+    "types": [
+     "object"
+    ],
+    "fields": {
+     "error": {
+      "types": [
+       "null",
+       "string"
+      ]
+     },
+     "frozenAt": {
+      "types": [
+       "null",
+       "string"
+      ]
+     },
+     "history": {
+      "types": [
+       "array"
+      ],
+      "items": {
+       "types": [
+        "object"
+       ],
+       "fields": {
+        "division": {
+         "types": [
+          "string"
+         ]
+        },
+        "losses": {
+         "types": [
+          "number"
+         ]
+        },
+        "lp": {
+         "types": [
+          "number"
+         ]
+        },
+        "t": {
+         "types": [
+          "string"
+         ]
+        },
+        "tier": {
+         "types": [
+          "string"
+         ]
+        },
+        "wins": {
+         "types": [
+          "number"
+         ]
+        }
+       }
+      }
+     },
+     "key": {
+      "types": [
+       "string"
+      ]
+     },
+     "level": {
+      "types": [
+       "null",
+       "number"
+      ]
+     },
+     "matches": {
+      "types": [
+       "array"
+      ],
+      "items": {
+       "types": [
+        "object"
+       ],
+       "fields": {
+        "assists": {
+         "types": [
+          "number"
+         ]
+        },
+        "champion": {
+         "types": [
+          "string"
+         ]
+        },
+        "cs": {
+         "types": [
+          "number"
+         ]
+        },
+        "damage": {
+         "types": [
+          "number"
+         ]
+        },
+        "deaths": {
+         "types": [
+          "number"
+         ]
+        },
+        "duration": {
+         "types": [
+          "number"
+         ]
+        },
+        "end": {
+         "types": [
+          "number"
+         ]
+        },
+        "gold": {
+         "types": [
+          "number"
+         ]
+        },
+        "id": {
+         "types": [
+          "string"
+         ]
+        },
+        "kills": {
+         "types": [
+          "number"
+         ]
+        },
+        "multikill": {
+         "types": [
+          "number"
+         ]
+        },
+        "pentas": {
+         "types": [
+          "number"
+         ]
+        },
+        "position": {
+         "types": [
+          "string"
+         ]
+        },
+        "remake": {
+         "types": [
+          "boolean"
+         ]
+        },
+        "team": {
+         "types": [
+          "number"
+         ]
+        },
+        "vision": {
+         "types": [
+          "number"
+         ]
+        },
+        "win": {
+         "types": [
+          "boolean"
+         ]
+        }
+       }
+      }
+     },
+     "name": {
+      "types": [
+       "string"
+      ]
+     },
+     "profileIconId": {
+      "types": [
+       "null",
+       "number"
+      ]
+     },
+     "rank": {
+      "types": [
+       "null",
+       "object"
+      ],
+      "fields": {
+       "division": {
+        "types": [
+         "string"
+        ]
+       },
+       "hotStreak": {
+        "types": [
+         "boolean"
+        ]
+       },
+       "losses": {
+        "types": [
+         "number"
+        ]
+       },
+       "lp": {
+        "types": [
+         "number"
+        ]
+       },
+       "tier": {
+        "types": [
+         "string"
+        ]
+       },
+       "wins": {
+        "types": [
+         "number"
+        ]
+       }
+      }
+     },
+     "riotId": {
+      "types": [
+       "string"
+      ]
+     },
+     "startRank": {
+      "types": [
+       "null",
+       "object"
+      ]
+     },
+     "unrankedAt": {
+      "types": [
+       "null",
+       "string"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

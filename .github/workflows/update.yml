@@ -17,6 +17,9 @@ permissions:
 
 jobs:
   update:
+    # A fork used only for testing sets the Actions variable SOLOQ_CHAIN=off: the cron is skipped
+    # there and the workflow runs only on push or by hand. Unset (the real site), nothing changes.
+    if: github.event_name != 'schedule' || vars.SOLOQ_CHAIN != 'off'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -65,7 +68,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/state.json
+          git add docs/data
           git commit -m "Datos del reto actualizados"
           # Si aun asi choca, mandan los datos recien calculados.
           git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"
@@ -144,7 +147,9 @@ jobs:
   # siempre las ejecuciones que lanza el propio workflow, pero no las que lanza el dueño.
   next:
     needs: update
-    if: always() && github.event_name != 'push'
+    # With SOLOQ_CHAIN=off (test forks) the chain never starts: without the 20-minute timer of the
+    # "espera" environment it would relaunch itself without pause.
+    if: always() && github.event_name != 'push' && vars.SOLOQ_CHAIN != 'off'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: espera

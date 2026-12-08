@@ -5,6 +5,10 @@ Recolector del reto de soloQ.
 Lee config.json, consulta la API de Riot y escribe docs/data/state.json,
 que es lo que pinta la web. Solo usa la biblioteca estandar de Python.
 
+It also stores every challenge match in full under docs/data/matches/<id>.json and
+docs/data/timelines/<id>.json (package scripts/soloq), a quota per run, and then recomputes
+docs/data/derived/<id>.json and docs/data/stats.json from the stored files (scripts/soloq/derive.py).
+
     RIOT_API_KEY=RGAPI-xxxx python scripts/update.py
 
 En GitHub Actions la clave llega desde el secreto RIOT_API_KEY.
@@ -15,40 +19,30 @@ import hashlib
 import json
 import os
 import sys
-import time
-import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from soloq import derive, ingest, live as live_games, store  # noqa: E402
+from soloq.riot import (MIN_INTERVAL, SERVERS, USER_AGENT, KeyProblem, RiotClient,  # noqa: E402,F401
+                        log)
+
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config.json"
-STATE_PATH = ROOT / "docs" / "data" / "state.json"
-
-# servidor -> (plataforma, enrutado de account-v1, enrutado de match-v5)
-SERVERS = {
-    "EUW": ("euw1", "europe", "europe"),
-    "EUNE": ("eun1", "europe", "europe"),
-    "TR": ("tr1", "europe", "europe"),
-    "RU": ("ru", "europe", "europe"),
-    "NA": ("na1", "americas", "americas"),
-    "BR": ("br1", "americas", "americas"),
-    "LAN": ("la1", "americas", "americas"),
-    "LAS": ("la2", "americas", "americas"),
-    "OCE": ("oc1", "americas", "sea"),
-    "KR": ("kr", "asia", "asia"),
-    "JP": ("jp1", "asia", "asia"),
-}
+DATA_DIR = ROOT / "docs" / "data"
+STATE_PATH = DATA_DIR / "state.json"
 
 SOLO_QUEUE = 420
-MIN_INTERVAL = 1.25      # segundos entre peticiones: ~96 cada 2 min (limite de las claves: 100 / 2 min)
 MAX_NEW_MATCHES = 160    # partidas nuevas por ejecucion (~3,5 min como mucho); si hay mas, entran en la siguiente
-MAX_RETRIES = 4
+# Full match + timeline files written per run (2 requests each, 1 if the match is already cached);
+# the rest, including old-schema files, go in the next runs.
+MAX_DETAIL_MATCHES = 20
 # Dias antes de la fecha limite en los que un jugador que pasa a "sin clasificar" se toma como
 # reinicio de temporada (y no como un fallo puntual de la API).
 RESET_WINDOW = timedelta(days=3)
-USER_AGENT = "soloq-challenge-tracker/1.0"
 DDRAGON_VERSIONS = "https://ddragon.leagueoflegends.com/api/versions.json"
 
 TIERS = ["IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND",
@@ -65,14 +59,6 @@ INVISIBLE = dict.fromkeys(map(ord, "​‌‍‎‏‪‫‬‭‮"
 
 def clean_text(value) -> str:
     return str(value or "").translate(INVISIBLE).strip()
-
-
-class KeyProblem(Exception):
-    """La API key no es valida o ha caducado."""
-
-
-def log(msg: str) -> None:
-    print(msg, flush=True)
 
 
 def iso(dt: datetime) -> str:
@@ -110,44 +96,6 @@ def parse_rank(text):
         division = d
     lp = int(rest[0]) if rest else 0
     return {"tier": tier, "division": division, "lp": lp}
-
-
-class RiotClient:
-    """Cliente minimo con espaciado entre peticiones y reintentos."""
-
-    def __init__(self, key: str):
-        self.key = key
-        self.last = 0.0
-        self.calls = 0
-
-    def get(self, url: str):
-        for attempt in range(MAX_RETRIES):
-            wait = self.last + MIN_INTERVAL - time.monotonic()
-            if wait > 0:
-                time.sleep(wait)
-            self.last = time.monotonic()
-            self.calls += 1
-            req = urllib.request.Request(url, headers={"X-Riot-Token": self.key, "User-Agent": USER_AGENT})
-            try:
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    return json.load(resp)
-            except urllib.error.HTTPError as e:
-                if e.code == 404:
-                    return None
-                if e.code in (401, 403):
-                    raise KeyProblem(f"HTTP {e.code}") from e
-                if e.code == 429:
-                    retry = int(e.headers.get("Retry-After") or 10)
-                    log(f"   limite de peticiones: espero {retry} s")
-                    time.sleep(retry + 1)
-                    continue
-                if e.code >= 500:
-                    time.sleep(2 ** attempt)
-                    continue
-                raise
-            except (urllib.error.URLError, TimeoutError):
-                time.sleep(2 ** attempt)
-        raise RuntimeError("Riot no responde tras varios intentos")
 
 
 def ddragon_version(fallback):
@@ -204,7 +152,7 @@ def list_match_ids(client: RiotClient, route: str, puuid: str, start: datetime, 
         begin += 100
 
 
-def update_player(client, routes, entry, start, end, now, budget, cache):
+def update_player(client, routes, entry, start, end, now, budget, cache, puuids=None):
     platform, account_route, match_route = routes
     game_name, _, tag = entry["riotId"].partition("#")
     if not game_name or not tag:
@@ -218,6 +166,8 @@ def update_player(client, routes, entry, start, end, now, budget, cache):
         return
     # El PUUID depende de la API key, asi que se resuelve en cada ejecucion y no se guarda.
     puuid = account["puuid"]
+    if puuids is not None:
+        puuids[puuid] = entry["key"]
     entry["riotId"] = f"{account.get('gameName', game_name)}#{account.get('tagLine', tag)}"
 
     summoner = client.get(f"https://{platform}.api.riotgames.com/lol/summoner/v4/summoners/by-puuid/{puuid}")
@@ -290,20 +240,7 @@ def load_json(path: Path, default):
         return default
 
 
-def main() -> int:
-    config = load_json(CONFIG_PATH, None)
-    if config is None:
-        log("No encuentro config.json")
-        return 1
-    previous = load_json(STATE_PATH, {})
-    server = str(config.get("server", "EUW")).upper()
-    if server not in SERVERS:
-        log(f"Servidor desconocido: {server}. Usa uno de: {', '.join(SERVERS)}")
-        return 1
-    routes = SERVERS[server]
-    start, end = parse_time(config["start"]), parse_time(config["end"])
-    now = datetime.now(timezone.utc)
-
+def build_players(config: dict, previous: dict) -> list:
     prev_players = {p.get("key"): p for p in previous.get("players", [])}
     players = []
     for cp in config.get("players", []):
@@ -324,21 +261,47 @@ def main() -> int:
             "matches": list(prev.get("matches", [])),
             "error": None,
         })
+    return players
 
-    api_key = os.environ.get("RIOT_API_KEY", "").strip()
-    status, message, calls = "ok", "", 0
+
+def challenge_match_ids(players: list) -> list:
+    """Every match of the challenge players (already soloQ and in dates), newest first, no repeats."""
+    ends = {}
+    for entry in players:
+        for m in entry["matches"]:
+            ends[m["id"]] = max(ends.get(m["id"], 0), m.get("end") or 0)
+    return sorted(ends, key=lambda i: (ends[i], i), reverse=True)
+
+
+def match_files_summary(data_dir: Path, match_ids: list) -> dict:
+    stored = sum(1 for mid in match_ids if not any(store.pending(data_dir, mid)))
+    return {"matchSchema": store.MATCH_SCHEMA, "timelineSchema": store.TIMELINE_SCHEMA,
+            "stored": stored, "pending": len(match_ids) - stored}
+
+
+def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Path,
+        client=None, ddragon=None) -> tuple[dict, bool]:
+    """One collector pass: returns the new state and whether anything changed (state or match files)."""
+    server = str(config.get("server", "EUW")).upper()
+    routes = SERVERS[server]
+    start, end = parse_time(config["start"]), parse_time(config["end"])
+    players = build_players(config, previous)
+
+    status, message, calls, files = "ok", "", 0, 0
+    live: list = []
     if not api_key:
         status, message = "no_key", "Falta la API key de Riot (secreto RIOT_API_KEY)."
         log(message)
     else:
-        client = RiotClient(api_key)
+        client = client or RiotClient(api_key)
         cache: dict = {}
+        puuids: dict = {}  # PUUID -> player key, this run only (never stored)
         budget = max(10, MAX_NEW_MATCHES // max(1, len(players)))
         try:
             for entry in players:
                 log(f"-> {entry['name']} ({entry['riotId']})")
                 try:
-                    update_player(client, routes, entry, start, end, now, budget, cache)
+                    update_player(client, routes, entry, start, end, now, budget, cache, puuids)
                 except KeyProblem:
                     raise
                 except Exception as e:  # noqa: BLE001 - un jugador con problemas no tumba al resto
@@ -349,6 +312,19 @@ def main() -> int:
                     r = entry["rank"]
                     rank_txt = f"{r['tier']} {r['division']} {r['lp']} LP" if r else "sin clasificar"
                     log(f"   {rank_txt} | {len(entry['matches'])} partidas en el reto")
+            try:
+                result = ingest.ingest(client, routes[2], data_dir, challenge_match_ids(players), puuids,
+                                       {p["key"] for p in players}, cache, MAX_DETAIL_MATCHES)
+                files = result["files"]
+                log(f"Match files: {result['written']} written, {result['failed']} failed, "
+                    f"{result['pending']} pending")
+            except KeyProblem:
+                raise
+            except Exception as e:  # noqa: BLE001 - match files must not stop the state update
+                log(f"Match files: error ({e})")
+            if live_games.enabled() and start <= now < end:
+                live = live_games.fetch(client, routes[0], puuids, now)
+                log(f"Live: {len(live)} player(s) in a game")
         except KeyProblem as e:
             status = "key_error"
             message = "La API key de Riot no es valida o ha caducado. Renueva el secreto RIOT_API_KEY."
@@ -357,13 +333,23 @@ def main() -> int:
         if status == "ok" and any(p["error"] for p in players):
             status, message = "partial", "Algunos jugadores no se pudieron actualizar."
 
+    # Derived files and stats.json, from the stored files only (also without a key: they never call Riot).
+    try:
+        derived = derive.run(data_dir, {"players": players, "challenge": {"start": iso(start), "end": iso(end)}})
+        files += derived["files"]
+        log(f"Derived: {derived['matches']} matches, {derived['files']} file(s) written, "
+            f"{derived['failed']} failed, stats.json {derived['statsBytes'] // 1024} KB")
+    except Exception as e:  # noqa: BLE001 - stats must not stop the state update
+        log(f"Derived: error ({e})")
+
     prev_meta = previous.get("meta", {})
     state = {
         "meta": {
             "status": status,
             "message": message,
-            "ddragonVersion": ddragon_version(prev_meta.get("ddragonVersion")),
+            "ddragonVersion": (ddragon or ddragon_version)(prev_meta.get("ddragonVersion")),
             "demo": False,
+            "matchFiles": match_files_summary(data_dir, challenge_match_ids(players)),
         },
         "challenge": {
             "name": config.get("name") or "SoloQ Challenge",
@@ -372,21 +358,37 @@ def main() -> int:
             "end": iso(end),
         },
         "players": players,
+        "live": live,
     }
     digest = hashlib.sha256(json.dumps(state, sort_keys=True).encode("utf-8")).hexdigest()
-    changed = digest != prev_meta.get("digest")
+    changed = digest != prev_meta.get("digest") or files > 0
     state["meta"]["digest"] = digest
     state["meta"]["updatedAt"] = iso(now) if changed or not prev_meta.get("updatedAt") else prev_meta["updatedAt"]
     state["meta"]["checkedAt"] = iso(now)
+    log(f"Estado: {status} | peticiones a Riot: {calls} | cambios: {'si' if changed else 'no'}")
+    return state, changed
+
+
+def main() -> int:
+    config = load_json(CONFIG_PATH, None)
+    if config is None:
+        log("No encuentro config.json")
+        return 1
+    server = str(config.get("server", "EUW")).upper()
+    if server not in SERVERS:
+        log(f"Servidor desconocido: {server}. Usa uno de: {', '.join(SERVERS)}")
+        return 1
+    previous = load_json(STATE_PATH, {})
+    api_key = os.environ.get("RIOT_API_KEY", "").strip()
+    state, changed = run(config, previous, api_key, datetime.now(timezone.utc), DATA_DIR)
 
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    log(f"Estado: {status} | peticiones a Riot: {calls} | cambios: {'si' if changed else 'no'}")
 
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a", encoding="utf-8") as fh:
-            fh.write(f"changed={'true' if changed else 'false'}\nstatus={status}\n")
+            fh.write(f"changed={'true' if changed else 'false'}\nstatus={state['meta']['status']}\n")
     return 0
 
 
