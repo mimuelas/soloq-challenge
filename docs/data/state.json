@@ -7,12 +7,12 @@
   "matchFiles": {
    "matchSchema": 1,
    "timelineSchema": 1,
-   "stored": 72,
+   "stored": 73,
    "pending": 0
   },
-  "digest": "1d712530bf0ef83c32561e0d9388d07334840a6530458b7c025d1d8a6d6b7d34",
-  "updatedAt": "2026-12-08T22:12:53Z",
-  "checkedAt": "2026-12-08T22:12:53Z"
+  "digest": "d104589854d094fa337188ae42ccb73aac57eadd088a41a502b6fa2ce6aaf4cb",
+  "updatedAt": "2026-12-08T22:30:02Z",
+  "checkedAt": "2026-12-08T22:30:02Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -30,8 +30,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "I",
-    "lp": 57,
-    "wins": 13,
+    "lp": 87,
+    "wins": 14,
     "losses": 2,
     "hotStreak": true
    },
@@ -124,11 +124,38 @@
      "lp": 57,
      "wins": 13,
      "losses": 2
+    },
+    {
+     "t": "2026-12-08T22:30:02Z",
+     "tier": "SILVER",
+     "division": "I",
+     "lp": 87,
+     "wins": 14,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8070493168",
+     "end": 1796768914634,
+     "duration": 1764,
+     "champion": "Aurora",
+     "position": "MIDDLE",
+     "win": true,
+     "remake": false,
+     "kills": 6,
+     "deaths": 11,
+     "assists": 11,
+     "cs": 185,
+     "vision": 12,
+     "damage": 19473,
+     "gold": 12098,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070401906",
      "end": 1796765123395,
