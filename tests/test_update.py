@@ -91,5 +91,32 @@ class SummarizeMatchTest(unittest.TestCase):
         self.assertEqual(update.summarize_match(match, "p1")["duration"], 1800)
 
 
+class ChallengeMatchIdsTest(unittest.TestCase):
+    def test_newest_first_without_repeats(self):
+        players = [
+            {"matches": [{"id": "EUW1_1", "end": 100}, {"id": "EUW1_3", "end": 300}]},
+            {"matches": [{"id": "EUW1_3", "end": 300}, {"id": "EUW1_2", "end": 200}]},
+        ]
+        self.assertEqual(update.challenge_match_ids(players), ["EUW1_3", "EUW1_2", "EUW1_1"])
+
+
+class BuildPlayersTest(unittest.TestCase):
+    def test_keeps_previous_data_by_key(self):
+        config = {"players": [{"name": "Teno", "riotId": "⁦SportMild#3294⁩"}]}
+        previous = {"players": [{"key": "sportmild#3294", "matches": [{"id": "EUW1_1"}], "level": 30}]}
+        [player] = update.build_players(config, previous)
+        self.assertEqual(player["key"], "sportmild#3294")
+        self.assertEqual(player["matches"], [{"id": "EUW1_1"}])
+        self.assertEqual(player["level"], 30)
+        self.assertIsNone(player["error"])
+
+
+class ClientReexportTest(unittest.TestCase):
+    def test_update_still_exposes_the_client(self):
+        from soloq import riot
+        self.assertIs(update.RiotClient, riot.RiotClient)
+        self.assertIs(update.KeyProblem, riot.KeyProblem)
+
+
 if __name__ == "__main__":
     unittest.main()

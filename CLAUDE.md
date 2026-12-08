@@ -33,6 +33,7 @@ Estado y plan: `docs/estado-actual.md` (se lee al empezar y se actualiza en el m
 - Nunca se guarda el PUUID (cambia con cada clave de Riot): los jugadores se identifican por `key` (Riot ID en minúsculas) y los participantes por Riot ID + `participantId`.
 - Descargar (`ingest`) y calcular (`derive`) van separados: una estadística nueva se calcula sobre lo ya guardado, sin pedir nada a Riot.
 - Los campos de Riot se tratan como opcionales (el objeto `challenges` trae campos sin documentar y tipos cambiados).
+- Formato de `matches/` y `timelines/`: el de `scripts/soloq/ingest.py` (`trim_match`, `trim_timeline`); cambiarlo es subir `MATCH_SCHEMA` o `TIMELINE_SCHEMA` en `scripts/soloq/store.py`, y el recolector rehace los viejos a razón de `MAX_DETAIL_MATCHES` partidas por pasada. `state.json` lleva `meta.matchFiles` (guardadas y pendientes). La compatibilidad de `state.json` la vigila `tests/test_ingest.py` contra `tests/fixtures/state_shape_old.json`.
 
 ## Checks
 
