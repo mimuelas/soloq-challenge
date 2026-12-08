@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "67c5e24aaea1ea1f45ecf78ee8a46109741ab102d0b6bc57b61f504d54d00044",
-  "updatedAt": "2026-12-08T10:59:45Z",
-  "checkedAt": "2026-12-08T10:59:45Z"
+  "digest": "d1fde0fa0b4a77a0c3ef9f1eadc94f85b1df77414c9a70fffe7f4b80bd8485fa",
+  "updatedAt": "2026-12-08T13:04:32Z",
+  "checkedAt": "2026-12-08T13:04:32Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -894,8 +894,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "III",
-    "lp": 35,
-    "wins": 9,
+    "lp": 65,
+    "wins": 10,
     "losses": 3,
     "hotStreak": true
    },
@@ -964,11 +964,38 @@
      "lp": 35,
      "wins": 9,
      "losses": 3
+    },
+    {
+     "t": "2026-12-08T13:04:32Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 65,
+     "wins": 10,
+     "losses": 3
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8069808693",
+     "end": 1796733902934,
+     "duration": 2125,
+     "champion": "Ahri",
+     "position": "MIDDLE",
+     "win": true,
+     "remake": false,
+     "kills": 5,
+     "deaths": 3,
+     "assists": 8,
+     "cs": 278,
+     "vision": 21,
+     "damage": 27863,
+     "gold": 13957,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069741783",
      "end": 1796726519092,
