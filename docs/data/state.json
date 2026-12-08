@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "94fd8174ad275441fb8762958acce9d0d2273d467e17a5c35d0cfef9131b3718",
-  "updatedAt": "2026-12-08T17:15:23Z",
-  "checkedAt": "2026-12-08T17:15:23Z"
+  "digest": "16ea9a5bd0a3272b39291f1d61e374c2e58a6a6adc151e9f81a111b49694125b",
+  "updatedAt": "2026-12-08T17:36:22Z",
+  "checkedAt": "2026-12-08T17:36:22Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -24,10 +24,10 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 77,
+    "lp": 67,
     "wins": 10,
-    "losses": 1,
-    "hotStreak": true
+    "losses": 2,
+    "hotStreak": false
    },
    "startRank": null,
    "history": [
@@ -86,11 +86,38 @@
      "lp": 77,
      "wins": 10,
      "losses": 1
+    },
+    {
+     "t": "2026-12-08T17:36:22Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 67,
+     "wins": 10,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8070065820",
+     "end": 1796750760681,
+     "duration": 1796,
+     "champion": "Aurora",
+     "position": "TOP",
+     "win": false,
+     "remake": false,
+     "kills": 9,
+     "deaths": 8,
+     "assists": 3,
+     "cs": 222,
+     "vision": 24,
+     "damage": 29064,
+     "gold": 14029,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069610489",
      "end": 1796693838844,
@@ -634,10 +661,10 @@
    "rank": {
     "tier": "SILVER",
     "division": "IV",
-    "lp": 47,
+    "lp": 37,
     "wins": 9,
-    "losses": 1,
-    "hotStreak": true
+    "losses": 2,
+    "hotStreak": false
    },
    "startRank": null,
    "history": [
@@ -688,11 +715,38 @@
      "lp": 47,
      "wins": 9,
      "losses": 1
+    },
+    {
+     "t": "2026-12-08T17:36:22Z",
+     "tier": "SILVER",
+     "division": "IV",
+     "lp": 37,
+     "wins": 9,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
+    {
+     "id": "EUW1_8070046960",
+     "end": 1796750231084,
+     "duration": 2072,
+     "champion": "Ekko",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 10,
+     "deaths": 7,
+     "assists": 8,
+     "cs": 249,
+     "vision": 26,
+     "damage": 27544,
+     "gold": 15807,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8069607602",
      "end": 1796693458439,
