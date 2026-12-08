@@ -24,7 +24,7 @@
 
 1. Pegar en un archivo de texto fuera del repo los mensajes recibidos (vale el chat entero con fechas y otros mensajes alrededor).
 2. `python scripts/import_picks.py <archivo>.txt [otro.txt …]` (o por stdin con `-`); antes del cierre, con `--before-close` (sin él se niega, porque `picks.json` es público en cuanto se sube y la web lo enseña). Valida los 6 nombres exactos y sin repetir, último y duelos. Con alguna inválida no escribe nada (`--skip-invalid` para escribir las buenas); las copiadas después del cierre se saltan (`--allow-late` las acepta). `--dry-run` enseña el resultado sin escribir.
-3. **Incremental**: junta lo nuevo con las apuestas que ya hay en `picks.json`, así que se puede importar según llegan, y volver a pegar un texto ya importado no cambia nada ni avisa. Una apuesta por nombre (sin distinguir mayúsculas ni espacios): gana la de `t` más reciente (a igual `t`, la del texto nuevo), avisando. `--fresh` ignora el `picks.json` que haya.
+3. **Incremental**: junta lo nuevo con las apuestas que ya hay en `picks.json`, así que se puede importar según llegan, y volver a pegar un texto ya importado no cambia el resultado (si ese nombre mandó varias apuestas, avisa de que se queda con la última). Antes de importar, `git pull` (la Action commitea datos cada 20 min y Teno y Miguelo pueden importar a la vez). Una apuesta por nombre (sin distinguir mayúsculas ni espacios): gana la de `t` más reciente (a igual `t`, la del texto nuevo), avisando. `--fresh` ignora el `picks.json` que haya.
 4. Escribe `docs/data/picks.json` y pone `revealed: true` en `docs/data/pickem.json`; commit de los dos. Desde ese push la web enseña las apuestas recibidas (antes del cierre) o el destape (después). (08/12/2026)
 
 ## Prueba hecha (08/12/2026)
