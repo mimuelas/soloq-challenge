@@ -73,6 +73,7 @@ const SKELETON = `
     <section class="block" aria-labelledby="recent-h">
       <div class="block-head">
         <h2 id="recent-h">Últimas partidas</h2>
+        <a class="award-link" href="#/partidas">Ver el historial completo</a>
       </div>
       <ol id="recent" class="recent"></ol>
     </section>
@@ -442,7 +443,7 @@ function renderRecent(v) {
       .map(x => `<span class="tag">${x.team === g.team ? 'con' : 'contra'} ${esc(x.p.name)}</span>`).join('');
     const kda = (g.kills + g.assists) / Math.max(1, g.deaths);
     const csm = g.duration ? g.cs / (g.duration / 60) : 0;
-    return `<li class="game ${cls}">
+    return `<li><a class="game ${cls}" href="${esc(matchHref(g.id))}">
       <span class="game-stripe"></span>
       ${champImg(g.champion)}
       <div class="game-main">
@@ -452,7 +453,7 @@ function renderRecent(v) {
       <div class="game-stat">${g.kills}/${g.deaths}/${g.assists}<small>${kda.toFixed(1)} KDA</small></div>
       <div class="game-stat hide-sm">${g.cs} CS<small>${csm.toFixed(1)}/min</small></div>
       <div class="game-stat hide-sm">${esc(ago(g.end))}<small>${esc(fmtDateTime.format(g.end))}</small></div>
-    </li>`;
+    </a></li>`;
   });
   if (games.length > recentLimit) rows.push(`<li class="more"><button type="button" class="link" id="more-games">Ver más partidas (${games.length - recentLimit} más)</button></li>`);
   list.innerHTML = rows.join('');
@@ -490,7 +491,7 @@ export function playerCard(p) {
     : `medido en ${measured} ${measured === 1 ? 'partida' : 'partidas'}${p.rates.winSamples && p.rates.lossSamples ? '' : '; el resto, media por defecto'}`;
   const lpLine = `<p class="pcard-lp">LP por partida: <b class="up">+${p.rates.gain}</b> / <b class="down">−${p.rates.loss}</b> <span class="muted">(${esc(lpSource)})</span>${p.base ? `<br>${p.baseLabel}: <b>${p.deltaEst ? '≈ ' : ''}${esc(rankFull(p.base.rank))}</b>` : ''}</p>`;
   const last10 = p.games.slice(-10);
-  const form = last10.map(g => `<span class="${g.win ? 'w' : 'l'}" title="${esc(champName(g.champion))} · ${g.kills}/${g.deaths}/${g.assists}">${g.win ? 'V' : 'D'}</span>`).join('');
+  const form = last10.map(g => `<a class="${g.win ? 'w' : 'l'}" href="${esc(matchHref(g.id))}" title="${esc(champName(g.champion))} · ${g.kills}/${g.deaths}/${g.assists}">${g.win ? 'V' : 'D'}</a>`).join('');
   const champs = champStats(p.games).slice(0, 4).map(c =>
     `<div class="champ-row">${champImg(c.champion, '')}<b>${esc(champName(c.champion))}</b><span>${c.games} p.</span><span>${pct(c.wins / c.games)}</span><span>${((c.k + c.a) / Math.max(1, c.d)).toFixed(1)} KDA</span></div>`).join('');
   return `<article class="pcard">

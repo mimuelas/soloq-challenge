@@ -1,5 +1,6 @@
 // Shared helpers for every page: constants, formatting, rank maths, Data Dragon images,
 // the derived view of state.json and the data store (load, ?demo, periodic refresh hooks).
+import { DDRAGON, champName, champImg, profileIconUrl, resolveVersion, loadSet } from './ddragon.js';
 
 /* ---------- constantes ---------- */
 export const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
@@ -12,7 +13,7 @@ export const DIVS = ['IV', 'III', 'II', 'I'];
 export const MASTER_FLOOR = 2800; // 7 ligas x 400 puntos
 export const POS_ES = { TOP: 'Top', JUNGLE: 'Jungla', MIDDLE: 'Mid', BOTTOM: 'ADC', UTILITY: 'Support' };
 export const MULTI_ES = { 2: 'Doble', 3: 'Triple', 4: 'Cuádruple', 5: 'Pentakill' };
-export const DDRAGON = 'https://ddragon.leagueoflegends.com';
+export { DDRAGON };
 export const DEMO = new URLSearchParams(location.search).has('demo');
 export const REFRESH_MS = 5 * 60 * 1000;
 export const MIN_GAMES = 5;
@@ -73,8 +74,9 @@ export function tierAt(s) { return s >= MASTER_FLOOR ? 'MASTER' : TIERS[Math.flo
 export function tierClass(t) { const i = tierIdx(t); return 't-' + (i >= 0 ? TIERS[i].toLowerCase() : 'none'); }
 
 /* ---------- data store ---------- */
-export const store = { state: null, view: null, ddVersion: null, error: null };
-const champ = { ids: {}, names: {}, loaded: false };
+// demoShift: milliseconds added to every demo date (0 with real data); pages that read other
+// demo files (stats.json, matches/) add it to their timestamps too.
+export const store = { state: null, view: null, ddVersion: null, error: null, demoShift: 0 };
 const listeners = new Set();
 export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 function notify() { for (const fn of listeners) fn(store); }
@@ -86,20 +88,12 @@ export function recompute() {
 }
 
 /* ---------- imágenes de Data Dragon ---------- */
-function champId(name) {
-  const k = String(name || '').toLowerCase();
-  return champ.ids[k] || (k === 'fiddlesticks' ? 'Fiddlesticks' : name);
-}
-export function champName(name) { return champ.names[String(name || '').toLowerCase()] || name; }
-export function champImg(name, cls = 'champ') {
-  if (!store.ddVersion || !name) return `<span class="${cls}"></span>`;
-  return `<img class="${cls}" src="${DDRAGON}/cdn/${esc(store.ddVersion)}/img/champion/${esc(champId(name))}.png" alt="${esc(champName(name))}" loading="lazy" width="42" height="42">`;
-}
+// Champion names and icons live in ddragon.js; re-exported here for the existing pages.
+export { champName, champImg };
 export function avatar(p, cls = '', style = '') {
   const initials = esc((p.name || '?').trim().slice(0, 2).toUpperCase());
-  const img = store.ddVersion && p.profileIconId != null
-    ? `<img src="${DDRAGON}/cdn/${esc(store.ddVersion)}/img/profileicon/${esc(p.profileIconId)}.png" alt="" loading="lazy">`
-    : '';
+  const url = profileIconUrl(p.profileIconId);
+  const img = url ? `<img src="${url}" alt="" loading="lazy">` : '';
   return `<span class="avatar ${cls}" style="--c:${p.color};${style}">${initials}${img}</span>`;
 }
 document.addEventListener('error', e => {
@@ -244,6 +238,7 @@ function shiftDemo(st) {
   const ref = Date.parse(st.meta?.updatedAt);
   if (!Number.isFinite(ref)) return st;
   const shift = Date.now() - 7 * 60e3 - ref;
+  store.demoShift = shift;
   const move = s => new Date(Date.parse(s) + shift).toISOString();
   st.meta.updatedAt = move(st.meta.updatedAt);
   st.challenge.start = move(st.challenge.start);
@@ -255,19 +250,11 @@ function shiftDemo(st) {
   return st;
 }
 
-async function loadChampions() {
-  if (!store.ddVersion || champ.loaded) return;
-  try {
-    const res = await fetch(`${DDRAGON}/cdn/${store.ddVersion}/data/es_ES/champion.json`);
-    if (!res.ok) return;
-    const json = await res.json();
-    for (const c of Object.values(json.data || {})) {
-      champ.ids[c.id.toLowerCase()] = c.id;
-      champ.names[c.id.toLowerCase()] = c.name;
-    }
-    champ.loaded = true;
-    recompute();
-  } catch { /* se quedan los nombres internos */ }
+let champsLoaded = false;
+function loadChampions() {
+  if (!store.ddVersion || champsLoaded) return;
+  champsLoaded = true;
+  loadSet('champion').then(set => { if (set) recompute(); else champsLoaded = false; }); // sin red se quedan los nombres internos
 }
 
 export const dataFile = () => (DEMO ? 'demo' : 'state');
@@ -287,15 +274,17 @@ export async function load(first) {
     if (first) { store.error = e; notify(); }
     return;
   }
-  if (!store.ddVersion) {
-    store.ddVersion = store.state.meta?.ddragonVersion || null;
-    if (!store.ddVersion) {
-      try { store.ddVersion = (await (await fetch(`${DDRAGON}/api/versions.json`)).json())[0]; } catch { /* sin iconos */ }
-    }
-  }
+  if (!store.ddVersion) store.ddVersion = await resolveVersion(store.state.meta?.ddragonVersion || null);
   recompute();
   loadChampions();
 }
+
+// Match files (stats.json, matches/, derived/, timelines/): the demo keeps its own copies under data/demo/.
+export const matchData = name => (DEMO ? `demo/${name}` : name);
+export const matchHref = id => `#/partida/${encodeURIComponent(id)}`;
+export const fmtInt = new Intl.NumberFormat('es-ES');
+export const fmtDur = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+export const playerByKey = key => store.view?.players.find(p => String(p.key || '').toLowerCase() === String(key || '').toLowerCase()) || null;
 
 // Static JSON next to the page (rules.json and future files), cached per session.
 const jsonCache = new Map();
