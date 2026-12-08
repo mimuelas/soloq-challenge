@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.24.1",
   "demo": false,
-  "digest": "c334b3d727559aa83f2639b601fc4121b439291bfcf1900784904c68d6234efc",
-  "updatedAt": "2026-12-08T23:22:13Z",
-  "checkedAt": "2026-12-08T23:22:13Z"
+  "digest": "4d9728081d67a1b48e74f4b5b08d9357601940e8f7f8b209c7025307c7e1507e",
+  "updatedAt": "2026-12-08T23:43:04Z",
+  "checkedAt": "2026-12-08T23:43:04Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -474,8 +474,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "III",
-    "lp": 15,
-    "wins": 9,
+    "lp": 45,
+    "wins": 10,
     "losses": 4,
     "hotStreak": false
    },
@@ -552,11 +552,38 @@
      "lp": 15,
      "wins": 9,
      "losses": 4
+    },
+    {
+     "t": "2026-12-08T23:43:04Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 45,
+     "wins": 10,
+     "losses": 4
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8070571631",
+     "end": 1796772489471,
+     "duration": 2002,
+     "champion": "Khazix",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 12,
+     "deaths": 4,
+     "assists": 8,
+     "cs": 252,
+     "vision": 28,
+     "damage": 33745,
+     "gold": 16424,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070517773",
      "end": 1796770233778,
