@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.23.1",
   "demo": false,
-  "digest": "8f98f0a42f1927e47a3a4e6d9c7a651b9dc32935b3fd624625d0ed7572c8aae7",
-  "updatedAt": "2026-12-08T10:18:05Z",
-  "checkedAt": "2026-12-08T10:18:05Z"
+  "digest": "67c5e24aaea1ea1f45ecf78ee8a46109741ab102d0b6bc57b61f504d54d00044",
+  "updatedAt": "2026-12-08T10:59:45Z",
+  "checkedAt": "2026-12-08T10:59:45Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -894,8 +894,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "III",
-    "lp": 5,
-    "wins": 8,
+    "lp": 35,
+    "wins": 9,
     "losses": 3,
     "hotStreak": true
    },
@@ -956,11 +956,38 @@
      "lp": 5,
      "wins": 8,
      "losses": 3
+    },
+    {
+     "t": "2026-12-08T10:59:45Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 35,
+     "wins": 9,
+     "losses": 3
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8069741783",
+     "end": 1796726519092,
+     "duration": 1818,
+     "champion": "Qiyana",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 6,
+     "deaths": 1,
+     "assists": 7,
+     "cs": 218,
+     "vision": 34,
+     "damage": 20337,
+     "gold": 13589,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8069713284",
      "end": 1796724339053,
