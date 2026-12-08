@@ -10,9 +10,9 @@
    "stored": 79,
    "pending": 0
   },
-  "digest": "38aa5eb05d727d897d517fed92607e6098099a7a74107117fdcafb436de25293",
-  "updatedAt": "2026-12-08T23:26:55Z",
-  "checkedAt": "2026-12-08T23:26:55Z"
+  "digest": "5c12d1b46deb15c727a1d4deeb9818b8b4d89bdb77b36fcfa6e653c1d8fe124c",
+  "updatedAt": "2026-12-08T23:28:08Z",
+  "checkedAt": "2026-12-08T23:28:08Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -480,8 +480,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "III",
-    "lp": 15,
-    "wins": 9,
+    "lp": 45,
+    "wins": 10,
     "losses": 4,
     "hotStreak": false
    },
@@ -557,6 +557,14 @@
      "division": "III",
      "lp": 15,
      "wins": 9,
+     "losses": 4
+    },
+    {
+     "t": "2026-12-08T23:28:08Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 45,
+     "wins": 10,
      "losses": 4
     }
    ],
@@ -2101,7 +2109,7 @@
    "soloQ": true,
    "gameStart": "2026-12-08T23:21:17Z",
    "gameLength": 242,
-   "seenAt": "2026-12-08T23:26:55Z"
+   "seenAt": "2026-12-08T23:28:08Z"
   },
   {
    "key": "bodyunity#5693",
@@ -2110,7 +2118,7 @@
    "soloQ": true,
    "gameStart": "2026-12-08T22:54:17Z",
    "gameLength": 1864,
-   "seenAt": "2026-12-08T23:26:55Z"
+   "seenAt": "2026-12-08T23:28:08Z"
   }
  ]
 }
