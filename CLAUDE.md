@@ -25,8 +25,9 @@ Estado y plan: `docs/estado-actual.md` (se lee al empezar y se actualiza en el m
 | Archivo | Contenido | Regla |
 |---|---|---|
 | `docs/data/state.json` | clasificación, rangos, resumen de partidas | **solo se añaden campos**: la web vieja de Pablo debe seguir funcionando con el archivo nuevo |
-| `docs/data/stats.json` | agregados por jugador y fila compacta por partida | derivado; se puede regenerar entero |
-| `docs/data/matches/<matchId>.json` | la partida entera (10 jugadores, equipos, derivados) | inmutable; lleva `schema` y se rehace solo si la versión es vieja |
+| `docs/data/stats.json` | agregados por jugador (global, por campeón, por rol), mapas de kills y muertes, tendencias, cara a cara y una fila compacta por partida (`rows`, la más nueva primero) | derivado; lo rehace `scripts/soloq/derive.py` en cada pasada |
+| `docs/data/derived/<matchId>.json` | lo calculado de una partida: rival de línea, diferencias a 10/15, cuotas, por minuto, objetivos, kills y muertes con posición, oro de equipo al 15, nota, MVP/ACE | derivado; lleva `derivedVersion` y `scoreVersion`; se rehace entero sin tocar `matches/` |
+| `docs/data/matches/<matchId>.json` | la partida entera tal como se descargó (10 jugadores, equipos) | inmutable; lleva `schema` y se rehace solo si la versión es vieja |
 | `docs/data/timelines/<matchId>.json` | timeline recortada para el reproductor | igual |
 | `docs/data/pickem.json` | cierre, jugadores y duelos del pickem; `revealed` | a mano; `revealed` lo pone `import_picks.py` |
 | `docs/data/picks.json` | apuestas del pickem tras el cierre | volcado de los textos importados con `scripts/import_picks.py` |
@@ -34,6 +35,8 @@ Estado y plan: `docs/estado-actual.md` (se lee al empezar y se actualiza en el m
 - Nunca se guarda el PUUID (cambia con cada clave de Riot): los jugadores se identifican por `key` (Riot ID en minúsculas) y los participantes por Riot ID + `participantId`.
 - Descargar (`ingest`) y calcular (`derive`) van separados: una estadística nueva se calcula sobre lo ya guardado, sin pedir nada a Riot.
 - Los campos de Riot se tratan como opcionales (el objeto `challenges` trae campos sin documentar y tipos cambiados).
+- Lo calculado va aparte, en `derived/`, y no dentro de `matches/`: así lo descargado sigue igual byte a byte y `derive` puede rehacer su carpeta entera. `scripts/update.py` corre `derive` tras cada ingest (también sin clave); a mano, `python scripts/derive.py` (o `--data-dir docs/data/demo --state docs/data/demo.json`). Escribe solo los archivos que cambian. Nota de partida: `knowledge/score.md`.
+- `?demo` lee `docs/data/demo.json`; la demo v2 (`docs/data/demo/`: `matches/`, `timelines/` de las 12 últimas y del remake, `derived/`, `stats.json`) la genera `scripts/demo_data.py` con nombres inventados. Sus fechas no van desplazadas: quien la lea aplica el mismo desplazamiento que `shiftDemo` en `docs/js/shared.js`.
 - Formato de `matches/` y `timelines/`: el de `scripts/soloq/ingest.py` (`trim_match`, `trim_timeline`); cambiarlo es subir `MATCH_SCHEMA` o `TIMELINE_SCHEMA` en `scripts/soloq/store.py`, y el recolector rehace los viejos a razón de `MAX_DETAIL_MATCHES` partidas por pasada. `state.json` lleva `meta.matchFiles` (guardadas y pendientes). La compatibilidad de `state.json` la vigila `tests/test_ingest.py` contra `tests/fixtures/state_shape_old.json`.
 
 ## Checks
@@ -56,4 +59,4 @@ Corre los tests (`python -m unittest discover -s tests`) y la comprobación de s
 
 ## Conocimiento
 
-Temas: `knowledge/riot-api.md` (claves, límites, qué trae match-v5 y la timeline, política), `knowledge/github.md` (Pages, Actions en forks), `knowledge/pickem.md` (pickem sin BD: formato del texto, puntos, cómo importar las apuestas).
+Temas: `knowledge/riot-api.md` (claves, límites, qué trae match-v5 y la timeline, política), `knowledge/github.md` (Pages, Actions en forks), `knowledge/pickem.md` (pickem sin BD: formato del texto, puntos, cómo importar las apuestas), `knowledge/score.md` (nota de partida 0-10, pesos por rol y su porqué, MVP/ACE).

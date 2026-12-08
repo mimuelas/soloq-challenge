@@ -6,7 +6,8 @@ Lee config.json, consulta la API de Riot y escribe docs/data/state.json,
 que es lo que pinta la web. Solo usa la biblioteca estandar de Python.
 
 It also stores every challenge match in full under docs/data/matches/<id>.json and
-docs/data/timelines/<id>.json (package scripts/soloq), a quota per run.
+docs/data/timelines/<id>.json (package scripts/soloq), a quota per run, and then recomputes
+docs/data/derived/<id>.json and docs/data/stats.json from the stored files (scripts/soloq/derive.py).
 
     RIOT_API_KEY=RGAPI-xxxx python scripts/update.py
 
@@ -25,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from soloq import ingest, store  # noqa: E402
+from soloq import derive, ingest, store  # noqa: E402
 from soloq.riot import (MIN_INTERVAL, SERVERS, USER_AGENT, KeyProblem, RiotClient,  # noqa: E402,F401
                         log)
 
@@ -327,6 +328,15 @@ def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Pat
         calls = client.calls
         if status == "ok" and any(p["error"] for p in players):
             status, message = "partial", "Algunos jugadores no se pudieron actualizar."
+
+    # Derived files and stats.json, from the stored files only (also without a key: they never call Riot).
+    try:
+        derived = derive.run(data_dir, {"players": players, "challenge": {"start": iso(start), "end": iso(end)}})
+        files += derived["files"]
+        log(f"Derived: {derived['matches']} matches, {derived['files']} file(s) written, "
+            f"{derived['failed']} failed, stats.json {derived['statsBytes'] // 1024} KB")
+    except Exception as e:  # noqa: BLE001 - stats must not stop the state update
+        log(f"Derived: error ({e})")
 
     prev_meta = previous.get("meta", {})
     state = {
