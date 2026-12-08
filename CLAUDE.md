@@ -18,7 +18,7 @@ Estado y plan: `docs/estado-actual.md` (se lee al empezar y se actualiza en el m
 - **Recolector**: Python 3.10+, solo biblioteca estándar. Entrada `scripts/update.py` (la llama la Action); lo nuevo, en el paquete `scripts/soloq/`.
 - **Web**: `docs/` servido tal cual por GitHub Pages. HTML + CSS + JS sin dependencias ni paso de compilación; lo nuevo en módulos ES bajo `docs/js/`, con rutas por hash (`#/partidas`, `#/partida/<id>`, `#/jugador/<clave>`, `#/pickem`, `#/normas`).
 - **Datos**: archivos JSON en `docs/data/` que escribe la Action (`.github/workflows/update.yml`, cada 20 min en el repo de Pablo).
-- Única pieza externa: Supabase para votar el pickem mientras estén abiertas las apuestas; al cierre se vuelca a `docs/data/picks.json`.
+- Sin piezas externas: el pickem se vota copiando un texto en la web y mandándolo por privado; el organizador lo importa con `scripts/import_picks.py` a `docs/data/picks.json`.
 
 ## Contrato de datos
 
@@ -28,7 +28,8 @@ Estado y plan: `docs/estado-actual.md` (se lee al empezar y se actualiza en el m
 | `docs/data/stats.json` | agregados por jugador y fila compacta por partida | derivado; se puede regenerar entero |
 | `docs/data/matches/<matchId>.json` | la partida entera (10 jugadores, equipos, derivados) | inmutable; lleva `schema` y se rehace solo si la versión es vieja |
 | `docs/data/timelines/<matchId>.json` | timeline recortada para el reproductor | igual |
-| `docs/data/picks.json` | apuestas del pickem tras el cierre | volcado de Supabase |
+| `docs/data/pickem.json` | cierre, jugadores y duelos del pickem; `revealed` | a mano; `revealed` lo pone `import_picks.py` |
+| `docs/data/picks.json` | apuestas del pickem tras el cierre | volcado de los textos importados con `scripts/import_picks.py` |
 
 - Nunca se guarda el PUUID (cambia con cada clave de Riot): los jugadores se identifican por `key` (Riot ID en minúsculas) y los participantes por Riot ID + `participantId`.
 - Descargar (`ingest`) y calcular (`derive`) van separados: una estadística nueva se calcula sobre lo ya guardado, sin pedir nada a Riot.
@@ -55,4 +56,4 @@ Corre los tests (`python -m unittest discover -s tests`) y la comprobación de s
 
 ## Conocimiento
 
-Temas: `knowledge/riot-api.md` (claves, límites, qué trae match-v5 y la timeline, política), `knowledge/github.md` (Pages, Actions en forks), `knowledge/pickem.md` (diseño del pickem en Supabase, puntos, pasos de la parte B).
+Temas: `knowledge/riot-api.md` (claves, límites, qué trae match-v5 y la timeline, política), `knowledge/github.md` (Pages, Actions en forks), `knowledge/pickem.md` (pickem sin BD: formato del texto, puntos, cómo importar las apuestas).

@@ -1,8 +1,7 @@
 {
   "schema": 1,
-  "note": "Demo data for ?demo (invented bets). Dates are shifted by the page.",
+  "note": "Demo data for ?demo (invented bets, same shape as picks.json). Dates are shifted by the page.",
   "closesAt": "2026-12-13T22:59:59Z",
-  "voterCount": 12,
   "players": [
     {
       "key": "kaiser#demo",
@@ -46,24 +45,6 @@
       "b": "kaiser#demo",
       "metric": "kda",
       "label": "Mejor KDA"
-    }
-  ],
-  "voted": [
-    {
-      "label": "Kaiser",
-      "votedAt": "2026-12-08T10:00:00Z"
-    },
-    {
-      "label": "Torpedo",
-      "votedAt": "2026-12-08T11:13:00Z"
-    },
-    {
-      "label": "Nebulosa",
-      "votedAt": "2026-12-08T12:26:00Z"
-    },
-    {
-      "label": "Invitado 1",
-      "votedAt": "2026-12-09T15:05:00Z"
     }
   ],
   "bets": [
@@ -153,7 +134,7 @@
       "votedAt": "2026-12-09T14:52:00Z"
     },
     {
-      "label": "Invitado 1",
+      "label": "Lucía",
       "ranking": [
         "nebulosa#demo",
         "kaiser#demo",
@@ -170,7 +151,7 @@
       "votedAt": "2026-12-09T15:05:00Z"
     },
     {
-      "label": "Invitado 3",
+      "label": "Dani",
       "ranking": [
         "kaiser#demo",
         "nebulosa#demo",

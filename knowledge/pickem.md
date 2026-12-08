@@ -2,34 +2,30 @@
 
 ## Diseño y por qué
 
-- Única pieza con servicio externo: un proyecto gratuito de Supabase, solo mientras está abierta la votación. Al cierre se vuelca a `docs/data/picks.json` y la web deja de llamarlo. (decisión del usuario, 08/12/2026)
-- Cierre: domingo 13/12/2026 23:59 hora de España = `2026-12-13T23:59:59+01:00` (el usuario lo movió del viernes 11/12 el 08/12/2026). Vive en `public.pickem_closes_at()` (lo compara el servidor con su reloj) y, para la web, en `docs/data/pickem.json` → `closesAt`. (brief u2, 08/12/2026)
-- La web solo lleva la URL del proyecto y la clave pública (anon o publishable). Las tablas tienen RLS sin políticas y sin privilegios para `anon`/`authenticated`: todo pasa por 4 funciones `security definer` con `search_path = ''`: `pickem_status`, `pickem_submit`, `pickem_mine`, `pickem_reveal`. (`supabase/schema.sql`, 08/12/2026)
-- Los códigos no se guardan: solo `sha256(sal || código normalizado)` con sal aleatoria por votante. Se usa `sha256()` nativo de Postgres (11+), sin `pgcrypto`. Códigos de 8 caracteres de un alfabeto de 31 sin 0/O/1/I/L (~40 bits): adivinar uno a través de la API no es viable. (`scripts/pickem_codes.py`, 08/12/2026)
-- Normalización igual en SQL y Python: mayúsculas y solo letras y dígitos ASCII, así `abcd 2345` = `ABCD-2345`. (tests y prueba en Postgres 18 local, 08/12/2026)
-- `pickem_mine(código)` devuelve solo la apuesta de ese votante, para que pueda revisarla o cambiarla; no da acceso a las demás. Hasta el cierre `pickem_status` da solo etiqueta y fecha de quien ha votado. `pickem_reveal` lanza `pickem_not_closed` antes del cierre. (`supabase/schema.sql`, 08/12/2026)
-- Votantes: 12 etiquetas, los 6 jugadores por nombre (Teno, Pini, Hector, Ausini, Miguelo, Tostini) e «Invitado 1..6». Jugadores en las apuestas por `key` (Riot ID en minúsculas), como el resto de la web. (decisión del usuario y `CLAUDE.md`, 08/12/2026)
-- Duelos (decididos en u2, cambiables en el `insert` de `pickem_duels` antes de abrir): Teno vs Pini en LP ganados, Hector vs Ausini en partidas jugadas, Miguelo vs Tostini en KDA. Métrica distinta del rango para que no repitan lo que ya dice el orden. (u2, 08/12/2026)
-- Puntos: 3 por puesto exacto y 1 a un puesto; 5 por acertar el último; 2 por duelo (empate: nadie). Máximo 29. Desempate: más exactos, luego quien votó antes. Durante el reto se calculan con la clasificación del momento (`store.view.order`; el «último» es `lastPlace`, el último con rango). (`docs/js/pickem.js`, 08/12/2026)
-- Errores de la RPC por PostgREST: `raise exception` con `P0001` → HTTP 400 con `{"message": "invalid_code"}` etc.; la web los traduce. SIN VERIFICAR contra un proyecto real (probado con Postgres local y una respuesta simulada). (08/12/2026)
-- Cabeceras: `apikey: <clave>` siempre; `Authorization: Bearer` solo si la clave es un JWT (`eyJ…`, anon antigua). Las claves nuevas `sb_publishable_…` no son JWT. SIN VERIFICAR contra un proyecto real. (08/12/2026)
+- Sin base de datos ni servicio externo: es una web entre amigos con pocos participantes, y una BD solo añadía alta de proyecto, códigos personales y una pieza más que mantener. Se vota en la web de Pablo; la del fork es de pruebas. (decisión del usuario, 08/12/2026)
+- Descartado: Supabase (u2 parte A, `ba75249`: RPC con códigos con hash y RLS, probado en un Postgres 18 local; el proyecto iba a ir a la organización `bwenger` por cupo de proyectos gratuitos); se quitó en u2b el 08/12/2026 por la decisión de arriba.
+- Flujo: `#/pickem` es un formulario (quién apuesta —los 6 o «Otro» con nombre libre—, orden de los 6 con subir/bajar, último, 3 duelos). «Copiar apuesta» copia un texto corto legible con la apuesta codificada en la última línea; «Compartir» usa `navigator.share` si existe. Quien apuesta se lo manda por privado al organizador. Sin códigos ni «quién ha votado». El borrador queda en `localStorage` del móvil. (`docs/js/pickem.js`, 08/12/2026)
+- Línea codificada: `PICKEM:v1:<base64url del JSON {v, n, r, l, d, t}>:FIN`. `n` nombre, `r` orden (nombres, del primero al último), `l` último, `d` ganador de cada duelo (nombres, en el orden de `pickem.json`), `t` segundos epoch al copiar. Nombres y no claves para que sea corta (~200 caracteres); `:FIN` marca el final, así que espacios o saltos que meta el chat dentro del código no la rompen. (`docs/js/pickem.js`, `scripts/import_picks.py`, 08/12/2026)
+- El portapapeles de Chrome en Windows devuelve el texto con `\r\n`; el importador lo acepta. (prueba de ida y vuelta, 08/12/2026)
+- Cierre: domingo 13/12/2026 23:59 hora de España = `2026-12-13T23:59:59+01:00` (movido del viernes 11/12 el 08/12/2026), en `docs/data/pickem.json` → `closesAt`. (brief u2b, 08/12/2026)
+- `docs/data/pickem.json` (a mano): `closesAt`, `revealed`, `players` (`key` = Riot ID en minúsculas, `name`) y `duels` (`id`, `a`, `b`, `metric` = `lp` | `games` | `kda`, `label`). Los nombres tienen que coincidir exactamente con los del texto. (08/12/2026)
+- `revealed` evita pedir `picks.json` antes de que exista (sería un 404 en la consola en cada visita): la web solo lo pide tras el cierre y con `revealed: true`, que pone el importador. (08/12/2026)
+- Duelos: Teno vs Pini en LP ganados, Hector vs Ausini en partidas jugadas, Miguelo vs Tostini en KDA. Métrica distinta del rango para que no repitan lo que ya dice el orden. (aprobado por el usuario, 08/12/2026)
+- Puntos: 3 por puesto exacto y 1 a un puesto; 5 por acertar el último; 2 por duelo (empate: nadie). Máximo 29. Desempate: más exactos, luego quien apostó antes (`votedAt` = `t` del texto). Durante el reto se calculan con la clasificación del momento (`store.view.order`; el «último» es `lastPlace`, el último con rango). (aprobado por el usuario, 08/12/2026)
 
-## Estados de la página `#/pickem`
+## Estados de `#/pickem`
 
-1. `pickem.json` con `url`/`anonKey` vacíos → «La votación abre en breve» (sin llamadas a Supabase ni 404).
-2. Configurado y antes del cierre → formulario (orden con botones subir/bajar, último, duelos, código), quién ha votado, cuenta atrás.
-3. Tras el cierre → si existe `picks.json`, solo ese archivo; si no, `pickem_reveal`. Clasificación del pickem y tarjeta de cada apuesta con puntos en vivo.
-- `?demo` usa `docs/data/demo-picks.json`; `?demo&pickem=cerrado` simula el cierre.
+1. Antes del cierre → formulario, cuenta atrás, «Cómo se vota» y «Cómo se puntúa».
+2. Cerrado y `revealed: false` (o sin `picks.json`) → «Apuestas cerradas: el destape sale en cuanto se carguen».
+3. Cerrado con `picks.json` → clasificación del pickem y tarjeta de cada apuesta con puntos en vivo.
+- `?demo` enseña el formulario y `?demo&pickem=cerrado` el destape, con `docs/data/demo-picks.json` (mismo formato que `picks.json`).
+
+## Recoger las apuestas (organizador)
+
+1. Pegar en un archivo de texto fuera del repo los mensajes recibidos (vale el chat entero con fechas y otros mensajes alrededor).
+2. Tras el cierre: `python scripts/import_picks.py <archivo>.txt [otro.txt …]` (o por stdin con `-`). Valida los 6 nombres exactos y sin repetir, último y duelos; una apuesta por nombre (sin distinguir mayúsculas ni espacios): gana la de `t` más reciente, avisando. Con alguna inválida no escribe nada (`--skip-invalid` para escribir las buenas); las copiadas después del cierre se saltan (`--allow-late` las acepta); antes del cierre se niega (`--before-close`), porque `picks.json` es público en cuanto se sube. `--dry-run` enseña el resultado sin escribir.
+3. Escribe `docs/data/picks.json` y pone `revealed: true` en `docs/data/pickem.json`; commit de los dos.
 
 ## Prueba hecha (08/12/2026)
 
-- `schema.sql` aplicado dos veces seguidas en un Postgres 18 local de usar y tirar (puerto 54329) con roles `anon` y `authenticated` y los privilegios por defecto de Supabase: como `anon`, lectura e inserción directas en las tablas y llamadas a las funciones internas → `permission denied`; código malo → `invalid_code`; orden, último o duelos malos → su error; voto válido (código en minúsculas y sin guion) → guardado y reemplazado; tras mover el cierre al pasado → `pickem_closed` al votar y `pickem_reveal` devuelve todo. Reaplicar el esquema restaura el cierre y conserva las apuestas.
-
-## Parte B (pendiente del OK del usuario)
-
-1. Crear el proyecto en la organización `bwenger` (la otra cuenta tiene sus 2 gratuitos ocupados), región `eu-central-1`. Token de gestión en Bitwarden (`env/SUPABASE_ACCESS_TOKEN`).
-2. Aplicar `supabase/schema.sql` (SQL editor o API de gestión) y comprobar que `pickem_status` responde con la clave pública.
-3. `python scripts/pickem_codes.py --codes <fuera del repo>/codes.txt --sql <fuera del repo>/voters.sql` y ejecutar `voters.sql` en el proyecto.
-4. Guardar los 12 códigos en Bitwarden y borrar los dos archivos locales.
-5. Rellenar `docs/data/pickem.json` con `url` y `anonKey` (clave pública) y probar un voto y un `pickem_mine` en la web.
-6. Tras el cierre: `python scripts/export_picks.py --url … --key …` → `docs/data/picks.json`, commit.
+- Ida y vuelta: texto copiado de la web (Chrome, portapapeles) dentro de un chat con ruido → `import_picks.py` → `picks.json` → destape en la web con 14 puntos (7 orden + 5 último + 2 duelos), los mismos que un cálculo aparte con la clasificación de ese momento. 0 errores de consola en formulario, cerrado sin apuestas y destape demo, a 1280 y 390 px.

@@ -1,16 +1,24 @@
-// Pickem page (#/pickem): vote with a personal code until the deadline, see who has voted,
-// and after the deadline the reveal of every bet with live points from the current standings.
+// Pickem page (#/pickem). No database: until the deadline the page is a form that builds a short
+// text with the bet encoded inside (one PICKEM line); the voter copies it and sends it privately to
+// the organizer, who imports every text with scripts/import_picks.py into data/picks.json.
+// After the deadline the page reveals every bet with live points from the current standings.
 //
-// Data sources, in order:
+// Data sources:
 //   ?demo                    data/demo-picks.json (add &pickem=cerrado to see the reveal)
-//   after the deadline       data/picks.json (dump of the bets; the page stops calling Supabase)
-//   data/pickem.json         { url, anonKey, closesAt }: empty url/anonKey = "opens soon"
-//   Supabase RPCs            pickem_status, pickem_submit, pickem_mine, pickem_reveal (supabase/schema.sql)
+//   data/pickem.json         { closesAt, revealed, players, duels }
+//   data/picks.json          the imported bets; only fetched once closed and `revealed` is true
+//
+// Bet line (parsed by scripts/import_picks.py; keep both sides in sync):
+//   PICKEM:v1:<base64url of UTF-8 JSON {v, n, r, l, d, t}>:FIN
+//   n voter name, r ranking (player names, first to last), l last place (name),
+//   d duel picks (names, in the order of pickem.json duels), t epoch seconds when copied.
 import { esc, store, DEMO, loadJson, rankName, sign } from './shared.js';
 
 const ROUTE = 'pickem';
 const DEFAULT_CLOSES_AT = '2026-12-13T23:59:59+01:00';
 const FORCE_CLOSED = DEMO && new URLSearchParams(location.search).get('pickem') === 'cerrado';
+const DRAFT_KEY = DEMO ? 'soloq-pickem-draft-demo' : 'soloq-pickem-draft';
+const OTHER = '__other';
 
 // Scoring, explained on the page.
 export const POINTS = { exact: 3, near: 1, last: 5, duel: 2 };
@@ -30,68 +38,41 @@ const fmtShort = new Intl.DateTimeFormat('es-ES', {
 
 /* ---------- state ---------- */
 let gen = 0;          // mount generation: stale async results are dropped
-let model = null;     // { mode: 'loading'|'soon'|'open'|'closed'|'error', closesAt, data, cfg, error, source }
+let model = null;     // { mode: 'loading'|'open'|'waiting'|'closed'|'error', closesAt, data, error, source }
 let ranking = [];     // player keys in the order being edited
-let busy = false;
-let votersAt = 0;     // last refresh of the "who has voted" list
-let touched = false; // the voter has reordered (or loaded a bet): keep their order
+let touched = false; // the voter has reordered (or a draft was restored): keep their order
 
 const mounted = root => root.dataset.route === ROUTE;
-
-/* ---------- Supabase (REST RPC, no library) ---------- */
-async function rpc(cfg, fn, args) {
-  const headers = { apikey: cfg.anonKey, 'Content-Type': 'application/json', Accept: 'application/json' };
-  // Legacy anon keys are JWTs and also go as a bearer token; the new publishable keys go in apikey only.
-  if (cfg.anonKey.startsWith('eyJ')) headers.Authorization = `Bearer ${cfg.anonKey}`;
-  const res = await fetch(`${cfg.url.replace(/\/+$/, '')}/rest/v1/rpc/${fn}`, {
-    method: 'POST', headers, body: JSON.stringify(args || {}), cache: 'no-store',
-  });
-  const body = await res.json().catch(() => null);
-  if (!res.ok) {
-    const err = new Error(body?.message || `HTTP ${res.status}`);
-    err.code = body?.message;
-    throw err;
-  }
-  return body;
-}
 
 /* ---------- loading ---------- */
 // Demo files carry fixed dates; move them so the example looks recent.
 function shiftDemo(d) {
   const now = Date.now();
   const closesAt = FORCE_CLOSED ? now - 3 * 3600e3 : now + ((2 * 24 + 5) * 60 + 17) * 60e3;
-  const stamps = [...(d.voted || []), ...(d.bets || [])].map(x => Date.parse(x.votedAt)).filter(Number.isFinite);
+  const stamps = (d.bets || []).map(x => Date.parse(x.votedAt)).filter(Number.isFinite);
   const latest = stamps.length ? Math.max(...stamps) : now;
   const shift = (FORCE_CLOSED ? closesAt - 2 * 3600e3 : now - 25 * 60e3) - latest;
   const move = x => ({ ...x, votedAt: new Date(Date.parse(x.votedAt) + shift).toISOString() });
-  return { ...d, closesAt: new Date(closesAt).toISOString(), voted: (d.voted || []).map(move), bets: (d.bets || []).map(move) };
+  return { ...d, closesAt: new Date(closesAt).toISOString(), bets: (d.bets || []).map(move) };
 }
 
 async function fetchModel() {
   if (DEMO) {
     const d = shiftDemo(await loadJson('demo-picks'));
-    return FORCE_CLOSED
-      ? { mode: 'closed', closesAt: Date.parse(d.closesAt), data: d, source: 'demo' }
-      : { mode: 'open', closesAt: Date.parse(d.closesAt), data: d, source: 'demo' };
+    return { mode: FORCE_CLOSED ? 'closed' : 'open', closesAt: Date.parse(d.closesAt), data: d, source: 'demo' };
   }
-  let cfg = null;
-  try { cfg = await loadJson('pickem'); } catch { /* no config yet: "opens soon" */ }
-  const closesAt = Date.parse(cfg?.closesAt || DEFAULT_CLOSES_AT);
-  // After the deadline the dump in the repo wins: no call to Supabase at all.
-  if (Date.now() >= closesAt) {
-    try {
-      const picks = await loadJson('picks');
-      return { mode: 'closed', closesAt: Date.parse(picks.closesAt) || closesAt, data: picks, source: 'file' };
-    } catch { /* not dumped yet: ask Supabase below */ }
+  const cfg = await loadJson('pickem');
+  const closesAt = Date.parse(cfg.closesAt || DEFAULT_CLOSES_AT);
+  if (Date.now() < closesAt) return { mode: 'open', closesAt, data: cfg };
+  // Closed: picks.json only exists once the organizer has imported the bets (`revealed`),
+  // so the page does not ask for it before (no 404 on every visit).
+  if (!cfg.revealed) return { mode: 'waiting', closesAt, data: cfg };
+  try {
+    const picks = await loadJson('picks');
+    return { mode: 'closed', closesAt: Date.parse(picks.closesAt) || closesAt, data: picks };
+  } catch {
+    return { mode: 'waiting', closesAt, data: cfg };
   }
-  if (!cfg?.url || !cfg?.anonKey) return { mode: 'soon', closesAt, cfg };
-  const status = await rpc(cfg, 'pickem_status', {});
-  const close = Date.parse(status.closesAt) || closesAt;
-  if (status.closed) {
-    const reveal = await rpc(cfg, 'pickem_reveal', {});
-    return { mode: 'closed', closesAt: close, data: reveal, source: 'supabase', cfg };
-  }
-  return { mode: 'open', closesAt: close, data: status, cfg };
 }
 
 /* ---------- helpers ---------- */
@@ -100,6 +81,7 @@ function viewPlayer(key) {
 }
 function colorOf(key, i) { return viewPlayer(key)?.color || `var(--p${i % 8})`; }
 function nameOf(players, key) { return players.find(p => p.key === key)?.name || key; }
+function keyOf(players, name) { return players.find(p => p.name === name)?.key || null; }
 function rankLine(key) {
   const p = viewPlayer(key);
   if (!p) return '';
@@ -123,9 +105,44 @@ function scoringHtml(players, duels) {
       <li><b>${POINTS.exact} puntos</b> por cada jugador que pongas en su puesto exacto y <b>${POINTS.near}</b> si te quedas a un puesto.</li>
       <li><b>${POINTS.last} puntos</b> si aciertas quién queda último y se come el castigo.</li>
       <li><b>${POINTS.duel} puntos</b> por cada duelo acertado. Si empatan, nadie puntúa.</li>
-      <li>Máximo: ${n * POINTS.exact + POINTS.last + nd * POINTS.duel} puntos. Gana quien más tenga al acabar el reto; si empatan, quien acierte más puestos exactos, y si sigue el empate, quien votó antes.</li>
+      <li>Máximo: ${n * POINTS.exact + POINTS.last + nd * POINTS.duel} puntos. Gana quien más tenga al acabar el reto; si empatan, quien acierte más puestos exactos, y si sigue el empate, quien apostó antes.</li>
     </ul>
     <p class="hint">Mientras dura el reto, los puntos se calculan con la clasificación del momento. Quien aún no tiene rango cuenta detrás de los que sí lo tienen.</p>`;
+}
+
+/* ---------- the bet text (pure) ---------- */
+function base64url(text) {
+  let bin = '';
+  for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// bet = { name, ranking: [keys], last: key, duels: { id: key } }; at = epoch ms.
+export function betPayload(bet, players, duels, at = Date.now()) {
+  return {
+    v: 1,
+    n: bet.name,
+    r: bet.ranking.map(k => nameOf(players, k)),
+    l: nameOf(players, bet.last),
+    d: duels.map(du => nameOf(players, bet.duels[du.id])),
+    t: Math.floor(at / 1000),
+  };
+}
+
+export function betLine(payload) {
+  return `PICKEM:v1:${base64url(JSON.stringify(payload))}:FIN`;
+}
+
+// What gets pasted in WhatsApp: readable lines first, the encoded line last.
+export function betText(bet, players, duels, at = Date.now()) {
+  const p = betPayload(bet, players, duels, at);
+  return [
+    `Pickem del reto soloQ: apuesta de ${p.n}`,
+    ...p.r.map((name, i) => `${i + 1}. ${name}`),
+    `Último: ${p.l}`,
+    ...duels.map((du, i) => `${du.label}: ${p.d[i]}`),
+    betLine(p),
+  ].join('\n');
 }
 
 /* ---------- scoring (pure) ---------- */
@@ -171,6 +188,14 @@ export function scoreBet(bet, players, duels) {
   };
 }
 
+/* ---------- draft (localStorage) ---------- */
+function loadDraft() {
+  try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch { return null; }
+}
+function saveDraft(draft) {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* private mode: no draft */ }
+}
+
 /* ---------- views ---------- */
 function head(title, hint) {
   return `<div class="block-head"><h2 id="pk-h">${esc(title)}</h2>${hint ? `<p class="hint">${hint}</p>` : ''}</div>`;
@@ -190,22 +215,21 @@ function renderLoading(root) {
 
 function renderError(root, e) {
   root.innerHTML = `<section class="block" aria-labelledby="pk-h">${head('Pickem')}
-      <p class="empty">No se pudo conectar con la votación (${esc(e.message)}). Recarga la página en un momento.</p></section>`;
+      <p class="empty">No se pudo cargar el pickem (${esc(e.message)}). Recarga la página en un momento.</p></section>`;
 }
 
-function renderSoon(root) {
-  const closed = Date.now() >= model.closesAt;
+function renderWaiting(root) {
+  const d = model.data;
   root.innerHTML = `<section class="block" aria-labelledby="pk-h">
-      ${head('Pickem', 'Predice cómo acaba el reto: el orden final de los seis, quién queda último y unos duelos sueltos.')}
-      ${closed ? '<p class="empty">La votación está cerrada. Las apuestas se publican aquí en breve.</p>'
-        : `<div class="pk-soon">
-          <p class="pk-soon-title">La votación abre en breve</p>
-          <p>Cada uno recibirá por privado un código para votar desde esta página. Hasta el cierre se verá quién ha votado, pero no qué; al cerrar se destapan todas las apuestas.</p>
-        </div>${closeBox(model.closesAt, 'Cierra en')}`}
+      ${head('Pickem', `Votación cerrada el ${esc(fmtClose.format(model.closesAt))}.`)}
+      <div class="pk-soon">
+        <p class="pk-soon-title">Apuestas cerradas</p>
+        <p>El destape sale en cuanto se carguen: aquí verás lo que apostó cada uno y cómo va la clasificación del pickem.</p>
+      </div>
     </section>
     <section class="block" aria-labelledby="pk-score-h">
       <div class="block-head"><h2 id="pk-score-h">Cómo se puntúa</h2></div>
-      ${scoringHtml([], [])}
+      ${scoringHtml(d.players || [], d.duels || [])}
     </section>`;
 }
 
@@ -227,30 +251,45 @@ function orderRows(players) {
   }).join('');
 }
 
-function votersHtml(d) {
-  const voted = d.voted || [];
-  const total = d.voterCount || 12;
-  const names = (d.players || []).map(p => p.name);
-  const pending = names.filter(n => !voted.some(v => v.label === n));
-  return `<h3 class="pk-side-h">Han votado <span class="num">${voted.length} de ${total}</span></h3>
-    ${voted.length ? `<ul class="pk-voters">${voted.map(v => `<li><span class="pk-tick" aria-hidden="true"></span><b>${esc(v.label)}</b><small>${esc(fmtShort.format(Date.parse(v.votedAt)))}</small></li>`).join('')}</ul>`
-      : '<p class="empty">Todavía no ha votado nadie.</p>'}
-    ${pending.length ? `<p class="hint pk-pending">Faltan: ${pending.map(esc).join(', ')}.</p>` : ''}
-    <p class="hint">Qué ha votado cada uno no se ve hasta el cierre.</p>`;
+function stepsHtml() {
+  return `<ol class="pk-steps">
+      <li>Rellena tu apuesta.</li>
+      <li>Pulsa <b>Copiar apuesta</b>: se copia un mensaje corto con tu apuesta dentro.</li>
+      <li>Pégalo en un chat y mándaselo por privado al organizador.</li>
+    </ol>
+    <p class="hint">¿Cambias de idea antes del cierre? Manda otra: vale la última. Al cerrar se destapan todas aquí.</p>`;
 }
 
 function renderOpen(root) {
   const d = model.data;
   const players = d.players || [];
   const duels = d.duels || [];
+  const draft = loadDraft();
   if (!ranking.length || ranking.length !== players.length) {
-    ranking = currentOrder(players) || players.map(p => p.key);
+    const fromDraft = draft?.ranking?.map(n => keyOf(players, n));
+    if (fromDraft && fromDraft.length === players.length && fromDraft.every(Boolean) && new Set(fromDraft).size === players.length) {
+      ranking = fromDraft;
+      touched = Boolean(draft.moved);
+    } else {
+      ranking = currentOrder(players) || players.map(p => p.key);
+    }
   }
+  const canShare = typeof navigator.share === 'function';
   root.innerHTML = `<section class="block" aria-labelledby="pk-h">
-      ${head('Pickem', 'Predice cómo acaba el reto. Puedes cambiar tu apuesta tantas veces como quieras hasta el cierre: vale la última.')}
+      ${head('Pickem', 'Predice cómo acaba el reto: el orden final de los seis, quién queda último y tres duelos.')}
       ${closeBox(model.closesAt, 'Cierra en')}
       <div class="pk-grid">
         <form id="pk-form" class="pk-form" novalidate>
+          <fieldset class="pk-set">
+            <legend>Quién apuesta</legend>
+            <p class="hint">Tu nombre, tal y como quieres que salga en el destape.</p>
+            <div class="pk-pills">${players.map((p, i) => `<label class="pk-pill" style="--c:${colorOf(p.key, i)}">
+                <input type="radio" name="who" value="${esc(p.name)}"><span>${esc(p.name)}</span></label>`).join('')}
+              <label class="pk-pill pk-pill-other" style="--c:var(--muted)">
+                <input type="radio" name="who" value="${OTHER}"><span>Otro</span></label></div>
+            <input id="pk-other" class="pk-text" type="text" maxlength="30" autocomplete="nickname"
+              placeholder="Escribe tu nombre" aria-label="Tu nombre" hidden>
+          </fieldset>
           <fieldset class="pk-set">
             <legend>Orden final</legend>
             <p class="hint">Del primero al último el 8 de enero. Mueve a cada uno con las flechas.</p>
@@ -278,23 +317,26 @@ function renderOpen(root) {
             }).join('')}</div>
           </fieldset>
           <fieldset class="pk-set pk-send">
-            <legend>Tu código</legend>
-            <p class="hint">El que te pasaron por privado. Sirve para que nadie vote por otro.</p>
-            <div class="pk-code-row">
-              <input id="pk-code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
-                spellcheck="false" maxlength="20" placeholder="ABCD-2345" aria-label="Tu código">
-              <button type="submit" class="pk-btn" id="pk-save">Guardar apuesta</button>
+            <legend>Enviar</legend>
+            <p class="hint">Copia tu apuesta y mándasela por privado al organizador.</p>
+            <div class="pk-actions">
+              <button type="submit" class="pk-btn" id="pk-copy">Copiar apuesta</button>
+              ${canShare ? '<button type="button" class="pk-btn ghost" id="pk-share">Compartir</button>' : ''}
             </div>
-            <button type="button" class="link" id="pk-mine">Ver mi apuesta</button>
             <p class="pk-msg" id="pk-msg" role="status" aria-live="polite"></p>
+            <div class="pk-ticket-wrap" id="pk-ticket-wrap" hidden>
+              <label class="pk-ticket-label" for="pk-ticket">Tu mensaje</label>
+              <textarea id="pk-ticket" class="pk-ticket" readonly rows="12" spellcheck="false"></textarea>
+            </div>
           </fieldset>
         </form>
-        <aside class="pk-side" aria-label="Votos">
-          <div class="pk-card" id="pk-voters">${votersHtml(d)}</div>
+        <aside class="pk-side" aria-label="Cómo se vota">
+          <div class="pk-card"><h3 class="pk-side-h">Cómo se vota</h3>${stepsHtml()}</div>
           <div class="pk-card"><h3 class="pk-side-h">Cómo se puntúa</h3>${scoringHtml(players, duels)}</div>
         </aside>
       </div>
     </section>`;
+  restoreDraft(root, draft, players, duels);
   bindForm(root);
 }
 
@@ -305,41 +347,76 @@ function message(root, text, kind) {
   el.innerHTML = text;
 }
 
-const ERRORS = {
-  invalid_code: 'Ese código no existe. Revísalo: son 8 letras y números, como ABCD-2345.',
-  pickem_closed: 'La votación ya está cerrada.',
-  invalid_ranking: 'El orden tiene que llevar a los seis jugadores, cada uno una vez.',
-  invalid_last: 'Elige quién queda último.',
-  invalid_duels: 'Elige un ganador en cada duelo.',
-};
-const errorText = e => ERRORS[e.code] || `No se pudo guardar (${esc(e.message)}). Prueba otra vez en un momento.`;
-
-function readForm(root, duels) {
+function readForm(root, players, duels) {
   const form = root.querySelector('#pk-form');
+  const who = form.querySelector('input[name="who"]:checked')?.value || null;
+  const other = form.querySelector('#pk-other').value.replace(/\s+/g, ' ').trim();
+  const name = who === OTHER ? other : who;
   const last = form.querySelector('input[name="last"]:checked')?.value || null;
   const picks = {};
   for (const du of duels) {
     const v = form.querySelector(`input[name="duel-${CSS.escape(du.id)}"]:checked`)?.value;
     if (v) picks[du.id] = v;
   }
-  return { code: form.querySelector('#pk-code').value.trim(), last, duels: picks };
+  return { who, other, name, ranking: [...ranking], last, duels: picks };
 }
 
-function fillForm(root, bet) {
-  if (!bet) return;
-  if (Array.isArray(bet.ranking) && bet.ranking.length === ranking.length) { ranking = [...bet.ranking]; touched = true; }
-  const list = root.querySelector('#pk-order');
-  if (list) list.innerHTML = orderRows(model.data.players || []);
-  root.querySelectorAll('input[name="last"]').forEach(i => { i.checked = i.value === bet.last; });
-  for (const [id, key] of Object.entries(bet.duels || {})) {
-    root.querySelectorAll(`input[name="duel-${CSS.escape(id)}"]`).forEach(i => { i.checked = i.value === key; });
+function draftOf(f, players) {
+  return {
+    who: f.who, other: f.other, moved: touched,
+    ranking: f.ranking.map(k => nameOf(players, k)),
+    last: f.last ? nameOf(players, f.last) : null,
+    duels: Object.fromEntries(Object.entries(f.duels).map(([id, k]) => [id, nameOf(players, k)])),
+  };
+}
+
+function restoreDraft(root, draft, players, duels) {
+  if (!draft) return;
+  const form = root.querySelector('#pk-form');
+  if (draft.who) form.querySelectorAll('input[name="who"]').forEach(i => { i.checked = i.value === draft.who; });
+  const other = form.querySelector('#pk-other');
+  other.value = draft.other || '';
+  other.hidden = draft.who !== OTHER;
+  const last = draft.last && keyOf(players, draft.last);
+  if (last) form.querySelectorAll('input[name="last"]').forEach(i => { i.checked = i.value === last; });
+  for (const du of duels) {
+    const k = draft.duels?.[du.id] && keyOf(players, draft.duels[du.id]);
+    if (k) form.querySelectorAll(`input[name="duel-${CSS.escape(du.id)}"]`).forEach(i => { i.checked = i.value === k; });
+  }
+}
+
+function problem(f, duels) {
+  if (!f.who) return 'Elige quién apuesta (o «Otro» y escribe tu nombre).';
+  if (!f.name) return 'Escribe tu nombre en «Otro».';
+  if (!f.last) return 'Elige quién queda último.';
+  if (Object.keys(f.duels).length !== duels.length) return 'Elige un ganador en cada duelo.';
+  return null;
+}
+
+async function copyText(text, ta) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try { ta.focus(); ta.select(); return document.execCommand('copy'); } catch { return false; }
   }
 }
 
 function bindForm(root) {
   const players = model.data.players || [];
   const duels = model.data.duels || [];
+  const form = root.querySelector('#pk-form');
   const list = root.querySelector('#pk-order');
+  const wrap = root.querySelector('#pk-ticket-wrap');
+  const ta = root.querySelector('#pk-ticket');
+  const other = root.querySelector('#pk-other');
+
+  // Any change after copying makes the copied text stale: hide it until the next copy.
+  const changed = () => {
+    saveDraft(draftOf(readForm(root, players, duels), players));
+    if (!wrap.hidden) { wrap.hidden = true; message(root, 'Has cambiado la apuesta: vuelve a copiarla antes de mandarla.'); }
+  };
+
   list.addEventListener('click', e => {
     const btn = e.target.closest('button[data-move]');
     if (!btn) return;
@@ -356,63 +433,54 @@ function bindForm(root) {
     const row = list.querySelector(`li[data-key="${CSS.escape(key)}"]`);
     if (row) { row.classList.remove('moved'); void row.offsetWidth; row.classList.add('moved'); }
     root.querySelector('#pk-live').textContent = `${nameOf(players, key)}, puesto ${j + 1}`;
+    changed();
   });
 
-  root.querySelector('#pk-form').addEventListener('submit', async e => {
+  form.addEventListener('change', e => {
+    if (e.target.name === 'who') {
+      other.hidden = e.target.value !== OTHER;
+      if (!other.hidden) other.focus();
+    }
+    changed();
+  });
+  other.addEventListener('input', changed);
+
+  const build = () => {
+    const f = readForm(root, players, duels);
+    const bad = problem(f, duels);
+    if (bad) { message(root, esc(bad), 'bad'); return null; }
+    saveDraft(draftOf(f, players));
+    const text = betText(f, players, duels);
+    // Show the whole message: grow the box to its content.
+    ta.value = text;
+    wrap.hidden = false;
+    ta.style.height = 'auto';
+    ta.style.height = `${ta.scrollHeight + 2}px`;
+    return text;
+  };
+
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (busy) return;
-    const f = readForm(root, duels);
-    if (!f.last) return message(root, ERRORS.invalid_last, 'bad');
-    if (Object.keys(f.duels).length !== duels.length) return message(root, ERRORS.invalid_duels, 'bad');
-    if (!f.code) return message(root, 'Escribe tu código para guardar la apuesta.', 'bad');
-    if (model.source === 'demo') {
-      return message(root, '<b>Modo demo:</b> la apuesta no se envía. Con un código de verdad quedaría guardada y podrías cambiarla hasta el cierre.', 'ok');
-    }
-    busy = true;
-    const btn = root.querySelector('#pk-save');
-    btn.disabled = true;
-    message(root, 'Guardando…');
-    const mine = gen;
-    try {
-      const r = await rpc(model.cfg, 'pickem_submit', { p_code: f.code, p_ranking: ranking, p_last: f.last, p_duels: f.duels });
-      if (mine !== gen || !mounted(root)) return;
-      message(root, `Apuesta guardada como <b>${esc(r.label)}</b> (${esc(fmtShort.format(Date.parse(r.votedAt)))}). Puedes cambiarla hasta el cierre con el mismo código.`, 'ok');
-      refreshVoters(root);
-    } catch (err) {
-      if (mine === gen && mounted(root)) message(root, errorText(err), 'bad');
-    } finally {
-      busy = false;
-      btn.disabled = false;
-    }
+    const text = build();
+    if (!text) return;
+    const ok = await copyText(text, ta);
+    if (!mounted(root)) return;
+    message(root, ok
+      ? '<b>Apuesta copiada.</b> Pégala en un chat y mándasela por privado al organizador.'
+      : 'No se pudo copiar solo: mantén pulsado el mensaje de abajo, cópialo y mándaselo por privado al organizador.',
+    ok ? 'ok' : 'bad');
   });
 
-  root.querySelector('#pk-mine').addEventListener('click', async () => {
-    const code = root.querySelector('#pk-code').value.trim();
-    if (!code) return message(root, 'Escribe tu código para ver tu apuesta.', 'bad');
-    if (model.source === 'demo') return message(root, '<b>Modo demo:</b> aquí verías la apuesta que guardaste con tu código.', 'ok');
-    const mine = gen;
+  root.querySelector('#pk-share')?.addEventListener('click', async () => {
+    const text = build();
+    if (!text) return;
     try {
-      const r = await rpc(model.cfg, 'pickem_mine', { p_code: code });
-      if (mine !== gen || !mounted(root)) return;
-      if (!r.bet) return message(root, `Hola, <b>${esc(r.label)}</b>: aún no has votado.`, 'ok');
-      fillForm(root, r.bet);
-      message(root, `Esta es tu apuesta, <b>${esc(r.label)}</b> (${esc(fmtShort.format(Date.parse(r.bet.votedAt)))}). Cámbiala y vuelve a guardar si quieres.`, 'ok');
+      await navigator.share({ text });
+      if (mounted(root)) message(root, '<b>Listo.</b> Mándasela por privado al organizador.', 'ok');
     } catch (err) {
-      if (mine === gen && mounted(root)) message(root, errorText(err), 'bad');
+      if (err?.name !== 'AbortError' && mounted(root)) message(root, 'No se pudo compartir: usa «Copiar apuesta».', 'bad');
     }
   });
-}
-
-async function refreshVoters(root) {
-  const mine = gen;
-  votersAt = Date.now();
-  try {
-    const status = await rpc(model.cfg, 'pickem_status', {});
-    if (mine !== gen || !mounted(root)) return;
-    model.data = { ...model.data, voted: status.voted, voterCount: status.voterCount };
-    const box = root.querySelector('#pk-voters');
-    if (box) box.innerHTML = votersHtml(model.data);
-  } catch { /* the list refreshes on the next visit */ }
 }
 
 /* closed: the reveal */
@@ -445,7 +513,7 @@ function betCard(entry, players, i) {
         <li><span>Último: <b>${esc(nameOf(players, bet.last))}</b></span>${mark(s.last.pts, lastPending)}</li>
         ${duelRows}
       </ul>
-      <p class="pk-bmeta">Votó el ${esc(fmtShort.format(Date.parse(bet.votedAt)))}</p>
+      <p class="pk-bmeta">Apostó el ${esc(fmtShort.format(Date.parse(bet.votedAt)))}</p>
     </article>`;
 }
 
@@ -480,10 +548,10 @@ function renderClosed(root) {
       ${bets.length ? `<div class="table-scroll"><table class="board pk-board">
         <thead><tr><th>#</th><th>Quién</th><th class="r">Puntos</th><th><span class="sr-only">Barra</span></th>
           <th class="r hide-sm">Orden</th><th class="r hide-sm">Último</th><th class="r hide-sm">Duelos</th></tr></thead>
-        <tbody>${board}</tbody></table></div>` : '<p class="empty">Nadie llegó a votar.</p>'}
+        <tbody>${board}</tbody></table></div>` : '<p class="empty">Nadie llegó a apostar.</p>'}
     </section>
     ${bets.length ? `<section class="block" aria-labelledby="pk-bets-h">
-      <div class="block-head"><h2 id="pk-bets-h">Las apuestas</h2><p class="hint">Lo que votó cada uno, con lo que va sumando.</p></div>
+      <div class="block-head"><h2 id="pk-bets-h">Las apuestas</h2><p class="hint">Lo que apostó cada uno, con lo que va sumando.</p></div>
       <div class="pk-bets">${now}${entries.map((e, i) => betCard(e, players, i)).join('')}</div>
     </section>` : ''}
     <section class="block" aria-labelledby="pk-score-h">
@@ -495,7 +563,7 @@ function renderClosed(root) {
 function render(root) {
   if (!model || model.mode === 'loading') return renderLoading(root);
   if (model.mode === 'error') return renderError(root, model.error);
-  if (model.mode === 'soon') return renderSoon(root);
+  if (model.mode === 'waiting') return renderWaiting(root);
   if (model.mode === 'open') return renderOpen(root);
   return renderClosed(root);
 }
@@ -506,11 +574,10 @@ export const pickemPage = {
     const mine = ++gen;
     model = { mode: 'loading' };
     ranking = [];
-    busy = false;
     touched = false;
     render(root);
     fetchModel()
-      .then(m => { if (mine === gen && mounted(root)) { model = m; votersAt = Date.now(); render(root); } })
+      .then(m => { if (mine === gen && mounted(root)) { model = m; render(root); } })
       .catch(e => { if (mine === gen && mounted(root)) { model = { mode: 'error', error: e }; render(root); } });
   },
   // Called after every data load and once a minute: never repaint the form (it would lose the input).
@@ -519,7 +586,7 @@ export const pickemPage = {
     if (model.mode === 'closed') return renderClosed(root);
     const count = root.querySelector('#pk-count');
     if (count) count.innerHTML = countdown(model.closesAt);
-    if (model.mode === 'open' && Date.now() >= model.closesAt && model.source !== 'demo') this.mount(root);
+    if (model.mode === 'open' && Date.now() >= model.closesAt && model.source !== 'demo') return this.mount(root);
     if (model.mode === 'open') {
       // Until the voter touches it, the order starts from the current standings (they may arrive later).
       const list = root.querySelector('#pk-order');
@@ -528,8 +595,6 @@ export const pickemPage = {
         ranking = order;
         list.innerHTML = orderRows(model.data.players || []);
       }
-      // Refresh "who has voted" every couple of minutes while the page stays open.
-      if (model.source !== 'demo' && Date.now() - votersAt > 110e3) refreshVoters(root);
       // Fill the "N.º ahora" subtitles once the standings arrive.
       root.querySelectorAll('.pk-row').forEach(li => {
         const small = li.querySelector('.pk-who small');
