@@ -127,6 +127,25 @@ h1 {
 .banner p { margin: 0; }
 .banner ul { margin: 6px 0 0; padding-left: 18px; }
 
+/* ---------- navegación entre páginas ---------- */
+.tabs {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.tabs-inner {
+  display: flex; gap: 4px 26px; overflow-x: auto; scrollbar-width: none;
+}
+.tabs-inner::-webkit-scrollbar { display: none; }
+.tabs a {
+  flex: none; display: block; padding: 11px 0 9px;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.08rem;
+  text-transform: uppercase; letter-spacing: .06em; text-decoration: none;
+  color: var(--muted); border-bottom: 3px solid transparent;
+}
+.tabs a:hover { color: var(--fg); }
+.tabs a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tabs a:focus-visible { outline-offset: -2px; }
+
 /* ---------- bloques ---------- */
 .block { padding-block: 34px; border-top: 1px solid var(--line); }
 .block:first-child { border-top: 0; }
@@ -236,6 +255,14 @@ tr.leader .pos { color: var(--accent); }
 .chip.win { background: color-mix(in srgb, var(--win) 18%, transparent); color: var(--win); }
 .chip.loss { background: color-mix(in srgb, var(--loss) 18%, transparent); color: var(--loss); }
 .err { color: var(--warn); font-size: .85rem; }
+/* último de la clasificación: le toca el castigo */
+.last-tag {
+  display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 4px; vertical-align: 2px;
+  font-family: var(--font-display); font-weight: 700; font-size: .78rem; line-height: 1.45;
+  text-transform: uppercase; letter-spacing: .06em; text-decoration: none;
+  color: var(--loss); border: 1px solid color-mix(in srgb, var(--loss) 55%, transparent);
+}
+a.last-tag:hover { background: color-mix(in srgb, var(--loss) 12%, transparent); }
 
 /* ---------- gráfica ---------- */
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; }
@@ -346,6 +373,33 @@ button.link:hover { border-color: var(--accent); }
 .role i span { display: block; height: 100%; background: var(--c); }
 .role em { font-style: normal; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+.pcard-head h3 a { color: inherit; text-decoration: none; }
+.pcard-head h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.players.player-one { grid-template-columns: minmax(0, 560px); }
+
+/* ---------- normas ---------- */
+.rules-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.rules-dates div { padding: 14px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.rules-dates dt { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.rules-dates dd { margin: 2px 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.15; }
+.rules-dates dd::first-letter { text-transform: uppercase; }
+.rules { list-style: none; margin: 20px 0 0; padding: 0; }
+.rule {
+  display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 10px; align-items: baseline;
+  padding-block: 14px; border-bottom: 1px solid var(--line);
+}
+.rule:first-child { border-top: 1px solid var(--line); }
+.rule-n { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; line-height: 1; color: var(--muted); }
+.rule h3 { font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.rule p { margin: 4px 0 0; max-width: 62ch; }
+.punish {
+  display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, var(--loss) 50%, transparent);
+  background: color-mix(in srgb, var(--loss) 6%, transparent);
+}
+.punish .last-tag { margin-left: 0; flex: none; }
+.punish p { margin: 0; font-weight: 600; }
+
 /* ---------- pie ---------- */
 .foot { padding-block: 28px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
 .foot p { margin: 0 0 8px; max-width: 90ch; }
@@ -360,7 +414,9 @@ button.link:hover { border-color: var(--accent); }
   .game { grid-template-columns: 4px 38px minmax(0, 1fr) 74px; gap: 10px; }
   .champ { width: 38px; height: 38px; }
   .game .hide-sm { display: none; }
-  .players { grid-template-columns: minmax(0, 1fr); }
+  .players, .players.player-one { grid-template-columns: minmax(0, 1fr); }
+  .tabs-inner { gap: 4px 20px; }
+  .rules-dates { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 681px) {
   .game .show-sm { display: none; }

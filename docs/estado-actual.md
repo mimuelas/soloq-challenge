@@ -6,7 +6,8 @@ Actualizado: 08/12/2026.
 
 - Fork de `pablotenorio6/soloq-challenge` con el plan de la web profesional **aprobado por el usuario el 08/12/2026**. Reto: 07/12 17:00 → 08/01/2027 23:59. Objetivo: todo en la web antes del 20-22/12.
 - Hechos los cimientos: `CLAUDE.md`, este archivo, `knowledge/`, tests (`tests/test_update.py`), `scripts/check.py` y el seguro `SOLOQ_CHAIN` en `.github/workflows/update.yml`.
-- El código de la web y del recolector sigue siendo el de Pablo, sin cambios funcionales.
+- **u1 hecha (08/12)**: la web está partida en módulos ES (`docs/app.js` entrada con cabecera, aviso y pie; `docs/js/shared.js` datos, `?demo` y formato; `router.js` rutas por hash; `home.js` portada y ficha provisional del jugador; `rules.js` normas). Barra de pestañas fija arriba (Portada, Partidas, Pickem, Normas); la portada pinta lo mismo que antes más la etiqueta «Último» en la clasificación (el último con rango; los que no tienen rango no cuentan). `#/normas` se lee de `docs/data/rules.json`. `#/partidas`, `#/partida/<id>` y `#/pickem` muestran «Próximamente»; `#/jugador/<clave>` (clave = Riot ID en minúsculas, con `#` codificado como `%23`) enseña la ficha de la portada.
+- El recolector sigue siendo el de Pablo, sin cambios funcionales.
 - En el fork la variable `SOLOQ_CHAIN=off` ya está puesta, pero la Action sigue sin activar: sin Pages y sin secreto `RIOT_API_KEY`. La web de pruebas (`https://mimuelas.github.io/soloq-challenge/`) no existe todavía.
 
 ## Decisiones del usuario (08/12)
@@ -23,7 +24,7 @@ Actualizado: 08/12/2026.
 
 | # | Unidad | Qué deja |
 |---|---|---|
-| u1 | Esqueleto de páginas + normas | `docs/js/` con router por hash y navegación; `app.js` como módulo de portada sin cambiar lo que pinta; página `#/normas` |
+| u1 ✅ | Esqueleto de páginas + normas | `docs/js/` con router por hash y navegación; `app.js` como módulo de portada sin cambiar lo que pinta; página `#/normas` |
 | u2 | Pickem | Proyecto Supabase, `supabase/schema.sql`, página `#/pickem` (votar con código, quién ha votado, destape y puntos tras el cierre), script de volcado a `docs/data/picks.json` |
 | u3 | Estadísticas con lo que ya hay | Oro/min, pentas, premios nuevos, por rol, cara a cara, LP y partidas por día; solo web |
 | u4 | Recolector v2 | Paquete `scripts/soloq/` (`riot`, `ingest`), `matches/<id>.json` y `timelines/<id>.json` con `schema`, relleno de las ya jugadas, la Action guarda `docs/data/` entero, tamaños reales medidos |
@@ -38,6 +39,8 @@ Detalle de cada pantalla y del catálogo de estadísticas: plan aprobado (`~/.cl
 
 ## Pendiente
 
-- **Usuario**: mandar a Pablo el WhatsApp (clave y permisos) y contar qué responde; repartir los códigos del pickem cuando existan; decidir el castigo; OK a cada PR.
+- **Usuario**: mandar a Pablo el WhatsApp (clave y permisos) y contar qué responde; repartir los códigos del pickem cuando existan; decidir el castigo (cuando se decida, va en `docs/data/rules.json`); confirmar que «último» es el último con rango y no quien sigue sin clasificar; OK a cada PR.
+- **Antes del PR de u1**: `docs/data/rules.json` lo escribimos a mano (no lo genera la Action), así que ese PR tiene que llevarlo aunque la regla general excluya `docs/data/`; si no, `#/normas` da error en la web de Pablo.
+- **Siguiente unidad**: u2 (pickem).
 - **Clave de pruebas**: hace falta una clave de desarrollo de Riot (24 h) para u4 en adelante y para activar la web de pruebas del fork (Pages + workflow + secreto). Mientras no haya web de pruebas pública, el pickem solo se puede votar cuando esté en la de Pablo: con el cierre el 11/12, o se activa la del fork o el PR 1 tiene que entrar el 09-10/12.
 - **Sin confirmar hasta tener partidas reales**: frame cada 60 s y posición en kills/torres/monstruos de la timeline, tamaños de archivo, y que spectator-v5 responda con la clave.
