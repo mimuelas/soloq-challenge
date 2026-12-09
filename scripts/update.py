@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from soloq import clips as clip_form, derive, ingest, live as live_games, store  # noqa: E402
+from soloq import clips as clip_form, derive, ingest, live as live_games, live_analysis, store  # noqa: E402
 from soloq.riot import (MIN_INTERVAL, SERVERS, USER_AGENT, KeyProblem, RiotClient,  # noqa: E402,F401
                         log)
 
@@ -48,6 +48,12 @@ DDRAGON_VERSIONS = "https://ddragon.leagueoflegends.com/api/versions.json"
 # game or a soloQ game that just ended is not in match-v5 yet, and in 20 min ("slow") otherwise.
 # A finished game is awaited at most this long (match-v5 usually has it within a few minutes).
 AWAIT_MAX = timedelta(minutes=30)
+# Riot requests of one pass, all included (~30 today: 4 per player + spectator). The live game analysis
+# only spends what is left under this cap, and at most ANALYSIS_MAX: with a pass every ~2.5 min and
+# ~110 s between the last request of a pass and the first of the next (measured on Pablo's runs,
+# 09/12), a 2-minute window holds about one pass, so this keeps the key (100 every 2 min) at half.
+PASS_CAP = 50
+ANALYSIS_MAX = 22
 
 TIERS = ["IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND",
          "MASTER", "GRANDMASTER", "CHALLENGER"]
@@ -323,6 +329,7 @@ def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Pat
 
     status, message, calls, files = "ok", "", 0, 0
     live: list = []
+    analysis = None
     if not api_key:
         status, message = "no_key", "Falta la API key de Riot (secreto RIOT_API_KEY)."
         log(message)
@@ -357,8 +364,22 @@ def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Pat
             except Exception as e:  # noqa: BLE001 - match files must not stop the state update
                 log(f"Match files: error ({e})")
             if live_games.enabled() and start <= now < end:
-                live = live_games.fetch(client, routes[0], puuids, now)
+                live, games, live_errors = live_games.fetch_games(client, routes[0], puuids, now)
                 log(f"Live: {len(live)} player(s) in a game")
+                if live_analysis.enabled():
+                    budget = max(0, min(ANALYSIS_MAX, PASS_CAP - client.calls))
+                    try:
+                        result = live_analysis.run(
+                            client, routes, data_dir, games, puuids, players, now, budget, cache=cache,
+                            keep_on_error=live_errors > 0,
+                            ddragon_version=(previous.get("meta") or {}).get("ddragonVersion"))
+                        files += result["files"]
+                        analysis = {k: result[k] for k in ("games", "calls", "pending")}
+                        log(f"Live analysis: {result['games']} game(s), {result['calls']} request(s) of {budget}, "
+                            f"{result['pending']} still pending" + (f", stopped by {result['stoppedBy']}"
+                                                                    if result["stoppedBy"] else ""))
+                    except Exception as e:  # noqa: BLE001 - the analysis must not stop the state update
+                        log(f"Live analysis: error ({e})")
         except KeyProblem as e:
             status = "key_error"
             message = "La API key de Riot no es valida o ha caducado. Renueva el secreto RIOT_API_KEY."
@@ -366,6 +387,12 @@ def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Pat
         calls = client.calls
         if status == "ok" and any(p["error"] for p in players):
             status, message = "partial", "Algunos jugadores no se pudieron actualizar."
+
+    # Live game files of games that are over (or with nobody live this pass) go away: third-party data
+    # never outlives the game. live_analysis.run already did it when it ran.
+    if analysis is None:
+        keep = {e.get("gameId") for e in live if e.get("gameId")} if live_analysis.enabled() else set()
+        files += live_analysis.cleanup(data_dir, keep, now)
 
     # Derived files and stats.json, from the stored files only (also without a key: they never call Riot).
     try:
@@ -402,6 +429,7 @@ def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Pat
             "cadence": cadence,
             "awaiting": awaiting,
             "clips": clip_count,
+            "liveAnalysis": analysis,
         },
         "challenge": {
             "name": config.get("name") or "SoloQ Challenge",

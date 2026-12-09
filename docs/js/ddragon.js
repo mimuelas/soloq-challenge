@@ -34,12 +34,16 @@ export async function resolveVersion(preferred) {
   return dd.version;
 }
 
+// Data Dragon descriptions carry markup (<br>, <lol-uikit-…>, <b>…): plain text for tooltips.
+const plain = html => String(html || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+
 // Trims each Data Dragon file to what the pages use.
 const TRIM = {
   champion(json) {
     const byId = {}, byKey = {};
     for (const c of Object.values(json.data || {})) {
-      const row = { id: c.id, name: c.name };
+      // tags: ['Marksman', …]; info: Riot's 0-10 ratings (attack ≈ physical damage, magic ≈ magic damage)
+      const row = { id: c.id, name: c.name, tags: c.tags || [], info: c.info || null };
       byId[c.id.toLowerCase()] = row;
       byKey[c.key] = row;
     }
@@ -52,14 +56,16 @@ const TRIM = {
   },
   summoner(json) {
     const out = {};
-    for (const s of Object.values(json.data || {})) out[s.key] = { name: s.name, img: s.image?.full || `${s.id}.png` };
+    for (const s of Object.values(json.data || {})) {
+      out[s.key] = { name: s.name, img: s.image?.full || `${s.id}.png`, desc: plain(s.description), cd: s.cooldownBurn || '' };
+    }
     return out;
   },
   runesReforged(json) {
     const out = {};
     for (const style of json || []) {
       out[style.id] = { name: style.name, icon: style.icon, style: true };
-      for (const slot of style.slots || []) for (const r of slot.runes || []) out[r.id] = { name: r.name, icon: r.icon };
+      for (const slot of style.slots || []) for (const r of slot.runes || []) out[r.id] = { name: r.name, icon: r.icon, desc: plain(r.shortDesc), tree: style.name };
     }
     return out;
   },
@@ -73,7 +79,7 @@ export function loadSet(name) {
   pending[name] = (async () => {
     const v = await resolveVersion();
     if (!v) return null;
-    const key = `dd:${v}:${LANG}:${name}`;
+    const key = `dd:${v}:${LANG}:${name}:2`; // :2 = champions with tags and info, runes and spells with descriptions
     let data = readCache(key);
     if (!data) {
       try {
@@ -130,4 +136,31 @@ export function runeImg(id, cls = 'ico') {
   const r = sets.runesReforged?.[id];
   if (!r) return `<span class="${cls}"></span>`;
   return `<img class="${cls}" src="${DDRAGON}/cdn/img/${escAttr(r.icon)}" alt="${escAttr(r.name)}" title="${escAttr(r.name)}" loading="lazy" width="22" height="22">`;
+}
+
+/* ---------- the live game page: skins, tooltips, champion profile ---------- */
+export function champInfo(key) { return sets.champion?.byKey[String(key)] || null; }
+// Square crop of a champion's skin art (skin = spectator's lastSelectedSkinIndex, the Data Dragon skin num).
+export function skinTileUrl(key, skin = 0) {
+  const row = champInfo(key);
+  return row ? `${DDRAGON}/cdn/img/champion/tiles/${escAttr(row.id)}_${Number(skin) || 0}.jpg` : '';
+}
+export function skinSplashUrl(key, skin = 0) {
+  const row = champInfo(key);
+  return row ? `${DDRAGON}/cdn/img/champion/splash/${escAttr(row.id)}_${Number(skin) || 0}.jpg` : '';
+}
+export function spellInfo(id) { return sets.summoner?.[id] || null; }
+export function runeInfo(id) { return sets.runesReforged?.[id] || null; }
+// Icon with a tooltip that says what it does (name, then the description).
+export function spellIcon(id, cls = 'ico') {
+  const s = spellInfo(id);
+  if (!s || !dd.version) return `<span class="${cls}"></span>`;
+  const tip = `${s.name}${s.cd ? ` (${s.cd} s)` : ''}: ${s.desc}`;
+  return `<img class="${cls}" src="${DDRAGON}/cdn/${escAttr(dd.version)}/img/spell/${escAttr(s.img)}" alt="${escAttr(s.name)}" title="${escAttr(tip)}" loading="lazy" width="22" height="22">`;
+}
+export function runeIcon(id, cls = 'ico') {
+  const r = runeInfo(id);
+  if (!r) return `<span class="${cls}"></span>`;
+  const tip = r.style ? `Rama ${r.name}` : `${r.name} (${r.tree}): ${r.desc}`;
+  return `<img class="${cls}" src="${DDRAGON}/cdn/img/${escAttr(r.icon)}" alt="${escAttr(r.name)}" title="${escAttr(tip)}" loading="lazy" width="22" height="22">`;
 }
