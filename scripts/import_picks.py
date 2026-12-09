@@ -7,11 +7,14 @@ Import the pickem bets sent by WhatsApp into docs/data/picks.json.
 
 Each bet is the text the #/pickem page copies; its last line carries the bet encoded:
 
-    PICKEM:v2:<base64url of UTF-8 JSON {v, n, r, l, c, f, t}>:FIN
+    PICKEM:v2:<base64url of UTF-8 JSON {v, n, r, l, c, f, t, x}>:FIN
 
 n voter name, r ranking (player names, first to last), l last place (name), c category picks
 (player names, in the order of pickem.json categories), f optional trash talk line (cut to 80
-characters), t epoch seconds when it was copied. Anything around the lines (chat timestamps,
+characters), t epoch seconds when it was copied. x is the optional spicy part (added on
+09/12/2026, so the v2 bets sent before it stay valid): {s: spicy picks (names, in the order of
+pickem.json `spicy`), j: joker category or spicy id, w: league the winner reaches (one of
+WINNER_TIERS), o: optional name the trash talk line is aimed at}. Anything around the lines (chat timestamps,
 other messages) is ignored, and so are spaces or line breaks a chat app may insert inside the
 encoded part.
 
@@ -53,6 +56,7 @@ SCHEMA = 2
 MAX_NAME = 30
 MAX_QUOTE = 80
 VERSIONS = (1, 2)
+WINNER_TIERS = ("GOLD", "PLATINUM", "EMERALD", "DIAMOND")
 
 PREFIX = re.compile(r"PICKEM\s*:\s*v(\d+)\s*:", re.IGNORECASE)
 WITH_END = re.compile(r"([A-Za-z0-9_\-\s]+?)\s*:\s*FIN", re.IGNORECASE)
@@ -138,8 +142,41 @@ def to_bet(data: dict, config: dict) -> dict:
         quote = clean_name(data.get("f"))[:MAX_QUOTE].strip()
         if quote:
             bet["quote"] = quote
+        if data.get("x") is not None:
+            bet.update(spicy_part(data["x"], config, by_name, who, bool(quote)))
     bet["votedAt"] = voted.strftime("%Y-%m-%dT%H:%M:%SZ")
     return bet
+
+
+def spicy_part(x, config: dict, by_name: dict, who: str, has_quote: bool) -> dict:
+    """Validates the optional spicy part of a v2 bet; returns the fields to add to the bet."""
+    spicy = config.get("spicy") or []
+    if not isinstance(x, dict) or not spicy:
+        raise BetError(f"{who}: unexpected spicy part")
+    picks = x.get("s")
+    if not isinstance(picks, list) or len(picks) != len(spicy):
+        raise BetError(f"{who}: needs one pick per spicy category ({len(spicy)})")
+    out = {"spicy": {}}
+    for cat, pick in zip(spicy, picks):
+        key = by_name.get(pick) if isinstance(pick, str) else None
+        if key is None:
+            raise BetError(f"{who}: unknown player {pick!r} in the spicy category {cat['id']}")
+        out["spicy"][cat["id"]] = key
+    tier = x.get("w")
+    if tier not in WINNER_TIERS:
+        raise BetError(f"{who}: unknown winner league {tier!r}")
+    out["tier"] = tier
+    ids = {c["id"] for c in (config.get("categories") or [])} | {c["id"] for c in spicy}
+    joker = x.get("j")
+    if joker not in ids:
+        raise BetError(f"{who}: unknown joker category {joker!r}")
+    out["joker"] = joker
+    target = x.get("o")
+    if target is not None and has_quote:
+        if not isinstance(target, str) or target not in by_name:
+            raise BetError(f"{who}: unknown trash talk target {target!r}")
+        out["quoteTo"] = by_name[target]
+    return out
 
 
 def parse_texts(texts: list[str], config: dict, allow_late: bool = False, existing: list[dict] | None = None):
@@ -196,6 +233,7 @@ def build_picks(config: dict, bets: list[dict]) -> dict:
         "closesAt": config["closesAt"],
         "players": config["players"],
         "categories": config.get("categories") or [],
+        "spicy": config.get("spicy") or [],
         "bets": bets,
     }
 

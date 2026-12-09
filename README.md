@@ -34,7 +34,7 @@ tests/                  tests del recolector, los cálculos y el pickem
 | `#/partida/<id>` | Una partida: resumen de los dos equipos, estadísticas, gráficas y reproductor de la partida en el minimapa. |
 | `#/jugador/<clave>` | Ficha de un jugador: todas sus estadísticas comparadas con el grupo, por campeón y por rol, mapa de dónde mata y dónde muere, tendencias y nota de cada partida. |
 | `#/comparar` | Los seis frente a frente: etiquetas graciosas sacadas de los números, medias por partida con el mejor y el peor de cada fila, y una estadística partida a partida para los seis (`?stat=dpm`, se puede compartir). |
-| `#/pickem` | Apuestas del reto: orden final, último, nueve categorías entre los seis y una frase de beef. |
+| `#/pickem` | Apuestas del reto: orden final, último, nueve categorías entre los seis, cuatro picantes (el desaparecido, donante oficial, el día negro, la partida de la vergüenza), la liga a la que llega el ganador, un comodín de doble o nada y una frase de beef dirigida a quien quieras (sale en el muro del beef). |
 | `#/normas` | Normas del reto (salen de `docs/data/rules.json`). |
 | `#/nota` | Cómo se calcula la nota de cada partida (0 a 10), el MVP y el ACE. |
 
@@ -59,7 +59,7 @@ Cada uno rellena `#/pickem`, pulsa «Copiar apuesta» y manda el texto al grupo 
 2. Antes del cierre: `python scripts/import_picks.py C:/ruta/apuestas.txt --before-close`. Después del cierre, sin `--before-close`. Con `--dry-run` ve el resultado sin escribir nada.
 3. Hace commit y push de `docs/data/picks.json` y `docs/data/pickem.json`. Se puede importar por tandas: cada importación se junta con lo que ya había (una apuesta por nombre, gana la última).
 
-El cierre, los jugadores y las categorías están en `docs/data/pickem.json`. Las apuestas del primer formulario (con duelos, `PICKEM:v1`) se siguen importando: les cuentan el orden y el último.
+El cierre, los jugadores y las categorías están en `docs/data/pickem.json`. Las apuestas del primer formulario (con duelos, `PICKEM:v1`) se siguen importando: les cuentan el orden y el último. Las v2 mandadas antes de los picantes (sin la parte `x`) siguen valiendo y puntúan 0 en los picantes.
 
 ## Puesta en marcha
 

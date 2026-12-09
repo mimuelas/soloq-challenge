@@ -24,6 +24,8 @@ T0 = 1765400000  # 2025-12-10, well before the deadline
 
 CAT_IDS = [c["id"] for c in CONFIG["categories"]]
 CATS = ("Teno", "Ausini", "Tostini", "Pini", "Hector", "Miguelo", "Tostini", "Hector", "Teno")
+SPICY_IDS = [c["id"] for c in CONFIG["spicy"]]
+SPICY = ["Hector", "Tostini", "Pini", "Miguelo"][:len(SPICY_IDS)]
 
 
 def encode(payload: dict, version: int) -> str:
@@ -68,6 +70,41 @@ class ExtractTest(unittest.TestCase):
             "last": KEY["Pini"],
             "votedAt": "2026-12-08T20:55:31Z",
         }])
+
+    def test_v2_bet_without_spicy_part_still_valid(self):
+        bets, _, errors = import_picks.parse_texts([line()], CONFIG)
+        self.assertEqual(errors, [])
+        self.assertNotIn("spicy", bets[0])
+
+    def test_spicy_part(self):
+        x = {"s": SPICY, "j": "kda", "w": "PLATINUM", "o": "Tostini"}
+        bets, _, errors = import_picks.parse_texts([line(f="te saco 2000 LP", x=x)], CONFIG)
+        self.assertEqual(errors, [])
+        bet = bets[0]
+        self.assertEqual(bet["spicy"], {c: KEY[n] for c, n in zip(SPICY_IDS, SPICY)})
+        self.assertEqual((bet["joker"], bet["tier"], bet["quoteTo"]), ("kda", "PLATINUM", KEY["Tostini"]))
+
+    def test_spicy_target_dropped_without_quote(self):
+        x = {"s": SPICY, "j": SPICY_IDS[0], "w": "GOLD", "o": "Tostini"}
+        bets, _, errors = import_picks.parse_texts([line(x=x)], CONFIG)
+        self.assertEqual(errors, [])
+        self.assertNotIn("quoteTo", bets[0])
+
+    def test_spicy_errors(self):
+        bad = [
+            {"s": SPICY[:-1], "j": "kda", "w": "GOLD"},
+            {"s": SPICY, "j": "nope", "w": "GOLD"},
+            {"s": SPICY, "j": "kda", "w": "IRON"},
+            {"s": ["Nadie"] + SPICY[1:], "j": "kda", "w": "GOLD"},
+            {"s": SPICY, "j": "kda", "w": "GOLD", "o": "Nadie"},
+            "x",
+        ]
+        for x in bad:
+            _, _, errors = import_picks.parse_texts([line(f="hola", x=x)], CONFIG)
+            self.assertEqual(len(errors), 1, x)
+
+    def test_picks_carry_spicy_config(self):
+        self.assertEqual(import_picks.build_picks(CONFIG, [])["spicy"], CONFIG["spicy"])
 
     def test_v1_bet_keeps_order_and_last_and_is_replaced_by_a_newer_v2(self):
         bets, warnings, errors = import_picks.parse_texts([line_v1("Dani", last="Teno"), line("Dani", t=T0 + 60)], CONFIG)
@@ -220,7 +257,7 @@ class MainTest(unittest.TestCase):
         code, out, _ = self.run_main(message("Lucía") + "\n" + message("Dani"))
         self.assertEqual(code, 0, out)
         picks = json.loads(self.out.read_text(encoding="utf-8"))
-        self.assertEqual(set(picks), {"schema", "closesAt", "players", "categories", "bets"})
+        self.assertEqual(set(picks), {"schema", "closesAt", "players", "categories", "spicy", "bets"})
         self.assertEqual(picks["players"], CONFIG["players"])
         self.assertEqual(picks["categories"], CONFIG["categories"])
         self.assertEqual([b["label"] for b in picks["bets"]], ["Lucía", "Dani"])

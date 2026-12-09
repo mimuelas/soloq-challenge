@@ -558,6 +558,22 @@ button.link:hover { border-color: var(--accent); }
 }
 .pk-bextra li.pk-old { color: var(--muted); font-style: italic; }
 .pk-consensus { border-style: dashed; }
+/* spicy part: picantes, joker, beef wall */
+.pk-spicy .pk-cat { border-color: color-mix(in srgb, var(--loss) 35%, var(--line)); background: color-mix(in srgb, var(--loss) 5%, var(--surface)); }
+.pk-cat .pk-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pk-tiers .pk-pill span::before { content: none; }
+.pk-joker select.pk-text { max-width: 420px; }
+.pk-to-h { margin: 14px 0 6px; }
+.pk-to { font-style: normal; font-weight: 700; white-space: nowrap; }
+.pk-joker-tag { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; font-size: .75rem; font-weight: 700;
+  background: color-mix(in srgb, var(--warn) 22%, var(--surface)); color: var(--fg); border: 1px solid var(--warn); }
+.pk-bextra li.pk-sp span { overflow-wrap: anywhere; }
+.pk-brave { margin: 10px 0 0; }
+.pk-wall { border-color: color-mix(in srgb, var(--loss) 45%, var(--line)); }
+.pk-wall-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pk-wall-list li { padding: 8px 12px; border-radius: 12px 12px 12px 2px; background: color-mix(in srgb, var(--loss) 10%, var(--surface)); }
+.pk-wall-list p { margin: 0 0 4px; font-weight: 700; font-style: italic; overflow-wrap: anywhere; }
+.pk-wall-list small { color: var(--muted); }
 
 .pk-pill-other span { border-style: dashed; }
 .pk-text {
