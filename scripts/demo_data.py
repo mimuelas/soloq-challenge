@@ -57,6 +57,13 @@ ROLE = {  # kills, muertes, asistencias, cs/min, vision/min, dano/min
 }
 
 
+# Ping kinds of match-v5 and the most a demo player sends of each in a game.
+PING_TOPS = (("allInPings", 2), ("assistMePings", 4), ("basicPings", 3), ("commandPings", 12), ("dangerPings", 3),
+             ("enemyMissingPings", 5), ("enemyVisionPings", 3), ("getBackPings", 3), ("holdPings", 2),
+             ("needVisionPings", 2), ("onMyWayPings", 10), ("pushPings", 2), ("retreatPings", 3),
+             ("visionClearedPings", 2))
+
+
 def rank_of(score: int) -> dict:
     score = max(0, score)
     return {"tier": TIERS[min(6, score // 400)], "division": DIVS[(score % 400) // 100], "lp": score % 100}
@@ -257,6 +264,10 @@ def demo_match(match_id: str, end_ms: int, duration: int, entries: list, r: rand
                                "skillshotsHit": r.randint(5, 120), "skillshotsDodged": r.randint(2, 40),
                                "controlWardsPlaced": round(line["vision"] * 0.08),
                                "dragonTakedowns": epic}}
+        # Pings from their own seed so adding them leaves every other demo number as it was.
+        pr = random.Random(f"{match_id}-pings-{p['pid']}")
+        mood = 3 if p["slot"] and p["slot"]["key"].startswith(("garbanzo", "kaiser")) else 1
+        part.update({kind: pr.randint(0, top * mood) for kind, top in PING_TOPS})
         if p["slot"]:
             part["key"] = p["slot"]["key"]
             s = p["slot"]["s"]

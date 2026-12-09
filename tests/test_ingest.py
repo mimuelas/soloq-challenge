@@ -117,6 +117,21 @@ class TrimMatchTest(unittest.TestCase):
         self.assertIn("summoner1Id", p)
         self.assertIn("killParticipation", p["challenges"])
 
+    def test_pings_by_kind(self):
+        p = next(p for p in self.trimmed["participants"] if p.get("key"))
+        self.assertEqual(p["pings"]["enemyMissingPings"], 1)
+        self.assertEqual(p["pings"]["onMyWayPings"], 19)
+        self.assertEqual(len(p["pings"]), 14)
+        self.assertTrue(all(p.get("pings") for p in self.trimmed["participants"]))
+        self.assertNotIn("enemyMissingPings", p)
+
+    def test_unknown_ping_kind_kept_and_no_pings_left_out(self):
+        raw = {"metadata": {"matchId": "EUW1_1"}, "info": {"participants": [
+            {"participantId": 1, "newKindPings": 4, "flagPings": True}, {"participantId": 2}]}}
+        parts = ingest.trim_match(raw, {}, set())["participants"]
+        self.assertEqual(parts[0]["pings"], {"newKindPings": 4})
+        self.assertNotIn("pings", parts[1])
+
     def test_key_by_riot_id_when_puuid_unknown(self):
         trimmed = ingest.trim_match(RAW[NORMAL][0], {}, {"sportmild#3294"})
         self.assertEqual([p["participantId"] for p in trimmed["participants"] if p.get("key")], [6])
