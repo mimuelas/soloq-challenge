@@ -346,9 +346,6 @@ code { font-size: .9em; padding: 1px 5px; border-radius: 4px; background: var(--
 .award-link { font-size: .82rem; font-weight: 600; justify-self: start; }
 
 /* ---------- hoy ---------- */
-.board.today { min-width: 0; max-width: 680px; }
-.board.today td { padding-block: 9px; }
-.today-games { display: block; color: var(--muted); font-size: .78rem; }
 
 /* ---------- partidas por día ---------- */
 .days { position: relative; }

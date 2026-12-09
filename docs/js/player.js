@@ -205,10 +205,12 @@ function shell(p) {
 function topHtml(p, s, shift) {
   const r = p.rank;
   const g = s?.global;
+  // Games, winrate and KDA always from state.json, which has every game of the challenge; the
+  // rest from stats.json, which only counts the games whose full file is already downloaded.
   const tiles = [
-    ['Partidas', g ? g.games : p.games.length, g ? `${g.wins}V ${g.losses}D` : ''],
-    ['Winrate', g ? pct(g.wr) : p.wr != null ? pct(p.wr) : '—', ''],
-    ['KDA', g ? dec(g.kda, 2) : p.kda != null ? dec(p.kda, 2) : '—', g ? `${dec(g.kills)} / ${dec(g.deaths)} / ${dec(g.assists)}` : ''],
+    ['Partidas', p.games.length, p.games.length ? `${p.wins}V ${p.losses}D` : ''],
+    ['Winrate', p.wr != null ? pct(p.wr) : '—', ''],
+    ['KDA', p.kda != null ? dec(p.kda, 2) : '—', p.avg ? `${dec(p.avg.k)} / ${dec(p.avg.d)} / ${dec(p.avg.a)}` : ''],
     ['Nota media', g?.score != null ? dec(g.score) : '—', '<a href="#/nota">Cómo se calcula</a>'],
     ['MVP · ACE', g ? `${g.mvp} · ${g.ace}` : '—', 'veces'],
     ['Por delante al 15', g?.laneAhead15 != null ? pct(g.laneAhead15) : '—', 'contra su rival'],
@@ -222,8 +224,16 @@ function topHtml(p, s, shift) {
       <div class="pcard-rank">${r ? `<span class="tier-badge ${tierClass(r.tier)}">${esc(rankName(r))}</span><span>${r.lp} LP</span>` : '<span>Sin clasificar</span>'}${r ? `<span>Temporada: ${r.wins}V ${r.losses}D</span>` : ''}</div>
     </div></div>
     <div class="stats pl-tiles">${tiles.map(([k, v, sub]) => `<div class="stat"><span>${k}</span><b>${esc(v)}</b>${sub ? `<small>${sub}</small>` : ''}</div>`).join('')}</div>
+    ${coverageNote(p, g)}
     ${lp}
     ${form ? `<div><p class="sub-h">Últimas ${last10.length} (la más reciente a la derecha)</p><div class="form">${form}</div></div>` : ''}`;
+}
+
+// Pure: notice when the detailed stats (stats.json) cover fewer games than the challenge has.
+export function coverageNote(p, g) {
+  const total = p.games.length, have = g?.games ?? 0;
+  if (!g || have >= total) return '';
+  return `<p class="hint note">Las estadísticas detalladas (nota, línea, campeones, mapa…) van por ${have} de sus ${total} partidas: las que faltan se descargan solas en las próximas actualizaciones.</p>`;
 }
 
 /* ---------- stats groups ---------- */
