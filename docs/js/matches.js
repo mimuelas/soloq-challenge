@@ -268,6 +268,34 @@ function rowHtml(row, active) {
   </li>`;
 }
 
+// Rows with a header per Spanish day (only in date order): «Hoy · 12 partidas · 8V 4D».
+const fmtDayLong = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ });
+function listHtml(rows, all, active, byDay) {
+  if (!byDay) return rows.map(r => rowHtml(r, active)).join('');
+  const today = madridDay(Date.now());
+  const yesterday = madridDay(Date.now() - 864e5);
+  const stats = new Map();
+  for (const r of all) {
+    const d = madridDay(r.end);
+    const x = stats.get(d) || { n: 0, w: 0, l: 0 };
+    x.n++;
+    for (const e of r.entries) if (!e.remake && (!active || entryMatches(e, filters))) { if (e.win) x.w++; else x.l++; }
+    stats.set(d, x);
+  }
+  let prev = '';
+  return rows.map(r => {
+    const d = madridDay(r.end);
+    let head = '';
+    if (d !== prev) {
+      prev = d;
+      const x = stats.get(d);
+      const label = d === today ? 'Hoy' : d === yesterday ? 'Ayer' : fmtDayLong.format(r.end);
+      head = `<li class="mday"><b>${esc(label)}</b><span>${x.n} ${x.n === 1 ? 'partida' : 'partidas'} · <span class="up">${x.w}V</span> <span class="down">${x.l}D</span></span></li>`;
+    }
+    return head + rowHtml(r, active);
+  }).join('');
+}
+
 function render(root, data) {
   const sec = root.querySelector('#ml-list');
   if (!sec) return;
@@ -299,7 +327,7 @@ function render(root, data) {
     + (scored.length ? ` · nota media ${dec(scored.reduce((s, e) => s + e.score, 0) / scored.length)}` : '');
   const body = !rows.length ? '<p class="empty">Aún no hay partidas del reto guardadas.</p>'
     : !list.length ? '<p class="empty">Ninguna partida cumple estos filtros. <button type="button" class="link" id="f-clear2">Quitar filtros</button></p>'
-      : `<ol class="mlist">${list.slice(0, shown).map(r => rowHtml(r, active)).join('')}</ol>
+      : `<ol class="mlist">${listHtml(list.slice(0, shown), list, active, !filters.orden || filters.orden === 'antiguas')}</ol>
         ${list.length > shown ? `<p class="more"><button type="button" class="btn-link" id="m-more">Ver ${Math.min(PAGE, list.length - shown)} más</button>
           <button type="button" class="btn-link ghost" id="m-all">Ver las ${list.length}</button></p>` : ''}`;
   sec.innerHTML = `<div class="block-head"><h2 id="ml-h">Partidas</h2><p class="hint" id="ml-sum" aria-live="polite">${summary}</p></div>
@@ -347,7 +375,7 @@ function wire(root, data) {
     shown += PAGE;
     saveShown();
     render(root, data);
-    root.querySelectorAll('.mlist > li')[first]?.querySelector('a')?.focus({ preventScroll: true });
+    root.querySelectorAll('.mlist > li.mrow')[first]?.querySelector('a')?.focus({ preventScroll: true });
   });
 }
 
