@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.24.1",
   "demo": false,
-  "digest": "78f62431d27d4b221b5e285fc41599655b2824b9af5fd150b8db0004575b0418",
-  "updatedAt": "2026-12-09T00:24:47Z",
-  "checkedAt": "2026-12-09T00:24:47Z"
+  "digest": "76a7e73b0e3b35d73f3960eeff57653fdd2e1d9daf1f5aebc131e682d4322be2",
+  "updatedAt": "2026-12-09T00:45:42Z",
+  "checkedAt": "2026-12-09T00:45:42Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -500,11 +500,11 @@
    "level": 32,
    "rank": {
     "tier": "SILVER",
-    "division": "III",
-    "lp": 75,
-    "wins": 11,
+    "division": "II",
+    "lp": 5,
+    "wins": 12,
     "losses": 4,
-    "hotStreak": false
+    "hotStreak": true
    },
    "startRank": null,
    "history": [
@@ -595,11 +595,38 @@
      "lp": 75,
      "wins": 11,
      "losses": 4
+    },
+    {
+     "t": "2026-12-09T00:45:42Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 5,
+     "wins": 12,
+     "losses": 4
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8070639598",
+     "end": 1796776451324,
+     "duration": 1458,
+     "champion": "Jayce",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 5,
+     "deaths": 5,
+     "assists": 2,
+     "cs": 219,
+     "vision": 11,
+     "damage": 18980,
+     "gold": 11349,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070604015",
      "end": 1796774315877,
@@ -1515,7 +1542,7 @@
    "name": "Miguelo",
    "riotId": "JoinJesus#4825",
    "profileIconId": 29,
-   "level": 30,
+   "level": 31,
    "rank": null,
    "startRank": null,
    "history": [],
