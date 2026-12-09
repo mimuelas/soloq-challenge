@@ -13,9 +13,9 @@
   "clips": 0,
   "cadence": "fast",
   "awaiting": [],
-  "digest": "d9df55870ebd2b63b7ef9c4732f9d3551276fe5f8958a8a8689adb424f7d5d7d",
-  "updatedAt": "2026-12-09T19:04:35Z",
-  "checkedAt": "2026-12-09T19:04:35Z"
+  "digest": "3b298d068684f9050a4468740d831db37fab41402ceac3dd625df8a31f1995ae",
+  "updatedAt": "2026-12-09T19:07:11Z",
+  "checkedAt": "2026-12-09T19:07:11Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -1416,7 +1416,7 @@
    "name": "Hector",
    "riotId": "Hectras#EUW",
    "profileIconId": 4534,
-   "level": 31,
+   "level": 32,
    "rank": {
     "tier": "SILVER",
     "division": "I",
@@ -1735,8 +1735,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 47,
-    "wins": 17,
+    "lp": 77,
+    "wins": 18,
     "losses": 5,
     "hotStreak": false
    },
@@ -1884,6 +1884,14 @@
      "division": "II",
      "lp": 47,
      "wins": 17,
+     "losses": 5
+    },
+    {
+     "t": "2026-12-09T19:07:11Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 77,
+     "wins": 18,
      "losses": 5
     }
    ],
@@ -3500,8 +3508,17 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T18:53:48Z",
-   "gameLength": 510,
-   "seenAt": "2026-12-09T19:04:35Z"
+   "gameLength": 690,
+   "seenAt": "2026-12-09T19:07:11Z"
+  },
+  {
+   "key": "colorgina#1270",
+   "championId": 11,
+   "queueId": 420,
+   "soloQ": true,
+   "gameStart": "2026-12-09T19:07:04Z",
+   "gameLength": -103,
+   "seenAt": "2026-12-09T19:07:11Z"
   }
  ]
 }
