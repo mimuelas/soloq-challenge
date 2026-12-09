@@ -54,13 +54,31 @@ const sideOf = id => SIDE[id] || { name: `Equipo ${id}`, cls: 'blue' };
 const winCls = x => (x == null ? '' : x >= 0.55 ? 'up' : x < 0.45 ? 'down' : '');
 const tierSpan = r => `<b class="lg-tier ${tierClass(r?.tier)}">${esc(rankName(r))}</b>`;
 
+// Skin art URLs that Data Dragon does not have (new skins, chromas): the base skin is used for them
+// from then on, so a repaint does not ask for the missing image again.
+const missing = new Set();
+
 function tile(p, size = 64) {
-  const url = skinTileUrl(p.championId, p.skin);
+  const base = skinTileUrl(p.championId, 0);
+  const skin = skinTileUrl(p.championId, p.skin);
+  const url = missing.has(skin) ? base : skin;
   const name = champName(champByKey(p.championId)?.id || '') || 'Campeón';
   return url
-    ? `<img class="lg-tile" src="${esc(url)}" alt="${esc(name)}" width="${size}" height="${size}" loading="lazy">`
+    ? `<img class="lg-tile" src="${esc(url)}"${url !== base ? ` data-fallback="${esc(base)}"` : ''} alt="${esc(name)}" width="${size}" height="${size}" loading="lazy">`
     : `<span class="lg-tile"></span>`;
 }
+
+// Some skins (new ones, chromas) have no art on Data Dragon: fall back to the champion's base skin.
+// shared.js hides any image that fails (class «broken»); once the base skin loads it is shown again.
+window.addEventListener('error', e => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.dataset.fallback) return;
+  const fb = img.dataset.fallback;
+  missing.add(img.getAttribute('src'));
+  delete img.dataset.fallback;
+  img.addEventListener('load', () => img.classList.remove('broken'), { once: true });
+  img.src = fb;
+}, true);
 
 function formDots(f) {
   if (!f.n) return '';
@@ -99,7 +117,12 @@ function champCell(m, at) {
   const head = ms
     ? `<b class="lg-mlvl" title="Nivel de maestría">M${ms.level}</b> <b>${fmtPoints(ms.points)}</b> <span class="muted">pts</span>${ms.rank ? ` <span class="lg-sub">· su ${ms.rank}.º</span>` : ''}`
     : '<b class="down">Sin maestría</b>';
-  return `<span class="lg-cell"><small>${esc(champ)}</small><span>${head}</span><span class="lg-sub">${esc([recent, last].filter(Boolean).join(' · '))}</span>${grades}</span>`;
+  const top = (m.top || []).filter(t => t.championId && champByKey(t.championId));
+  const tops = top.length ? `<span class="lg-top3"><span class="lg-sub">Sus más jugados</span>${top.map(t => {
+    const c = champByKey(t.championId);
+    return `<span title="${esc(`${c.name}: maestría ${t.level}, ${fmtPoints(t.points)} puntos`)}">${champImg(c.id, 'lg-mini', 20)}</span>`;
+  }).join('')}${m.champions ? `<span class="lg-sub">· ${m.champions} campeones</span>` : ''}</span>` : '';
+  return `<span class="lg-cell"><small>${esc(champ)}</small><span>${head}</span><span class="lg-sub">${esc([recent, last].filter(Boolean).join(' · '))}</span>${grades}${tops}</span>`;
 }
 
 function formCell(m) {
@@ -229,10 +252,30 @@ function progressLine(doc) {
   return `Análisis en marcha (${parts.join(' · ')}): se completa solo en las próximas actualizaciones, cada pocos minutos.`;
 }
 
+// The skin's splash, checked once with an Image: shown when it loads, the base splash if it does not exist.
+// Until then the header has no picture, so only one splash is downloaded when the skin has art.
+const splashOk = new Set();
+const probing = new Set();
+function splashUrl(p) {
+  const base = skinSplashUrl(p.championId, 0);
+  const skin = skinSplashUrl(p.championId, p.skin);
+  if (!skin || skin === base || missing.has(skin)) return base ? `url('${base}')` : '';
+  if (splashOk.has(skin)) return `url('${skin}')`;
+  if (!probing.has(skin)) {
+    probing.add(skin);
+    const show = url => { const el = document.querySelector('.lg-hero'); if (el) el.style.setProperty('--splash', `url('${url}')`); };
+    const probe = new Image();
+    probe.onload = () => { splashOk.add(skin); show(skin); };
+    probe.onerror = () => { missing.add(skin); if (base) show(base); };
+    probe.src = skin;
+  }
+  return '';
+}
+
 function hero(g, live) {
   const doc = g.doc;
   const ours = g.parts.find(p => p.me) || g.parts[0];
-  const splash = ours ? skinSplashUrl(ours.championId, ours.skin) : '';
+  const splash = ours ? splashUrl(ours) : '';
   const seen = Date.parse(doc.seenAt);
   const min = liveMinute({ gameLength: doc.gameLength, gameStart: doc.gameStart, seen });
   const when = min == null ? 'en la pantalla de carga' : `min ${min} aprox.`;
@@ -244,7 +287,7 @@ function hero(g, live) {
       <p class="lg-pred-note">Estimación de la web con rango, temporada, forma reciente y experiencia con el campeón. Orientativa: el emparejamiento de Riot ya busca equipos parejos.</p>
     </div>` : '';
   const ourCards = g.parts.filter(p => p.me).map(p => `<span class="lg-hero-me" style="--c:${p.me.color}">${avatar(p.me)}<span><b>${esc(p.me.name)}</b><small>${esc(champByKey(p.championId)?.name || '')}${p.role ? ` · ${esc(POS_ES[p.role])}` : ''}</small></span></span>`).join('');
-  return `<section class="lg-hero"${splash ? ` style="--splash:url('${esc(splash)}')"` : ''}>
+  return `<section class="lg-hero"${splash ? ` style="--splash:${esc(splash)}"` : ''}>
     <div class="lg-hero-in">
       <p class="lg-kicker"><span class="live-dot on" aria-hidden="true"></span>En directo · ${esc(queueName(doc.queueId))}${live?.soloQ === false ? ' (no cuenta para el reto)' : ''} · ${esc(when)} · visto ${esc(ago(seen))}</p>
       <h1>${esc(headline(g))}</h1>

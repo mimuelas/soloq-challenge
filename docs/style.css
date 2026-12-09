@@ -1789,6 +1789,9 @@ a.live-chip:hover span { text-decoration: underline; }
 .lg-grades i.g-S { background: color-mix(in srgb, var(--t-challenger) 25%, transparent); color: var(--fg); }
 .lg-grades i.g-A { background: color-mix(in srgb, var(--win) 18%, transparent); color: var(--win); }
 .lg-grades i.g-D { color: var(--loss); }
+.lg-top3 { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.lg-top3 .lg-sub { margin-right: 2px; font-size: .72rem; }
+.lg-mini { width: 20px; height: 20px; border-radius: 50%; display: block; background: var(--surface-2); }
 .lg-dots { display: flex; gap: 3px; margin: 3px 0 1px; }
 .lg-dots i { width: 12px; height: 12px; border-radius: 3px; background: var(--loss); opacity: .85; }
 .lg-dots i.w { background: var(--win); }

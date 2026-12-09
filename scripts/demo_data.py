@@ -445,16 +445,25 @@ class DemoRiot:
         if "/champion-masteries/by-puuid/" in url:
             row = self.people[puuid]
             champ, points, place = row[2], row[10], row[11]
-            others = [{"championId": 900 + i, "championLevel": 10, "championPoints": 400000 - i * 30000,
-                       "lastPlayTime": 1} for i in range(max(0, place - 1))]
+            # 60 real champion ids, enough for any place in LIVE_PEOPLE
+            pool = [c for c in range(1, 160) if c != champ and c not in (47, 46, 49, 65, 66, 70, 71, 73, 87, 88, 93,
+                                                                       94, 95, 97, 100, 108, 109, 116, 118, 124, 125,
+                                                                       128, 129, 130, 132, 135, 137, 138, 139, 140,
+                                                                       142, 144, 146, 148, 149, 151, 152, 153, 155,
+                                                                       156, 158, 159)][:60]
+            place = min(place, len(pool))
+            low = points if points is not None else 900
+            # the champions above this one (more points, falling but always positive), then a long tail below
+            above = [{"championId": c, "championLevel": max(1, 30 - i), "championPoints": int(low + 600000 * 0.8 ** i),
+                      "lastPlayTime": 1} for i, c in enumerate(pool[:max(0, place - 1)])]
+            tail = [{"championId": c, "championLevel": 1, "championPoints": max(1, low // (i + 2)), "lastPlayTime": 1}
+                    for i, c in enumerate(pool[max(0, place - 1):])]
             if points is None:
-                return others
+                return above + tail
             cur = {"championId": champ, "championLevel": max(1, min(60, points // 12000)), "championPoints": points,
                    "lastPlayTime": int((self.now - timedelta(days=2 + place)).timestamp() * 1000),
                    "milestoneGrades": ["A", "S-", "B+", "A+"][: 1 + place % 4]}
-            top = [{"championId": c, "championLevel": 20, "championPoints": 500000 - 1000 * c, "lastPlayTime": 1}
-                   for c in (24, 11, 105)]
-            return (others + [cur] + top)[:max(place, 1)] + top[: 3]
+            return above + [cur] + tail
         if "/ids?" in url:
             return self._ids(puuid)
         mid = url.rsplit("/", 1)[1]
