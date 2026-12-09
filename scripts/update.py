@@ -44,6 +44,10 @@ MAX_DETAIL_MATCHES = 20
 # reinicio de temporada (y no como un fallo puntual de la API).
 RESET_WINDOW = timedelta(days=3)
 DDRAGON_VERSIONS = "https://ddragon.leagueoflegends.com/api/versions.json"
+# Adaptive cadence: the workflow runs the next pass in 2-3 min ("fast") while someone is in a soloQ
+# game or a soloQ game that just ended is not in match-v5 yet, and in 20 min ("slow") otherwise.
+# A finished game is awaited at most this long (match-v5 usually has it within a few minutes).
+AWAIT_MAX = timedelta(minutes=30)
 
 TIERS = ["IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND",
          "MASTER", "GRANDMASTER", "CHALLENGER"]
@@ -233,6 +237,36 @@ def update_player(client, routes, entry, start, end, now, budget, cache, puuids=
         key=lambda m: m["end"], reverse=True)
 
 
+def next_cadence(previous: dict, players: list, live: list, now: datetime, active: bool):
+    """Returns ("fast" | "slow", awaiting) for the next pass.
+
+    awaiting: [{key, since, games}] for each player whose soloQ game ended (in a game at the
+    previous pass, not now) and whose new match is not stored yet: `games` is how many matches
+    they had when it ended; it is dropped once they have more, or after AWAIT_MAX."""
+    if not active:
+        return "slow", []
+    solo = lambda entries: {e.get("key") for e in entries or [] if e.get("soloQ") and e.get("key")}
+    playing, before = solo(live), solo(previous.get("live"))
+    games = {p["key"]: len(p.get("matches") or []) for p in players}
+    waiting = {a["key"]: a for a in (previous.get("meta") or {}).get("awaiting") or []
+               if isinstance(a, dict) and a.get("key") in games}
+    for key in before - playing:
+        if key in games and key not in waiting:
+            prev_games = next((len(p.get("matches") or []) for p in previous.get("players") or []
+                               if p.get("key") == key), games[key])
+            waiting[key] = {"key": key, "since": iso(now), "games": prev_games}
+    awaiting = []
+    for key, a in sorted(waiting.items()):
+        try:
+            since = parse_time(a["since"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if games[key] > int(a.get("games") or 0) or now - since > AWAIT_MAX:
+            continue
+        awaiting.append({"key": key, "since": a["since"], "games": int(a.get("games") or 0)})
+    return ("fast" if playing or awaiting else "slow"), awaiting
+
+
 def load_json(path: Path, default):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -356,6 +390,8 @@ def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Pat
         log(f"Clips: error ({e})")
 
     prev_meta = previous.get("meta", {})
+    cadence, awaiting = next_cadence(previous, players, live, now, status in ("ok", "partial") and start <= now < end)
+    log(f"Next pass: {cadence}" + (f" (waiting for {', '.join(a['key'] for a in awaiting)})" if awaiting else ""))
     state = {
         "meta": {
             "status": status,
@@ -364,6 +400,8 @@ def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Pat
             "demo": False,
             "matchFiles": match_files_summary(data_dir, challenge_match_ids(players)),
             "clips": clip_count,
+            "cadence": cadence,
+            "awaiting": awaiting,
         },
         "challenge": {
             "name": config.get("name") or "SoloQ Challenge",
@@ -403,7 +441,8 @@ def main() -> int:
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a", encoding="utf-8") as fh:
-            fh.write(f"changed={'true' if changed else 'false'}\nstatus={state['meta']['status']}\n")
+            fh.write(f"changed={'true' if changed else 'false'}\nstatus={state['meta']['status']}\n"
+                     f"cadence={state['meta']['cadence']}\n")
     return 0
 
 

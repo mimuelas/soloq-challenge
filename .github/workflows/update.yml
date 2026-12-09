@@ -28,6 +28,7 @@ jobs:
     outputs:
       changed: ${{ steps.update.outputs.changed }}
       status: ${{ steps.update.outputs.status }}
+      cadence: ${{ steps.update.outputs.cadence }}
       publish: ${{ steps.check.outputs.publish }}
     steps:
       # La ultima version de la rama, no la del commit que lanzo la ejecucion: si otra
@@ -78,8 +79,12 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
-      # Se publica si la web no tiene los ultimos datos (aunque fallase una publicacion anterior)
-      # o si viene de un push (puede haber cambios en la web).
+      # Se publica si la web no tiene los ultimos datos (aunque fallase una publicacion anterior),
+      # si su codigo no es el de la rama o si viene de un push.
+      # The code check matters: a push run can be cancelled while it waits for its turn (the
+      # concurrency group keeps one pending run, and the chain keeps dispatching new ones), so
+      # the next pass must still publish new code even when the data did not change. The code
+      # fingerprint (every tracked file of docs/ outside docs/data/) is published as build.txt.
       - name: Comprobar si la web esta al dia
         id: check
         env:
@@ -88,7 +93,11 @@ jobs:
           digest() { python3 -c "import json,sys; print(json.load(sys.stdin)['meta']['digest'])" 2>/dev/null; }
           live=$(curl -fsSL "${BASE_URL}/data/state.json?t=$(date +%s)" | digest || true)
           here=$(digest < docs/data/state.json)
-          if [ "$live" != "$here" ] || [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+          code=$(git ls-files -z docs | grep -zv '^docs/data/' | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
+          echo "${code}" > docs/build.txt
+          live_code=$(curl -fsSL "${BASE_URL}/build.txt?t=$(date +%s)" 2>/dev/null | tr -d '[:space:]' || true)
+          echo "Codigo de la web: aqui ${code}, publicado ${live_code:-ninguno}"
+          if [ "$live" != "$here" ] || [ "$live_code" != "$code" ] || [ "${GITHUB_EVENT_NAME}" = "push" ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
@@ -145,11 +154,13 @@ jobs:
   # Si hay varias cadenas a la vez (p. ej. tras lanzarlo a mano), sigue solo la mas nueva.
   # Se lanza con el token del secreto CHAIN_TOKEN si existe: GitHub puede dejar en cola para
   # siempre las ejecuciones que lanza el propio workflow, pero no las que lanza el dueño.
+  # Adaptive cadence: while someone is in a soloQ game (or a game that just ended is not in Riot's
+  # match history yet) update.py says cadence=fast and "next-fast" below takes over instead.
   next:
     needs: update
     # With SOLOQ_CHAIN=off (test forks) the chain never starts: without the 20-minute timer of the
     # "espera" environment it would relaunch itself without pause.
-    if: always() && github.event_name != 'push' && vars.SOLOQ_CHAIN != 'off'
+    if: always() && github.event_name != 'push' && vars.SOLOQ_CHAIN != 'off' && needs.update.outputs.cadence != 'fast'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: espera
@@ -160,6 +171,37 @@ jobs:
     steps:
       - name: Lanzar la siguiente actualizacion
         run: |
+          newer=$(GH_TOKEN="${LIST_TOKEN}" gh run list --workflow update.yml --limit 50 --json databaseId,event,status             -q "[.[] | select(.event != \"push\" and .status != \"completed\" and .databaseId > ${GITHUB_RUN_ID})] | length")
+          if [ "${newer}" != "0" ]; then
+            echo "Ya hay una ejecucion mas nueva que sigue la cadena."
+            exit 0
+          fi
+          tok=$(printf '%s' "${RUN_TOKEN}" | grep -oE '(github_pat_|ghp_)[A-Za-z0-9_]+' | head -n 1 || true)
+          [ -n "${tok}" ] && echo "::add-mask::${tok}"
+          for i in 1 2 3; do
+            GH_TOKEN="${tok:-${RUN_TOKEN}}" gh workflow run update.yml --ref "${GITHUB_REF_NAME}" && exit 0
+            sleep 20
+          done
+          echo "::error::No se pudo lanzar la siguiente actualizacion (revisa que el secreto CHAIN_TOKEN sea valido y no haya caducado). Lanza el workflow a mano para rearrancar la cadena."
+          exit 1
+
+  # Fast lane of the chain: someone is playing soloQ, so the next pass runs in ~90 s instead of
+  # 20 min. The wait is a sleep on the runner (free minutes on a public repo), so it needs no
+  # environment or setting; the pass itself takes ~1 min, so a new game shows up ~3-5 min after
+  # it ends. ~30 Riot requests per pass: ~20 every 2 min, well under the key's 100.
+  next-fast:
+    needs: update
+    if: always() && github.event_name != 'push' && vars.SOLOQ_CHAIN != 'off' && needs.update.outputs.cadence == 'fast'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      GH_REPO: ${{ github.repository }}
+      LIST_TOKEN: ${{ github.token }}
+      RUN_TOKEN: ${{ secrets.CHAIN_TOKEN || github.token }}
+    steps:
+      - name: Esperar un poco y lanzar la siguiente actualizacion
+        run: |
+          sleep 90
           newer=$(GH_TOKEN="${LIST_TOKEN}" gh run list --workflow update.yml --limit 50 --json databaseId,event,status             -q "[.[] | select(.event != \"push\" and .status != \"completed\" and .databaseId > ${GITHUB_RUN_ID})] | length")
           if [ "${newer}" != "0" ]; then
             echo "Ya hay una ejecucion mas nueva que sigue la cadena."

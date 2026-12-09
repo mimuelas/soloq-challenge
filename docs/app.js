@@ -1,6 +1,6 @@
 // Entry point: the parts shared by every page (header, countdown, banner, footer),
 // data loading and the hash router. Each page lives in its own module under js/.
-import { $, esc, fmtDate, fmtDateTime, ago, store, subscribe, load, recompute, DEMO, REFRESH_MS } from './js/shared.js';
+import { $, esc, fmtDate, fmtDateTime, ago, store, subscribe, load, recompute, DEMO, refreshMs } from './js/shared.js';
 import { startRouter, refresh } from './js/router.js';
 
 /* ---------- cabecera ---------- */
@@ -69,7 +69,7 @@ function renderFoot(st, v) {
   const t = Date.parse(meta.updatedAt);
   $('#foot-meta').textContent = !v.players.length ? ''
     : DEMO ? 'Datos de ejemplo.'
-      : Number.isFinite(t) ? `Última novedad ${ago(t)} (${fmtDateTime.format(t)}). Los datos se comprueban cada 20 minutos.` : '';
+      : Number.isFinite(t) ? `Última novedad ${ago(t)} (${fmtDateTime.format(t)}). Los datos se comprueban cada pocos minutos mientras alguien juega soloQ y cada 20 si no.` : '';
 }
 
 function renderChrome() {
@@ -87,4 +87,6 @@ subscribe(() => { renderChrome(); refresh(); });
 startRouter($('#main'));
 load(true);
 setInterval(recompute, 60 * 1000);
-if (!DEMO) setInterval(() => load(false), REFRESH_MS);
+// New data every 5 min, or every minute while someone is playing (see refreshMs).
+function poll() { setTimeout(() => { load(false).finally(poll); }, refreshMs()); }
+if (!DEMO) poll();

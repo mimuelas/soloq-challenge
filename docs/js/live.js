@@ -1,4 +1,4 @@
-// «Jugando ahora»: who was in a game at the last collector pass (every ~20 min), never presented
+// «Jugando ahora»: who was in a game at the last collector pass (every 2-3 min while someone plays soloQ, ~20 min otherwise), never presented
 // as live: the time since the pass is always shown. Used by the home page (standings and race)
 // and by the top of the history page.
 import { esc, ago, champImg, queueName, liveMinute, liveChamp, playerLink, champLink, avatar } from './shared.js';
@@ -22,7 +22,7 @@ export function liveLine(p) {
   const i = liveInfo(p.live);
   const queue = i.queue ? `<span class="live-queue">${esc(i.queue)}</span>` : '';
   const champ = i.row ? champLink(i.row.id, p.key, i.champ) : esc(i.champ);
-  return `<div class="live" title="Dato de la última actualización (cada ~20 min), no es en directo">${i.icon}<span class="live-label">Jugando ahora</span>${queue}<span class="live-meta">${champ}, ${esc(i.when)} · ${esc(i.seen)}</span></div>`;
+  return `<div class="live" title="Dato de la última actualización (cada pocos minutos mientras alguien juega), no es en directo">${i.icon}<span class="live-label">Jugando ahora</span>${queue}<span class="live-meta">${champ}, ${esc(i.when)} · ${esc(i.seen)}</span></div>`;
 }
 
 // Short tag next to the name in the race.
@@ -49,6 +49,6 @@ export function liveStrip(v) {
       </div>
     </li>`;
   }).join('');
-  return `<div class="live-strip"><p class="live-strip-h"><span class="live-dot on" aria-hidden="true"></span><span class="live-label">Jugando ahora</span><span class="muted">dato de la última actualización, cada ~20 min</span></p>
+  return `<div class="live-strip"><p class="live-strip-h"><span class="live-dot on" aria-hidden="true"></span><span class="live-label">Jugando ahora</span><span class="muted">dato de la última actualización, cada pocos minutos</span></p>
     <ul class="live-cards">${cards}</ul></div>`;
 }

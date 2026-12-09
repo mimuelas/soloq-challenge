@@ -16,6 +16,10 @@ export const MULTI_ES = { 2: 'Doble', 3: 'Triple', 4: 'Cuádruple', 5: 'Pentakil
 export { DDRAGON };
 export const DEMO = new URLSearchParams(location.search).has('demo');
 export const REFRESH_MS = 5 * 60 * 1000;
+// While the collector runs in its fast lane (someone in a soloQ game: state.json → meta.cadence
+// "fast", a pass every 2-3 min), the open page asks for new data every minute instead.
+export const REFRESH_FAST_MS = 60 * 1000;
+export const refreshMs = () => (store.state?.meta?.cadence === 'fast' ? REFRESH_FAST_MS : REFRESH_MS);
 export const MIN_GAMES = 5;
 // LP medios por partida mientras no haya lecturas suficientes para medirlos en cada jugador.
 const DEFAULT_GAIN = 24;
@@ -226,7 +230,7 @@ export function champStats(games) {
 
 /* ---------- jugando ahora ---------- */
 // state.json → live: who was in a game at the last collector pass (spectator-v5). The pass runs
-// every ~20 min, so the page says «visto hace X min» and drops entries older than LIVE_MAX_AGE.
+// every 2-3 min while someone plays soloQ and every ~20 min otherwise, so the page says «visto hace X min» and drops entries older than LIVE_MAX_AGE.
 export const LIVE_MAX_AGE = 30 * 60e3;
 const QUEUE_ES = {
   420: 'soloQ', 440: 'flex', 400: 'normal', 430: 'normal', 490: 'normal', 480: 'partida rápida',
@@ -372,7 +376,7 @@ export const stateReady = () => ready;
 // new collector yet, or a pass with no key that stored nothing) there are no match files: pages
 // show a friendly empty state instead of requesting files that would 404.
 export const NO_MATCH_DATA = 'no-match-data';
-export const NO_MATCH_DATA_TEXT = 'Aún no hay partidas descargadas. Irán apareciendo solas en las próximas actualizaciones (cada 20 minutos).';
+export const NO_MATCH_DATA_TEXT = 'Aún no hay partidas descargadas. Irán apareciendo solas en las próximas actualizaciones (cada pocos minutos mientras alguien juega, cada 20 si no).';
 export const matchFilesReady = () => DEMO || Number(store.state?.meta?.matchFiles?.stored) > 0;
 export function noMatchDataError() {
   const e = new Error(NO_MATCH_DATA_TEXT);

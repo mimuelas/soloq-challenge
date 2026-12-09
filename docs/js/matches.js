@@ -5,7 +5,7 @@
 // so a filtered list can be shared and reloaded.
 import {
   esc, store, DEMO, POS_ES, ago, champName, champImg, matchData, matchHref, playerHref, playerLink, champLink, roleLink,
-  playerByKey, REFRESH_MS, stateReady, matchFilesReady, noMatchDataError, NO_MATCH_DATA, replaceHash, loadingHtml,
+  playerByKey, refreshMs, stateReady, matchFilesReady, noMatchDataError, NO_MATCH_DATA, replaceHash, loadingHtml,
 } from './shared.js';
 import { TZ, madridDay, gamesPerDay } from './stats.js';
 import { liveStrip } from './live.js';
@@ -46,10 +46,10 @@ let fOpen = false; // the folded filters were opened by hand (phone)
 const saveShown = () => history.replaceState({ ...(history.state || {}), shown }, '');
 
 /* ---------- data ---------- */
-// stats.json is rebuilt on every collector pass; it is fetched again at most every REFRESH_MS.
+// stats.json is rebuilt on every collector pass; it is fetched again at most every refreshMs().
 const statsCache = { at: 0, promise: null };
 export function loadStats() {
-  if (!statsCache.promise || Date.now() - statsCache.at > REFRESH_MS) {
+  if (!statsCache.promise || Date.now() - statsCache.at > refreshMs()) {
     statsCache.at = Date.now();
     const prev = statsCache.promise;
     statsCache.promise = stateReady()
