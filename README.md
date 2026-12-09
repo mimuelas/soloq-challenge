@@ -29,13 +29,15 @@ tests/                  tests del recolector, los cálculos y el pickem
 
 | Dirección | Qué hay |
 |---|---|
-| `#/` | Portada: escalada, clasificación (con quién está jugando ahora), hoy, evolución, premios, partidas por día, cara a cara, últimas partidas y fichas. |
-| `#/partidas` | Historial de todas las partidas del reto, con filtros por jugador, campeón, rol y resultado (los filtros van en el enlace, se pueden compartir). |
+| `#/` | Portada: escalada, clasificación (con quién está jugando ahora), hoy, evolución, premios (los 8 más vistosos y el resto al desplegar), cara a cara, las 5 últimas partidas y un acceso a la ficha de cada uno. |
+| `#/partidas` | Quién está jugando ahora, historial de todas las partidas del reto con filtros por jugador, campeón, rol y resultado (los filtros van en el enlace, se pueden compartir) y partidas por día. |
 | `#/partida/<id>` | Una partida: resumen de los dos equipos, estadísticas, gráficas y reproductor de la partida en el minimapa. |
 | `#/jugador/<clave>` | Ficha de un jugador: todas sus estadísticas comparadas con el grupo, por campeón y por rol, mapa de dónde mata y dónde muere, tendencias y nota de cada partida. |
 | `#/pickem` | Apuestas del reto: orden final, último y tres duelos. |
 | `#/normas` | Normas del reto (salen de `docs/data/rules.json`). |
 | `#/nota` | Cómo se calcula la nota de cada partida (0 a 10), el MVP y el ACE. |
+
+Todo enlaza: cada nombre lleva a la ficha del jugador, cada partida a su página, cada campeón y cada rol al historial filtrado (y por el jugador si lo hay). El botón atrás del navegador vuelve a donde estabas.
 
 ## De dónde salen los datos
 

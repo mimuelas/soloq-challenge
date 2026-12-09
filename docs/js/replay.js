@@ -14,7 +14,7 @@
 //
 // Performance: the SVG is built once; each animation frame only moves the 10 champion groups
 // (transform), toggles the few markers inside the visible window and updates texts that changed.
-import { esc, fmtInt, fmtDur } from './shared.js';
+import { esc, fmtInt, fmtDur, playerLink } from './shared.js';
 import { champName, champImg } from './ddragon.js';
 import { toPixel, minimapSvg, STRUCTURES, FOUNTAIN } from './minimap.js';
 import { lineChart } from './charts.js';
@@ -291,7 +291,7 @@ export function mountReplay(box, opts) {
   const marks = R.events.filter(e => CATS[e.cat]).map(e => `<i class="rp-tick k-${e.cat}" style="left:${((e.t / R.dur) * 100).toFixed(2)}%"></i>`).join('');
   const legend = Object.entries(CATS).map(([k, l]) => `<span class="rp-leg"><i class="rp-tick k-${k}"></i>${esc(l)}</span>`).join('');
   const teamBox = tm => {
-    const names = M.ours.filter(p => p.teamId === tm).map(p => esc(p.me.name)).join(', ');
+    const names = M.ours.filter(p => p.teamId === tm).map(p => playerLink(p.me)).join(', ');
     return `<div class="rp-team ${SIDE[tm].cls}">
       <span class="rp-tname"><span class="side-dot"></span>${SIDE[tm].short}${names ? ` <small>${names}</small>` : ''}</span>
       <span class="rp-kills" data-v="k${tm}">0</span>
@@ -301,7 +301,7 @@ export function mountReplay(box, opts) {
   const items = R.events.map(e => `<li class="rp-ev k-${e.cat} ${SIDE[e.team]?.cls || ''} fut" data-i="${e.i}"><button type="button" data-t="${e.t}">
       <time>${fmtDur(e.t)}</time><span class="rp-ev-txt">${e.text}${(e.tags || []).map(x => ` <span class="rp-tag">${esc(x)}</span>`).join('')}</span></button></li>`).join('');
   const speeds = SPEEDS.map(v => `<button type="button" class="seg${v === memo.speed ? ' on' : ''}" data-speed="${v}" aria-pressed="${v === memo.speed}">×${v}</button>`).join('');
-  const who = M.ours.filter(p => p.teamId === team).map(p => p.me.name).join(' y ');
+  const who = M.ours.filter(p => p.teamId === team).map(p => playerLink(p.me)).join(' y ');
 
   box.innerHTML = `<div class="rp${memo.plates ? ' with-plates' : ''}">
     <div class="rp-stage">
@@ -325,7 +325,7 @@ export function mountReplay(box, opts) {
       </aside>
     </div>
     <section class="chart-block rp-chart" aria-labelledby="rp-gd-h">
-      <div class="block-head"><h3 id="rp-gd-h">Ventaja de oro${who ? ` del equipo de ${esc(who)}` : ` del ${SIDE[team].name}`}</h3>
+      <div class="block-head"><h3 id="rp-gd-h">Ventaja de oro${who ? ` del equipo de ${who}` :` del ${SIDE[team].name}`}</h3>
         <p class="hint">La línea vertical es el momento del reproductor; toca la gráfica para saltar a ese minuto.</p></div>
       <div class="chart" id="rp-gold"></div>
     </section>

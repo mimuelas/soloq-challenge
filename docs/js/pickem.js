@@ -83,6 +83,11 @@ function viewPlayer(key) {
 }
 function colorOf(key, i) { return viewPlayer(key)?.color || `var(--p${i % 8})`; }
 function nameOf(players, key) { return players.find(p => p.key === key)?.name || key; }
+// Escaped name linked to the player's page (plain text if the key is not a challenge player).
+function nameLink(players, key) {
+  const name = esc(nameOf(players, key));
+  return viewPlayer(key) ? `<a class="plink plain" href="#/jugador/${encodeURIComponent(String(key).toLowerCase())}">${name}</a>` : name;
+}
 function keyOf(players, name) { return players.find(p => p.name === name)?.key || null; }
 function rankLine(key) {
   const p = viewPlayer(key);
@@ -489,13 +494,13 @@ function bindForm(root) {
 /* open: bets already imported, without points until the deadline */
 function receivedCard(bet, players, duels) {
   const rows = bet.ranking.map((key, i) => `<li class="pk-brow" style="--c:${colorOf(key, players.findIndex(p => p.key === key))}">
-      <span class="pk-pos num">${i + 1}</span><b>${esc(nameOf(players, key))}</b></li>`).join('');
-  const duelRows = duels.map(du => `<li><span>${esc(du.label)}: <b>${esc(nameOf(players, bet.duels?.[du.id]))}</b></span></li>`).join('');
+      <span class="pk-pos num">${i + 1}</span><b>${nameLink(players, key)}</b></li>`).join('');
+  const duelRows = duels.map(du => `<li><span>${esc(du.label)}: <b>${nameLink(players, bet.duels?.[du.id])}</b></span></li>`).join('');
   return `<article class="pk-bet">
       <header class="pk-bet-head"><h3>${esc(bet.label)}</h3></header>
       <ol class="pk-blist">${rows}</ol>
       <ul class="pk-bextra">
-        <li><span>Último: <b>${esc(nameOf(players, bet.last))}</b></span></li>
+        <li><span>Último: <b>${nameLink(players, bet.last)}</b></span></li>
         ${duelRows}
       </ul>
       <p class="pk-bmeta">Apostó el ${esc(fmtShort.format(Date.parse(bet.votedAt)))}</p>
@@ -525,21 +530,21 @@ function betCard(entry, players, i) {
     const idx = players.findIndex(p => p.key === r.key);
     const where = r.actual == null ? '' : r.off === 0 ? 'en su puesto' : `va ${r.actual}.º`;
     return `<li class="pk-brow ${r.off === 0 ? 'exact' : r.off === 1 ? 'near' : ''}" style="--c:${colorOf(r.key, idx)}">
-        <span class="pk-pos num">${r.pos}</span><b>${esc(nameOf(players, r.key))}</b>
+        <span class="pk-pos num">${r.pos}</span><b>${nameLink(players, r.key)}</b>
         <small>${esc(where)}</small>${mark(r.pts, pending)}</li>`;
   }).join('');
   const lastPending = !s.last.actual;
   const duelRows = s.duels.map(r => {
     const vals = r.m && r.va != null && r.vb != null ? ` (${r.m.fmt(r.va)} / ${r.m.fmt(r.vb)})` : '';
     const res = !r.winner ? '' : (r.winner === 'tie' ? 'empate' : `va ${nameOf(players, r.winner)}`) + vals;
-    return `<li><span>${esc(r.duel.label)}: <b>${esc(nameOf(players, r.pick))}</b> <small>${esc(res)}</small></span>${mark(r.pts, !r.winner)}</li>`;
+    return `<li><span>${esc(r.duel.label)}: <b>${nameLink(players, r.pick)}</b> <small>${esc(res)}</small></span>${mark(r.pts, !r.winner)}</li>`;
   }).join('');
   return `<article class="pk-bet">
       <header class="pk-bet-head"><span class="pk-rank num">${i + 1}</span><h3>${esc(bet.label)}</h3>
         <span class="pk-total num">${s.total}<small> pts</small></span></header>
       <ol class="pk-blist">${rows}</ol>
       <ul class="pk-bextra">
-        <li><span>Último: <b>${esc(nameOf(players, bet.last))}</b></span>${mark(s.last.pts, lastPending)}</li>
+        <li><span>Último: <b>${nameLink(players, bet.last)}</b></span>${mark(s.last.pts, lastPending)}</li>
         ${duelRows}
       </ul>
       <p class="pk-bmeta">Apostó el ${esc(fmtShort.format(Date.parse(bet.votedAt)))}</p>
@@ -570,8 +575,8 @@ function renderClosed(root) {
     : `Votación cerrada el ${esc(fmtClose.format(model.closesAt))}. Los puntos salen de la clasificación de ahora y cambian hasta el final del reto.`;
   const now = order ? `<div class="pk-card pk-now"><h3 class="pk-side-h">Así va el reto</h3>
       <ol class="pk-blist">${order.map((k, i) => `<li class="pk-brow" style="--c:${colorOf(k, players.findIndex(p => p.key === k))}">
-        <span class="pk-pos num">${i + 1}</span><b>${esc(nameOf(players, k))}</b><small>${esc(rankName(viewPlayer(k)?.rank))}</small></li>`).join('')}</ol>
-      <p class="hint">Último ahora: <b>${esc(v.lastPlace ? nameOf(players, String(v.lastPlace.key).toLowerCase()) : 'sin decidir')}</b></p></div>` : '';
+        <span class="pk-pos num">${i + 1}</span><b>${nameLink(players, k)}</b><small>${esc(rankName(viewPlayer(k)?.rank))}</small></li>`).join('')}</ol>
+      <p class="hint">Último ahora: <b>${v.lastPlace ? nameLink(players, String(v.lastPlace.key).toLowerCase()) : 'sin decidir'}</b></p></div>` : '';
   root.innerHTML = `<section class="block" aria-labelledby="pk-h">
       ${head('Pickem', hint)}
       ${bets.length ? `<div class="table-scroll"><table class="board pk-board">

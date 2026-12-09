@@ -5,7 +5,7 @@
 // when the charts or the replay tab is opened.
 import {
   esc, store, DEMO, POS_ES, fmtInt, fmtDur, matchData, playerByKey, playerHref, loadJson, avatar,
-  stateReady, matchFilesReady, noMatchDataError, NO_MATCH_DATA,
+  stateReady, matchFilesReady, noMatchDataError, NO_MATCH_DATA, replaceHash, playerLink, champLink, roleLink, loadingHtml,
 } from './shared.js';
 import { TZ } from './stats.js';
 import {
@@ -72,7 +72,7 @@ function badge(M, p) {
   if (M.ace === p) return '<span class="badge ace" title="Mejor nota del equipo perdedor">ACE</span>';
   return '';
 }
-const scoreHtml = p => (p.d.score != null ? `<span class="score">${dec(p.d.score)}</span>` : '<span class="score muted">—</span>');
+const scoreHtml = p => (p.d.score != null ? `<a class="score score-link" href="#/nota" title="Nota de la partida (0-10): cómo se calcula">${dec(p.d.score)}</a>` : '<span class="score muted">—</span>');
 
 /* ---------- header ---------- */
 function headHtml(M) {
@@ -90,17 +90,17 @@ function headHtml(M) {
   const patch = String(m.gameVersion || '').split('.').slice(0, 2).join('.');
   const meta = [fmtWhen.format(M.end), `${fmtDur(m.duration || 0)} min`, 'SoloQ', patch ? `parche ${patch}` : ''].filter(Boolean);
   const cards = ours.map(p => {
-    const rel = ours.filter(q => q !== p).map(q => `${q.teamId === p.teamId ? 'con' : 'contra'} ${esc(whoName(q))}`).join(', ');
+    const rel = ours.filter(q => q !== p).map(q => `${q.teamId === p.teamId ? 'con' : 'contra'} ${nameHtml(q)}`).join(', ');
     return `<div class="mh-card ${m.remake ? 'remake' : p.win ? 'win' : 'loss'}">
       ${champImg(p.championName, 'champ')}
       <div class="mh-card-main">
-        <span class="mh-card-name">${avatar(p.me, 'sm')}${nameHtml(p)}</span>
-        <span class="mh-card-sub">${esc(champName(p.championName))} · ${esc(POS_ES[p.teamPosition] || 'Sin rol')} · ${p.kills}/${p.deaths}/${p.assists}${rel ? ` · ${rel}` : ''}</span>
+        <span class="mh-card-name">${playerLink(p.me, avatar(p.me, 'sm'), 'av-link')}${nameHtml(p)}</span>
+        <span class="mh-card-sub">${champLink(p.championName, p.me.key)} · ${roleLink(p.teamPosition, p.me.key)} · ${p.kills}/${p.deaths}/${p.assists}${rel ? ` · ${rel}` : ''}</span>
       </div>
       <div class="mh-card-score">${scoreHtml(p)}${badge(M, p)}</div>
     </div>`;
   }).join('');
-  const star = (p, lbl) => (p ? `<span>${lbl} <b>${esc(whoName(p))}</b> (${esc(champName(p.championName))}${p.d.score != null ? `, ${dec(p.d.score)}` : ''})</span>` : '');
+  const star = (p, lbl) => (p ? `<span>${lbl} <b>${nameHtml(p)}</b> (${champLink(p.championName, p.me?.key || '')}${p.d.score != null ? `, ${dec(p.d.score)}` : ''})</span>` : '');
   return `<div class="mh">
     <p class="mh-back"><a href="#/partidas">Volver al historial</a></p>
     <h2 class="mh-title">${title}</h2>
@@ -144,7 +144,7 @@ function playerRow(M, p) {
   return `<div class="prow${p.me ? ' is-me' : ''}"${p.me ? ` style="--c:${p.me.color}"` : ''}>
     <span class="c-champ"><span class="champ-lvl">${champImg(p.championName, 'champ', 40)}<i>${p.champLevel ?? ''}</i></span>
       <span class="loadout"><span>${spellImg(p.summoner1Id)}${spellImg(p.summoner2Id)}</span><span>${runeImg(keystone)}${runeImg(second, 'ico rune2')}</span></span></span>
-    <span class="c-name">${nameHtml(p, true)}<small>${esc(champName(p.championName))}${POS_ES[p.teamPosition] ? ` · ${POS_ES[p.teamPosition]}` : ''}${keystone && runeName(keystone) ? `<span class="hide-sm"> · ${esc(runeName(keystone))}</span>` : ''}</small></span>
+    <span class="c-name">${nameHtml(p, true)}<small>${champLink(p.championName, p.me?.key || '')}${POS_ES[p.teamPosition] ? ` · ${roleLink(p.teamPosition, p.me?.key || '')}` : ''}${keystone && runeName(keystone) ? `<span class="hide-sm"> · ${esc(runeName(keystone))}</span>` : ''}</small></span>
     <span class="c-kda"><b>${p.kills}/${p.deaths}/${p.assists}</b><small>${dec(kda, 1)} KDA${p.d.kp != null ? ` · ${pct(p.d.kp)} KP` : ''}</small></span>
     <span class="c-dmg">${barHtml(dmg, M.maxDamage, 'var(--side)', `${fmtInt.format(dmg)} de daño`)}<small>${fmtInt.format(dmg)}</small></span>
     <span class="c-cs"><b>${p.cs}</b><small>${M.mins ? dec(p.cs / M.mins) : '0'}/min</small></span>
@@ -272,12 +272,12 @@ function chartsHtml(M) {
   const focus = M.byId.get(st.focus) || M.ours[0] || M.parts[0];
   const opp = M.byId.get(focus.d.opponentId);
   const team = (M.ours[0] || M.parts[0]).teamId;
-  const who = M.ours.filter(p => p.teamId === team).map(whoName).join(' y ');
+  const who = M.ours.filter(p => p.teamId === team).map(p => nameHtml(p)).join(' y ');
   const pick = [...M.teams].sort((a, b) => a.teamId - b.teamId).map(t => `<div class="pick-team ${t.side.cls}">${t.players.map(p =>
     `<button type="button" class="pick${p === focus ? ' on' : ''}" data-pid="${p.participantId}" aria-pressed="${p === focus}" title="${esc(`${whoName(p)} · ${champName(p.championName)}`)}">${champImg(p.championName, 'champ', 32)}<span>${esc(whoName(p))}</span></button>`).join('')}</div>`).join('');
   const seg = Object.entries(METRICS).map(([k, x]) => `<button type="button" class="seg${k === st.metric ? ' on' : ''}" data-metric="${k}" aria-pressed="${k === st.metric}">${x.label}</button>`).join('');
   return `<section class="chart-block" aria-labelledby="gd-h">
-      <div class="block-head"><h3 id="gd-h">Ventaja de oro${who ? ` del equipo de ${esc(who)}` : ''}</h3>
+      <div class="block-head"><h3 id="gd-h">Ventaja de oro${who ? ` del equipo de ${who}` : ''}</h3>
         <p class="hint">Oro total de su equipo menos el del rival, minuto a minuto. Por encima de la línea, van por delante.</p></div>
       <div class="chart" id="ch-gold"></div>
     </section>
@@ -361,7 +361,7 @@ function replayTab(panel, M) {
   st.replay = mountReplay(panel, {
     M, tl: st.timeline, id, t0: st.t0,
     team: (M.ours[0] || M.parts[0])?.teamId,
-    onTime: t => { if (st.id === id && st.tab === 'reproductor') history.replaceState(null, '', `#/partida/${encodeURIComponent(id)}?tab=reproductor&t=${t}`); },
+    onTime: t => { if (st.id === id && st.tab === 'reproductor') replaceHash(`#/partida/${encodeURIComponent(id)}?tab=reproductor&t=${t}`); },
   });
   st.t0 = null; // the link's second is used once; later repaints keep the replay's own time
 }
@@ -370,7 +370,7 @@ function replayTab(panel, M) {
 function setTab(root, tab) {
   st.tab = tab;
   const q = tab === 'resumen' ? '' : `?tab=${tab}`;
-  history.replaceState(null, '', `#/partida/${encodeURIComponent(st.id)}${q}`);
+  replaceHash(`#/partida/${encodeURIComponent(st.id)}${q}`);
   root.querySelectorAll('[role="tab"]').forEach(b => {
     const on = b.dataset.tab === tab;
     b.setAttribute('aria-selected', on);
@@ -438,7 +438,7 @@ function update(root) {
   if (st.error) { message(root, st.error); return; }
   requestIcons(root);
   if (!st.raw || !store.view) {
-    if (!st.rendered) root.innerHTML = '<section class="block"><p class="empty">Cargando partida…</p></section>';
+    if (!st.rendered) root.innerHTML = `<section class="block">${loadingHtml('Cargando partida…', 5)}</section>`;
     return;
   }
   // first paint, or a repaint once names (Data Dragon / challenge players) are available
