@@ -13,9 +13,9 @@
   "clips": 0,
   "cadence": "fast",
   "awaiting": [],
-  "digest": "689adf99f1d84efa58cdc6b910593d8ece2a8fd9e636c7a5ece3f76fed4cb0a9",
-  "updatedAt": "2026-12-09T18:13:35Z",
-  "checkedAt": "2026-12-09T18:13:35Z"
+  "digest": "885a90ccae2f7e86f8362e035495e2a725b56bec47152e8ad54f9a7a2119b0cf",
+  "updatedAt": "2026-12-09T18:16:04Z",
+  "checkedAt": "2026-12-09T18:16:04Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -3346,8 +3346,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T17:53:01Z",
-   "gameLength": 1114,
-   "seenAt": "2026-12-09T18:13:35Z"
+   "gameLength": 1262,
+   "seenAt": "2026-12-09T18:16:04Z"
   },
   {
    "key": "hectras#euw",
@@ -3355,8 +3355,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T18:02:13Z",
-   "gameLength": 564,
-   "seenAt": "2026-12-09T18:13:35Z"
+   "gameLength": 713,
+   "seenAt": "2026-12-09T18:16:04Z"
   },
   {
    "key": "noahscissors#6673",
@@ -3364,8 +3364,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T17:54:43Z",
-   "gameLength": 1015,
-   "seenAt": "2026-12-09T18:13:35Z"
+   "gameLength": 1164,
+   "seenAt": "2026-12-09T18:16:04Z"
   },
   {
    "key": "joinjesus#4825",
@@ -3373,8 +3373,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T17:34:16Z",
-   "gameLength": 2244,
-   "seenAt": "2026-12-09T18:13:35Z"
+   "gameLength": 2393,
+   "seenAt": "2026-12-09T18:16:04Z"
   },
   {
    "key": "colorgina#1270",
@@ -3382,8 +3382,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T18:12:14Z",
-   "gameLength": -32,
-   "seenAt": "2026-12-09T18:13:35Z"
+   "gameLength": 116,
+   "seenAt": "2026-12-09T18:16:04Z"
   }
  ]
 }
