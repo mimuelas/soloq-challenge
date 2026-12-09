@@ -128,6 +128,7 @@ function champCell(m, at) {
 function formCell(m) {
   const f = m.recent;
   if (!f.known) return `<span class="lg-cell"><small>Forma</small><span class="muted">Se rellena en las próximas actualizaciones</span></span>`;
+  if (!f.n && f.expected) return `<span class="lg-cell"><small>Forma</small><span class="muted">Descargando sus ${f.expected} últimas partidas: salen en las próximas actualizaciones</span></span>`;
   if (!f.n) return `<span class="lg-cell"><small>Forma</small><span class="muted">Sin partidas de soloQ recientes</span></span>`;
   const label = f.source === 'challenge' ? 'En el reto' : `Últimas ${f.n}`;
   return `<span class="lg-cell"><small>${label}${f.complete ? '' : ' (cargando)'}</small>${formDots(f)}

@@ -49,6 +49,7 @@ export function formOf(p) {
     last: n ? games[0].end : null,
     complete: p.key ? true : Array.isArray(p.form?.ids) && (p.form.games || []).length >= p.form.ids.length,
     known: p.key ? true : Array.isArray(p.form?.ids),
+    expected: p.key ? n : (p.form?.ids || []).length, // games listed by Riot, downloaded or not yet
     source: p.form?.source || (p.key ? 'challenge' : 'riot'),
   };
 }
