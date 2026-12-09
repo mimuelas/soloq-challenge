@@ -217,6 +217,15 @@ class StatsTest(unittest.TestCase):
         self.assertTrue(stats["rows"][0]["remake"])
         self.assertIsNone(stats["rows"][0]["players"][0]["score"])
 
+    def test_rows_carry_what_the_history_list_shows(self):
+        stats = derive.build_stats(self.entries(), self.PLAYERS)
+        row = stats["rows"][2]
+        self.assertEqual(set(row["kills"]), {"100", "200"})
+        me = row["players"][0]
+        for field in ("items", "vs", "kp", "share", "gd15", "vision", "multi", "solo", "fb"):
+            self.assertIn(field, me)
+        self.assertIsInstance(me["items"], list)
+
     def test_remake_left_out_of_aggregates(self):
         stats = derive.build_stats(self.entries(), self.PLAYERS)
         ana = stats["players"]["a#1"]["global"]

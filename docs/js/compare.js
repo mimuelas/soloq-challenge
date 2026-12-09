@@ -7,6 +7,7 @@ import { esc, store, DEMO, loadingHtml, fmtInt, playerLink, MIN_GAMES, NO_MATCH_
 import { loadStats } from './matches.js';
 import { lineChart } from './charts.js';
 import { champName } from './ddragon.js';
+import { madridDay } from './stats.js';
 
 const ROUTE = 'comparar';
 const dec = (x, n = 1) => (x == null ? '—' : Number(x).toFixed(n).replace('.', ','));
@@ -39,6 +40,10 @@ export const ROWS = [
   { k: 'score', l: 'Nota media', f: v => dec(v), better: 1 },
   { k: 'mvp', l: 'MVPs', f: int, better: 1 },
 ];
+// Every cell of the table opens that player's games in the history, sorted by the stat when the
+// history can sort by it (the rest open the list newest first).
+const ROW_SORT = { kda: 'kda', kills: 'kills', deaths: 'muertes', dpm: 'dano', goldDiff15: 'oro15', score: 'nota', mvp: 'nota', wr: '', games: '' };
+const cellHref = (row, key) => `#/partidas?jugador=${encodeURIComponent(key)}${ROW_SORT[row.k] ? `&orden=${ROW_SORT[row.k]}` : ''}`;
 const valueOf = (row, g) => (g ? (row.get ? row.get(g) : g[row.k]) ?? null : null);
 
 /* ---------- the labels ---------- */
@@ -121,10 +126,17 @@ export const SERIES = [
   { id: 'kills', l: 'Kills', get: p => p.k, f: v => dec(v) },
   { id: 'score', l: 'Nota', get: p => p.score, f: v => dec(v) },
 ];
+// How each point is smoothed: the game itself, the mean of the last N, or the mean of all so far.
+export const WINDOWS = [
+  { id: '1', l: 'Cada partida', n: 1, hint: 'Cada punto es una partida' },
+  { id: '5', l: 'Media de 5', n: 5, hint: 'Cada punto es la media de sus últimas 5 partidas' },
+  { id: '10', l: 'Media de 10', n: 10, hint: 'Cada punto es la media de sus últimas 10 partidas' },
+  { id: 'todo', l: 'Acumulada', n: Infinity, hint: 'Cada punto es su media de todo el reto hasta esa partida' },
+];
 const WINDOW = 5;
 
-// Pure: for each player key, [[nth game, moving average of the last WINDOW], ...] plus the games.
-export function seriesOf(rows, keys, stat) {
+// Pure: for each player key, [[nth game, moving average of the last `w`], ...] plus the games.
+export function seriesOf(rows, keys, stat, w = WINDOW) {
   const out = new Map(keys.map(k => [k, { games: [], points: [] }]));
   const sorted = [...(rows || [])].filter(r => !r.remake && r.duration > 0).sort((a, b) => a.start - b.start);
   for (const r of sorted) {
@@ -134,7 +146,7 @@ export function seriesOf(rows, keys, stat) {
       const v = stat.get(p, r);
       if (v == null || !Number.isFinite(v)) continue;
       e.games.push({ v, r, p });
-      const win = e.games.slice(-WINDOW);
+      const win = Number.isFinite(w) ? e.games.slice(-w) : e.games;
       e.points.push([e.games.length, Math.round((win.reduce((s, x) => s + x.v, 0) / win.length) * 100) / 100]);
     }
   }
@@ -142,7 +154,18 @@ export function seriesOf(rows, keys, stat) {
 }
 
 /* ---------- page ---------- */
-const st = { stats: null, error: null, chart: null, drawn: null, stat: 'dpm' };
+const st = { stats: null, error: null, chart: null, drawn: null, stat: 'dpm', win: '5', range: 'todo' };
+// Date range of the chart (Spanish days): [id, label, days back from today or null for all].
+const RANGES = [['todo', 'Todo el reto', null], ['hoy', 'Hoy', 0], ['ayer', 'Ayer', 1], ['3d', '3 días', 2], ['7d', '7 días', 6]];
+function inRange(row, shift) {
+  const r = RANGES.find(x => x[0] === st.range);
+  if (!r || r[2] == null) return true;
+  const today = madridDay(Date.now());
+  const day = madridDay(row.end + shift);
+  const from = madridDay(Date.parse(`${today}T12:00:00Z`) - r[2] * 864e5);
+  return st.range === 'ayer' ? day === from : day >= from && day <= today;
+}
+const winOf = () => WINDOWS.find(w => w.id === st.win) || WINDOWS[1];
 const mounted = root => root.dataset.route === ROUTE;
 
 function viewOf(key) {
@@ -184,7 +207,7 @@ function tableHtml(stats) {
     const worst = row.better && ranked.length > 1 ? (row.better > 0 ? Math.min(...ranked) : Math.max(...ranked)) : null;
     const cells = vals.map((v, i) => {
       const cls = best === worst || !enough[i] || v == null ? '' : v === best ? ' best' : v === worst ? ' worst' : '';
-      return `<td class="r num${cls}">${v == null ? '—' : esc(row.f(v))}</td>`;
+      return `<td class="r num${cls}">${v == null ? '—' : `<a class="cmp-cell" href="${esc(cellHref(row, keys[i]))}" title="Ver sus partidas${ROW_SORT[row.k] ? ` ordenadas por ${esc(row.l.toLowerCase())}` : ''}">${esc(row.f(v))}</a>`}</td>`;
     }).join('');
     const chartable = SERIES.some(s => s.id === row.k);
     const label = chartable ? `<button type="button" class="linkish" data-stat="${row.k}">${esc(row.l)}</button>` : esc(row.l);
@@ -193,15 +216,19 @@ function tableHtml(stats) {
   return `<div class="table-scroll"><table class="board cmp-table">
       <thead><tr><th scope="col"><span class="sr-only">Estadística</span></th>${head}</tr></thead>
       <tbody>${body}</tbody></table></div>
-    <p class="hint">Media por partida de todo el reto. En verde el mejor y en rojo el peor de cada fila (solo cuentan quienes tienen ${MIN_GAMES} partidas o más). Toca una estadística con enlace para verla partida a partida abajo.</p>`;
+    <p class="hint">Media por partida de todo el reto. En verde el mejor y en rojo el peor de cada fila (solo cuentan quienes tienen ${MIN_GAMES} partidas o más). Toca el nombre de una estadística subrayada para verla partida a partida abajo, o una cifra para abrir las partidas de ese jugador ordenadas por ella.</p>`;
 }
 
 function chartShell() {
   return `<div class="segs cmp-picks" role="group" aria-label="Estadística de la gráfica">${SERIES.map(s =>
     `<button type="button" class="seg${s.id === st.stat ? ' on' : ''}" data-stat="${s.id}" aria-pressed="${s.id === st.stat}">${esc(s.l)}</button>`).join('')}</div>
+    <div class="segs cmp-ranges" role="group" aria-label="Fechas">${RANGES.map(([id, l]) =>
+    `<button type="button" class="seg${id === st.range ? ' on' : ''}" data-range="${id}" aria-pressed="${id === st.range}">${esc(l)}</button>`).join('')}</div>
+    <div class="segs cmp-wins" role="group" aria-label="Cómo se suaviza">${WINDOWS.map(w =>
+    `<button type="button" class="seg${w.id === st.win ? ' on' : ''}" data-win="${w.id}" aria-pressed="${w.id === st.win}">${esc(w.l)}</button>`).join('')}</div>
     <div class="ch-legend legend" id="cmp-legend"></div>
     <div id="cmp-chart" class="chart"></div>
-    <p class="hint note">Cada punto es la media de sus últimas ${WINDOW} partidas; en el eje, su partida número N del reto.</p>`;
+    <p class="hint note" id="cmp-note">${esc(winOf().hint)}, con todas sus partidas del reto; en el eje, su partida número N.</p>`;
 }
 
 function renderChart(root) {
@@ -210,7 +237,13 @@ function renderChart(root) {
   if (st.chart) { st.chart.destroy(); st.chart = null; }
   const stat = SERIES.find(s => s.id === st.stat) || SERIES[0];
   const keys = Object.keys(st.stats.players || {});
-  const data = seriesOf(st.stats.rows, keys, stat);
+  const shift0 = DEMO ? store.demoShift : 0;
+  const data = seriesOf((st.stats.rows || []).filter(r => inRange(r, shift0)), keys, stat, winOf().n);
+  const note = root.querySelector('#cmp-note');
+  const rl = RANGES.find(x => x[0] === st.range);
+  const scope = rl && rl[2] != null ? `con sus partidas de ${rl[1].toLowerCase() === 'hoy' || rl[1] === 'Ayer' ? rl[1].toLowerCase() : `los últimos ${rl[1]}`}` : 'con todas sus partidas del reto';
+  if (note) note.textContent = `${winOf().hint}, ${scope}; en el eje, su partida número N.`;
+  if (![...data.values()].some(d => d.points.length)) { box.innerHTML = '<p class="empty">Nadie jugó en esas fechas.</p>'; root.querySelector('#cmp-legend').innerHTML = ''; return; }
   const shift = DEMO ? store.demoShift : 0;
   const series = keys.filter(k => data.get(k).points.length).map(k => {
     const p = viewOf(k);
@@ -223,7 +256,7 @@ function renderChart(root) {
     x: { fmt: v => `${v}.ª`, step: most > 40 ? 10 : most > 12 ? 5 : 1 },
     y: { fmt: v => stat.f(v), zero: stat.id !== 'score' },
     height: { wide: 320, narrow: 260 },
-    label: `${stat.l} de los seis partida a partida, media de las últimas ${WINDOW}`,
+    label: `${stat.l} de los seis partida a partida (${winOf().l.toLowerCase()})`,
     tip: (x, rows) => `<div class="tip-date">${x}.ª partida de cada uno</div>` + rows.map(rw => {
       const g = data.get(rw.s.id)?.games[x - 1];
       const extra = g ? ` · ${esc(champName(g.p.champion))} ${esc(fmtShort.format(g.r.end + shift))}` : '';
@@ -258,10 +291,12 @@ function render(root, full = true) {
   renderChart(root);
 }
 
+const writeQuery = () => history.replaceState(history.state, '', `#/comparar?stat=${st.stat}${st.win !== '5' ? `&media=${st.win}` : ''}${st.range !== 'todo' ? `&fechas=${st.range}` : ''}`);
+
 function pick(root, id, scroll) {
   if (!SERIES.some(s => s.id === id)) return;
   st.stat = id;
-  history.replaceState(history.state, '', `#/comparar?stat=${id}`);
+  writeQuery();
   root.querySelectorAll('.cmp-picks .seg').forEach(b => { const on = b.dataset.stat === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   renderChart(root);
   if (scroll) root.querySelector('#cmp-c-h')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -269,6 +304,22 @@ function pick(root, id, scroll) {
 
 let lastRoot = null;
 function onClick(e) {
+  const rg = e.target.closest('[data-range]');
+  if (rg && lastRoot) {
+    st.range = rg.dataset.range;
+    writeQuery();
+    lastRoot.querySelectorAll('.cmp-ranges .seg').forEach(b => { const on = b.dataset.range === st.range; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    renderChart(lastRoot);
+    return;
+  }
+  const w = e.target.closest('[data-win]');
+  if (w && lastRoot) {
+    st.win = w.dataset.win;
+    writeQuery();
+    lastRoot.querySelectorAll('.cmp-wins .seg').forEach(b => { const on = b.dataset.win === st.win; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    renderChart(lastRoot);
+    return;
+  }
   const b = e.target.closest('[data-stat]');
   if (b && lastRoot) pick(lastRoot, b.dataset.stat, !b.classList.contains('seg'));
 }
@@ -279,6 +330,10 @@ export const comparePage = {
     lastRoot = root;
     const want = params.query?.get('stat');
     if (want && SERIES.some(s => s.id === want)) st.stat = want;
+    const media = params.query?.get('media');
+    if (media && WINDOWS.some(w => w.id === media)) st.win = media;
+    const fechas = params.query?.get('fechas');
+    if (fechas && RANGES.some(r => r[0] === fechas)) st.range = fechas;
     st.drawn = null;
     root.addEventListener('click', onClick);
     render(root);

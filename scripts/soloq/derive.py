@@ -492,15 +492,29 @@ def match_row(match: dict, derived: dict, games: list) -> dict:
         p = parts.get(pid)
         return None if p is None else [pid, p.get("championName") or ""]
 
+    kills = {}
+    for p in parts.values():
+        team = str(p.get("teamId"))
+        kills[team] = kills.get(team, 0) + (num(p.get("kills")) or 0)
+
+    def multi(g):
+        return 5 if g["pentas"] else 4 if g["quadras"] else 3 if g["triples"] else 2 if g["doubles"] else None
+
     return {
         "id": match.get("id"), "start": match.get("start"), "end": match.get("end"),
         "duration": match.get("duration"), "queue": match.get("queueId"), "remake": derived["remake"],
         "mvp": who(derived.get("mvp")), "ace": who(derived.get("ace")),
+        "kills": kills,
         "players": [{
             "key": g["key"], "team": g["team"], "win": g["win"], "champion": g["champion"], "role": g["role"],
             "k": g["kills"], "d": g["deaths"], "a": g["assists"], "cs": g["cs"], "gold": g["gold"],
             "damage": g["damage"], "score": g["score"],
             "tag": "MVP" if g["mvp"] else "ACE" if g["ace"] else None,
+            # Enough to read a game from the list without opening it.
+            "items": (parts.get(g["pid"]) or {}).get("items") or [],
+            "vs": (who(g.get("opponentId")) or [None, None])[1],
+            "kp": g["kp"], "share": g["damageShare"], "gd15": g["goldDiff15"], "vision": g["vision"],
+            "multi": multi(g), "solo": g["soloKills"], "fb": g["firstBlood"] or None,
         } for g in games],
     }
 
