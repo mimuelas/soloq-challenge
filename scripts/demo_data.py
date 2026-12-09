@@ -445,16 +445,19 @@ class DemoRiot:
         if "/champion-masteries/by-puuid/" in url:
             row = self.people[puuid]
             champ, points, place = row[2], row[10], row[11]
-            others = [{"championId": 900 + i, "championLevel": 10, "championPoints": 400000 - i * 30000,
-                       "lastPlayTime": 1} for i in range(max(0, place - 1))]
+            pool = [c for c in (24, 11, 105, 238, 7, 55, 84, 157, 64, 99, 12, 40, 81, 202, 236) if c != champ]
+            # the champions above this one (more points), then this one, then a long tail
+            above = [{"championId": c, "championLevel": 30 - i * 3, "championPoints": 600000 - i * 90000,
+                      "lastPlayTime": 1} for i, c in enumerate(pool[:max(0, place - 1)])]
+            low = points if points is not None else 900
+            tail = [{"championId": c, "championLevel": 2, "championPoints": max(100, low // (i + 2)), "lastPlayTime": 1}
+                    for i, c in enumerate(pool[max(0, place - 1):])]
             if points is None:
-                return others
+                return above + tail
             cur = {"championId": champ, "championLevel": max(1, min(60, points // 12000)), "championPoints": points,
                    "lastPlayTime": int((self.now - timedelta(days=2 + place)).timestamp() * 1000),
                    "milestoneGrades": ["A", "S-", "B+", "A+"][: 1 + place % 4]}
-            top = [{"championId": c, "championLevel": 20, "championPoints": 500000 - 1000 * c, "lastPlayTime": 1}
-                   for c in (24, 11, 105)]
-            return (others + [cur] + top)[:max(place, 1)] + top[: 3]
+            return above + [cur] + tail
         if "/ids?" in url:
             return self._ids(puuid)
         mid = url.rsplit("/", 1)[1]
