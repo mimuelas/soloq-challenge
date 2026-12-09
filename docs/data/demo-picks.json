@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "note": "Demo data for ?demo (invented bets, same shape as picks.json). Dates are shifted by the page.",
   "closesAt": "2026-12-13T22:59:59Z",
   "players": [
@@ -24,29 +24,6 @@
       "name": "Garbanzo"
     }
   ],
-  "duels": [
-    {
-      "id": "kaiser-torpedo",
-      "a": "kaiser#demo",
-      "b": "torpedo#demo",
-      "metric": "lp",
-      "label": "Más LP ganados en el reto"
-    },
-    {
-      "id": "nebulosa-pistacho",
-      "a": "nebulosa#demo",
-      "b": "pistacho#demo",
-      "metric": "games",
-      "label": "Más partidas jugadas"
-    },
-    {
-      "id": "garbanzo-kaiser",
-      "a": "garbanzo#demo",
-      "b": "kaiser#demo",
-      "metric": "kda",
-      "label": "Mejor KDA"
-    }
-  ],
   "bets": [
     {
       "label": "Kaiser",
@@ -58,12 +35,29 @@
         "nebulosa#demo"
       ],
       "last": "pistacho#demo",
-      "duels": {
-        "kaiser-torpedo": "kaiser#demo",
-        "nebulosa-pistacho": "pistacho#demo",
-        "garbanzo-kaiser": "garbanzo#demo"
+      "votedAt": "2026-12-08T10:00:00Z",
+      "version": 2,
+      "categories": {
+        "lp": "nebulosa#demo",
+        "games": "torpedo#demo",
+        "kda": "pistacho#demo",
+        "dpm": "kaiser#demo",
+        "cspm": "kaiser#demo",
+        "mvp": "garbanzo#demo",
+        "tilt": "kaiser#demo",
+        "reveal": "nebulosa#demo",
+        "flop": "garbanzo#demo"
       },
-      "votedAt": "2026-12-08T10:00:00Z"
+      "quote": "Garbanzo último y le saco 2.000 LP",
+      "spicy": {
+        "ghost": "nebulosa#demo",
+        "donor": "torpedo#demo",
+        "blackday": "pistacho#demo",
+        "shame": "kaiser#demo"
+      },
+      "tier": "GOLD",
+      "joker": "flop",
+      "quoteTo": "garbanzo#demo"
     },
     {
       "label": "Torpedo",
@@ -75,12 +69,28 @@
         "garbanzo#demo"
       ],
       "last": "garbanzo#demo",
-      "duels": {
-        "kaiser-torpedo": "torpedo#demo",
-        "nebulosa-pistacho": "pistacho#demo",
-        "garbanzo-kaiser": "garbanzo#demo"
+      "votedAt": "2026-12-08T11:13:00Z",
+      "version": 2,
+      "categories": {
+        "lp": "kaiser#demo",
+        "games": "garbanzo#demo",
+        "kda": "torpedo#demo",
+        "dpm": "kaiser#demo",
+        "cspm": "kaiser#demo",
+        "mvp": "pistacho#demo",
+        "tilt": "pistacho#demo",
+        "reveal": "kaiser#demo",
+        "flop": "torpedo#demo"
       },
-      "votedAt": "2026-12-08T11:13:00Z"
+      "quote": "Este reto lo gano con los ojos cerrados",
+      "spicy": {
+        "ghost": "kaiser#demo",
+        "donor": "nebulosa#demo",
+        "blackday": "garbanzo#demo",
+        "shame": "kaiser#demo"
+      },
+      "tier": "PLATINUM",
+      "joker": "lp"
     },
     {
       "label": "Nebulosa",
@@ -92,12 +102,19 @@
         "torpedo#demo"
       ],
       "last": "torpedo#demo",
-      "duels": {
-        "kaiser-torpedo": "kaiser#demo",
-        "nebulosa-pistacho": "nebulosa#demo",
-        "garbanzo-kaiser": "garbanzo#demo"
-      },
-      "votedAt": "2026-12-08T12:26:00Z"
+      "votedAt": "2026-12-08T12:26:00Z",
+      "version": 2,
+      "categories": {
+        "lp": "kaiser#demo",
+        "games": "garbanzo#demo",
+        "kda": "pistacho#demo",
+        "dpm": "kaiser#demo",
+        "cspm": "garbanzo#demo",
+        "mvp": "kaiser#demo",
+        "tilt": "torpedo#demo",
+        "reveal": "garbanzo#demo",
+        "flop": "kaiser#demo"
+      }
     },
     {
       "label": "Pistacho",
@@ -109,12 +126,29 @@
         "garbanzo#demo"
       ],
       "last": "kaiser#demo",
-      "duels": {
-        "kaiser-torpedo": "kaiser#demo",
-        "nebulosa-pistacho": "nebulosa#demo",
-        "garbanzo-kaiser": "garbanzo#demo"
+      "votedAt": "2026-12-09T13:39:00Z",
+      "version": 2,
+      "categories": {
+        "lp": "garbanzo#demo",
+        "games": "garbanzo#demo",
+        "kda": "pistacho#demo",
+        "dpm": "kaiser#demo",
+        "cspm": "torpedo#demo",
+        "mvp": "kaiser#demo",
+        "tilt": "garbanzo#demo",
+        "reveal": "torpedo#demo",
+        "flop": "nebulosa#demo"
       },
-      "votedAt": "2026-12-09T13:39:00Z"
+      "quote": "Kaiser es un KDA player",
+      "spicy": {
+        "ghost": "garbanzo#demo",
+        "donor": "pistacho#demo",
+        "blackday": "kaiser#demo",
+        "shame": "garbanzo#demo"
+      },
+      "tier": "GOLD",
+      "joker": "dpm",
+      "quoteTo": "kaiser#demo"
     },
     {
       "label": "Garbanzo",
@@ -126,12 +160,27 @@
         "nebulosa#demo"
       ],
       "last": "nebulosa#demo",
-      "duels": {
-        "kaiser-torpedo": "torpedo#demo",
-        "nebulosa-pistacho": "nebulosa#demo",
-        "garbanzo-kaiser": "garbanzo#demo"
+      "votedAt": "2026-12-09T14:52:00Z",
+      "version": 2,
+      "categories": {
+        "lp": "pistacho#demo",
+        "games": "torpedo#demo",
+        "kda": "garbanzo#demo",
+        "dpm": "kaiser#demo",
+        "cspm": "garbanzo#demo",
+        "mvp": "nebulosa#demo",
+        "tilt": "garbanzo#demo",
+        "reveal": "torpedo#demo",
+        "flop": "kaiser#demo"
       },
-      "votedAt": "2026-12-09T14:52:00Z"
+      "spicy": {
+        "ghost": "garbanzo#demo",
+        "donor": "kaiser#demo",
+        "blackday": "garbanzo#demo",
+        "shame": "garbanzo#demo"
+      },
+      "tier": "DIAMOND",
+      "joker": "lp"
     },
     {
       "label": "Lucía",
@@ -143,12 +192,28 @@
         "garbanzo#demo"
       ],
       "last": "pistacho#demo",
-      "duels": {
-        "kaiser-torpedo": "kaiser#demo",
-        "nebulosa-pistacho": "nebulosa#demo",
-        "garbanzo-kaiser": "garbanzo#demo"
+      "votedAt": "2026-12-09T15:05:00Z",
+      "version": 2,
+      "categories": {
+        "lp": "garbanzo#demo",
+        "games": "garbanzo#demo",
+        "kda": "torpedo#demo",
+        "dpm": "nebulosa#demo",
+        "cspm": "kaiser#demo",
+        "mvp": "garbanzo#demo",
+        "tilt": "kaiser#demo",
+        "reveal": "garbanzo#demo",
+        "flop": "kaiser#demo"
       },
-      "votedAt": "2026-12-09T15:05:00Z"
+      "quote": "Garbanzo último y le saco 2.000 LP",
+      "spicy": {
+        "ghost": "torpedo#demo",
+        "donor": "kaiser#demo",
+        "blackday": "garbanzo#demo",
+        "shame": "torpedo#demo"
+      },
+      "tier": "EMERALD",
+      "joker": "tilt"
     },
     {
       "label": "Dani",
@@ -160,12 +225,89 @@
         "pistacho#demo"
       ],
       "last": "garbanzo#demo",
-      "duels": {
-        "kaiser-torpedo": "torpedo#demo",
-        "nebulosa-pistacho": "pistacho#demo",
-        "garbanzo-kaiser": "kaiser#demo"
-      },
-      "votedAt": "2026-12-10T16:18:00Z"
+      "votedAt": "2026-12-10T16:18:00Z",
+      "version": 1
+    }
+  ],
+  "categories": [
+    {
+      "id": "lp",
+      "metric": "lp",
+      "label": "Más LP ganados en el reto"
+    },
+    {
+      "id": "games",
+      "metric": "games",
+      "label": "Más partidas jugadas"
+    },
+    {
+      "id": "kda",
+      "metric": "kda",
+      "label": "Mejor KDA"
+    },
+    {
+      "id": "dpm",
+      "metric": "dpm",
+      "label": "Más daño a campeones por minuto"
+    },
+    {
+      "id": "cspm",
+      "metric": "cspm",
+      "label": "Más farm (CS por minuto)"
+    },
+    {
+      "id": "mvp",
+      "metric": "mvp",
+      "label": "Más MVPs",
+      "hint": "MVP de partida según la nota de la web"
+    },
+    {
+      "id": "tilt",
+      "metric": "tilt",
+      "label": "El más tilteado",
+      "hint": "La racha de derrotas seguidas más larga"
+    },
+    {
+      "id": "reveal",
+      "metric": "climb",
+      "label": "Revelación",
+      "hint": "Quien más puestos sube desde el cierre del pickem"
+    },
+    {
+      "id": "flop",
+      "metric": "fall",
+      "label": "Decepción",
+      "hint": "Quien más puestos baja desde el cierre del pickem"
+    }
+  ],
+  "spicy": [
+    {
+      "id": "ghost",
+      "metric": "fewGames",
+      "emoji": "👻",
+      "label": "El desaparecido",
+      "hint": "Quien menos partidas juega en todo el reto"
+    },
+    {
+      "id": "donor",
+      "metric": "maxDeaths",
+      "emoji": "💀",
+      "label": "Donante oficial",
+      "hint": "Más muertes en una sola partida"
+    },
+    {
+      "id": "blackday",
+      "metric": "lossDay",
+      "emoji": "🌑",
+      "label": "El día negro",
+      "hint": "Más derrotas en un mismo día"
+    },
+    {
+      "id": "shame",
+      "metric": "worstGame",
+      "emoji": "🤡",
+      "label": "La partida de la vergüenza",
+      "hint": "La peor nota de una partida en todo el reto"
     }
   ]
 }

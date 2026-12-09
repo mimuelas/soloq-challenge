@@ -33,7 +33,7 @@ tests/                  tests del recolector, los cálculos y el pickem
 | `#/partidas` | Quién está jugando ahora, historial de todas las partidas del reto con filtros por jugador, campeón, rol y resultado (los filtros van en el enlace, se pueden compartir) y partidas por día. |
 | `#/partida/<id>` | Una partida: resumen de los dos equipos, estadísticas, gráficas y reproductor de la partida en el minimapa. |
 | `#/jugador/<clave>` | Ficha de un jugador: todas sus estadísticas comparadas con el grupo, por campeón y por rol, mapa de dónde mata y dónde muere, tendencias y nota de cada partida. |
-| `#/pickem` | Apuestas del reto: orden final, último y tres duelos. |
+| `#/pickem` | Apuestas del reto: orden final, último, nueve categorías entre los seis, cuatro picantes (el desaparecido, donante oficial, el día negro, la partida de la vergüenza), la liga a la que llega el ganador, un comodín de doble o nada y una frase de beef dirigida a quien quieras (sale en el muro del beef). |
 | `#/normas` | Normas del reto (salen de `docs/data/rules.json`). |
 | `#/nota` | Cómo se calcula la nota de cada partida (0 a 10), el MVP y el ACE. |
 
@@ -52,13 +52,13 @@ Todo sale de la API de Riot y de Data Dragon (iconos y nombres). Si se cambia un
 
 ## Pickem: recoger las apuestas
 
-Cada uno rellena `#/pickem`, pulsa «Copiar apuesta» y manda el texto por privado a un organizador. El organizador:
+Cada uno rellena `#/pickem`, pulsa «Copiar apuesta» y manda el texto al grupo o por privado a un organizador. El organizador:
 
 1. Hace `git pull` y pega los mensajes recibidos en un `.txt` fuera del repo (vale el chat entero).
 2. Antes del cierre: `python scripts/import_picks.py C:/ruta/apuestas.txt --before-close`. Después del cierre, sin `--before-close`. Con `--dry-run` ve el resultado sin escribir nada.
 3. Hace commit y push de `docs/data/picks.json` y `docs/data/pickem.json`. Se puede importar por tandas: cada importación se junta con lo que ya había (una apuesta por nombre, gana la última).
 
-El cierre, los jugadores y los duelos están en `docs/data/pickem.json`.
+El cierre, los jugadores y las categorías están en `docs/data/pickem.json`. Las apuestas del primer formulario (con duelos, `PICKEM:v1`) se siguen importando: les cuentan el orden y el último. Las v2 mandadas antes de los picantes (sin la parte `x`) siguen valiendo y puntúan 0 en los picantes.
 
 ## Puesta en marcha
 

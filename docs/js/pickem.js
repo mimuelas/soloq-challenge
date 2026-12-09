@@ -1,20 +1,30 @@
 // Pickem page (#/pickem). No database: until the deadline the page is a form that builds a short
-// text with the bet encoded inside (one PICKEM line); the voter copies it and sends it privately to
-// one of the organizers (Teno or Miguelo), who import the texts with scripts/import_picks.py into
-// data/picks.json, incrementally and also before the deadline. Bets already imported are listed
-// below the form (no points yet); after the deadline the page shows them all with live points.
+// text with the bet encoded inside (one PICKEM line); the voter copies it and sends it to the group
+// or privately to one of the organizers (Teno or Miguelo), who import the texts with
+// scripts/import_picks.py into data/picks.json, incrementally and also before the deadline. Bets
+// already imported are listed below the form (no points yet) with what the group picks most;
+// after the deadline the page shows them all with live points.
 //
 // Data sources:
 //   ?demo                    data/demo-picks.json, listed as received (add &pickem=cerrado to see the reveal)
-//   data/pickem.json         { closesAt, revealed, players, duels }
+//   data/pickem.json         { closesAt, revealed, players, categories }
 //   data/picks.json          the imported bets; only fetched when `revealed` is true (import_picks.py
 //                            sets it when it first writes picks.json), so no 404 before any import
+//   data/stats.json          only after the deadline, for the categories that need it (MVPs)
 //
 // Bet line (parsed by scripts/import_picks.py; keep both sides in sync):
-//   PICKEM:v1:<base64url of UTF-8 JSON {v, n, r, l, d, t}>:FIN
+//   PICKEM:v2:<base64url of UTF-8 JSON {v, n, r, l, c, f, t, x}>:FIN
 //   n voter name, r ranking (player names, first to last), l last place (name),
-//   d duel picks (names, in the order of pickem.json duels), t epoch seconds when copied.
-import { esc, store, DEMO, loadJson, rankName, sign } from './shared.js';
+//   c category picks (player names, in the order of pickem.json categories), f optional trash talk
+//   line (<= 80 characters), t epoch seconds when copied.
+//   x (optional, added 09/12/2026, so v2 bets sent before it stay valid): the spicy part,
+//   { s: spicy picks (names, in the order of pickem.json `spicy`), j: joker category id (x2),
+//     w: league the winner reaches (one of WINNER_TIERS), o: name the trash talk is aimed at }.
+//   v1 bets (with 1-vs-1 duels instead of categories) still import: their order and last place
+//   count, their duels do not (the categories replaced them on 09/12/2026).
+import { esc, store, DEMO, loadJson, rankName, sign, score, tierIdx, TIER_ES } from './shared.js';
+import { madridDay } from './stats.js';
+import { loadStats } from './matches.js';
 
 const ROUTE = 'pickem';
 const DEFAULT_CLOSES_AT = '2026-12-13T23:59:59+01:00';
@@ -23,14 +33,57 @@ const DRAFT_KEY = DEMO ? 'soloq-pickem-draft-demo' : 'soloq-pickem-draft';
 const OTHER = '__other';
 const ORGANIZERS = 'Teno o a Miguelo';
 
-// Scoring, explained on the page.
-export const POINTS = { exact: 3, near: 1, last: 5, duel: 2 };
+const QUOTE_MAX = 80;
 
-const METRICS = {
-  lp: { name: 'LP ganados', value: p => p.delta, fmt: v => `${sign(v)} LP` },
-  games: { name: 'partidas', value: p => p.games?.length ?? null, fmt: v => `${v} partidas` },
-  kda: { name: 'KDA', value: p => p.kda, fmt: v => `KDA ${v.toFixed(2)}` },
+// Scoring, explained on the page.
+export const POINTS = { exact: 3, near: 1, last: 5, category: 2, spicy: 2, tier: 3, joker: 2 };
+// «¿A qué liga llega el ganador?»: the tier of whoever is first when the challenge ends.
+export const WINNER_TIERS = ['GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND'];
+const WINNER_TIER_ES = { GOLD: 'Oro o menos', PLATINUM: 'Platino', EMERALD: 'Esmeralda', DIAMOND: 'Diamante o más' };
+const tierBucket = tier => {
+  const i = tierIdx(tier);
+  if (i < 0) return null;
+  return i <= tierIdx('GOLD') ? 'GOLD' : i >= tierIdx('DIAMOND') ? 'DIAMOND' : tier;
 };
+
+// Category metrics: value(view player, ctx) -> number (higher wins) or null while unknown.
+// ctx = { climb: Map key -> places climbed since the pickem closed, stats: stats.json or null }.
+const statOf = (ctx, p, k) => ctx.stats?.players?.[String(p.key || '').toLowerCase()]?.global?.[k] ?? null;
+// Per-game rows of one player from stats.json (all the challenge games, remakes out).
+const rowsOf = (ctx, p) => {
+  const key = String(p.key || '').toLowerCase();
+  if (!ctx.stats?.rows) return null;
+  const out = [];
+  for (const r of ctx.stats.rows) {
+    if (r.remake) continue;
+    const me = (r.players || []).find(x => x.key === key);
+    if (me) out.push({ ...me, start: r.start });
+  }
+  return out;
+};
+const maxLossesInADay = rows => {
+  const n = new Map();
+  for (const r of rows) if (!r.win) { const d = madridDay(r.start); n.set(d, (n.get(d) || 0) + 1); }
+  return n.size ? Math.max(...n.values()) : 0;
+};
+export const METRICS = {
+  lp: { value: p => p.delta, fmt: v => `${sign(v)} LP` },
+  games: { value: p => p.games?.length ?? null, fmt: v => `${v} partidas` },
+  kda: { value: p => (p.games?.length ? p.kda : null), fmt: v => `KDA ${v.toFixed(2)}` },
+  dpm: { value: p => p.dpm ?? null, fmt: v => `${Math.round(v)} daño/min` },
+  cspm: { value: p => p.csm ?? null, fmt: v => `${v.toFixed(1)} CS/min` },
+  mvp: { value: (p, ctx) => statOf(ctx, p, 'mvp'), fmt: v => `${v} MVP` },
+  tilt: { value: p => (p.games?.length ? p.streak?.bestL ?? 0 : null), fmt: v => `${v} derrotas seguidas` },
+  climb: { value: (p, ctx) => ctx.climb?.get(String(p.key || '').toLowerCase()) ?? null, fmt: v => `${sign(v)} puestos` },
+  fall: { value: (p, ctx) => { const c = ctx.climb?.get(String(p.key || '').toLowerCase()); return c == null ? null : -c; }, fmt: v => `${sign(-v)} puestos` },
+  // Spicy ones (higher value wins, so «fewest games» is the negative count).
+  fewGames: { value: p => (p.games ? -p.games.length : null), fmt: v => `${-v} partidas` },
+  maxDeaths: { value: (p, ctx) => { const r = rowsOf(ctx, p); return r?.length ? Math.max(...r.map(x => x.d || 0)) : null; }, fmt: v => `${v} muertes en una partida` },
+  lossDay: { value: (p, ctx) => { const r = rowsOf(ctx, p); return r?.length ? maxLossesInADay(r) : null; }, fmt: v => `${v} derrotas en un día` },
+  worstGame: { value: (p, ctx) => { const r = rowsOf(ctx, p)?.filter(x => x.score != null); return r?.length ? -Math.min(...r.map(x => x.score)) : null; }, fmt: v => `nota ${(-v).toFixed(1).replace('.', ',')}` },
+};
+// Revelation and flop need someone to actually move: nobody scores while the best value is 0.
+const NEEDS_POSITIVE = new Set(['climb', 'fall']);
 
 const fmtClose = new Intl.DateTimeFormat('es-ES', {
   weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid',
@@ -102,19 +155,22 @@ function countdown(ms) {
   return `<span>${d}<small>d</small></span><span>${String(h).padStart(2, '0')}<small>h</small></span><span>${String(min).padStart(2, '0')}<small>min</small></span>`;
 }
 
-function maxPoints(players, duels) {
-  return players.length * POINTS.exact + POINTS.last + duels.length * POINTS.duel;
+function maxPoints(players, cats, spicy = []) {
+  return players.length * POINTS.exact + POINTS.last + cats.length * POINTS.category
+    + spicy.length * POINTS.spicy + (spicy.length ? POINTS.tier + POINTS.joker : 0);
 }
 
-function scoringHtml(players, duels) {
-  const n = players.length || 6, nd = duels.length || 3;
+function scoringHtml(players, cats, spicy = []) {
+  const n = players.length || 6;
   return `<ul class="pk-rules">
       <li><b>${POINTS.exact} puntos</b> por cada jugador que pongas en su puesto exacto y <b>${POINTS.near}</b> si te quedas a un puesto.</li>
       <li><b>${POINTS.last} puntos</b> si aciertas quién queda último y se come el castigo.</li>
-      <li><b>${POINTS.duel} puntos</b> por cada duelo acertado. Si empatan, nadie puntúa.</li>
-      <li>Máximo: ${n * POINTS.exact + POINTS.last + nd * POINTS.duel} puntos. Gana quien más tenga al acabar el reto; si empatan, quien acierte más puestos exactos, y si sigue el empate, quien apostó antes.</li>
+      <li><b>${POINTS.category} puntos</b> por cada categoría acertada. Si hay empate en una categoría, puntúa quien eligió a cualquiera de los empatados.</li>
+      ${spicy.length ? `<li>🌶️ <b>${POINTS.spicy} puntos</b> por cada picante acertado y <b>${POINTS.tier}</b> si aciertas a qué liga llega el ganador.</li>
+      <li>🃏 <b>Comodín</b>: la categoría o el picante donde te la juegas puntúa el doble si aciertas y te quita ${POINTS.joker} si fallas.</li>` : ''}
+      <li>Máximo: ${maxPoints({ length: n }, cats, spicy)} puntos. Gana quien más tenga al acabar el reto; si empatan, quien acierte más puestos exactos, y si sigue el empate, quien apostó antes.</li>
     </ul>
-    <p class="hint">Mientras dura el reto, los puntos se calculan con la clasificación del momento. Quien aún no tiene rango cuenta detrás de los que sí lo tienen.</p>`;
+    <p class="hint">Revelación y decepción: quién sube o baja más puestos entre el cierre del pickem y el final del reto (si nadie se mueve, nadie puntúa). Daño, farm y KDA, de todas sus partidas del reto. Mientras dura el reto, los puntos se calculan con lo de ese momento. Quien aún no tiene rango cuenta detrás de los que sí lo tienen.</p>`;
 }
 
 /* ---------- the bet text (pure) ---------- */
@@ -124,30 +180,47 @@ function base64url(text) {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-// bet = { name, ranking: [keys], last: key, duels: { id: key } }; at = epoch ms.
-export function betPayload(bet, players, duels, at = Date.now()) {
-  return {
-    v: 1,
+export const cleanQuote = q => String(q || '').replace(/\s+/g, ' ').trim().slice(0, QUOTE_MAX);
+
+// bet = { name, ranking: [keys], last: key, categories: { id: key }, quote,
+//         spicy: { id: key }, joker: id, tier, quoteTo: key }; at = epoch ms.
+export function betPayload(bet, players, cats, at = Date.now(), spicy = []) {
+  const p = {
+    v: 2,
     n: bet.name,
     r: bet.ranking.map(k => nameOf(players, k)),
     l: nameOf(players, bet.last),
-    d: duels.map(du => nameOf(players, bet.duels[du.id])),
+    c: cats.map(c => nameOf(players, bet.categories[c.id])),
     t: Math.floor(at / 1000),
   };
+  const f = cleanQuote(bet.quote);
+  if (f) p.f = f;
+  if (spicy.length) {
+    p.x = { s: spicy.map(c => nameOf(players, bet.spicy?.[c.id])), j: bet.joker, w: bet.tier };
+    if (f && bet.quoteTo) p.x.o = nameOf(players, bet.quoteTo);
+  }
+  return p;
 }
 
 export function betLine(payload) {
-  return `PICKEM:v1:${base64url(JSON.stringify(payload))}:FIN`;
+  return `PICKEM:v2:${base64url(JSON.stringify(payload))}:FIN`;
 }
 
 // What gets pasted in WhatsApp: readable lines first, the encoded line last.
-export function betText(bet, players, duels, at = Date.now()) {
-  const p = betPayload(bet, players, duels, at);
+export function betText(bet, players, cats, at = Date.now(), spicy = []) {
+  const p = betPayload(bet, players, cats, at, spicy);
+  const joker = [...cats, ...spicy].find(c => c.id === p.x?.j);
   return [
     `Pickem del reto soloQ: apuesta de ${p.n}`,
     ...p.r.map((name, i) => `${i + 1}. ${name}`),
     `Último: ${p.l}`,
-    ...duels.map((du, i) => `${du.label}: ${p.d[i]}`),
+    ...cats.map((c, i) => `${c.label}: ${p.c[i]}`),
+    ...(p.x ? [
+      ...spicy.map((c, i) => `🌶️ ${c.label}: ${p.x.s[i]}`),
+      `🌶️ El ganador llega a: ${WINNER_TIER_ES[p.x.w] || p.x.w}`,
+      ...(joker ? [`🃏 Comodín (x2 o -${POINTS.joker}): ${joker.label}`] : []),
+    ] : []),
+    ...(p.f ? [`🔥 «${p.f}»${p.x?.o ? ` → ${p.x.o}` : ''}`] : []),
     betLine(p),
   ].join('\n');
 }
@@ -162,16 +235,49 @@ function currentOrder(players) {
   return order.length === players.length ? order : null;
 }
 
-function duelWinner(duel) {
-  const m = METRICS[duel.metric];
-  const a = viewPlayer(duel.a), b = viewPlayer(duel.b);
-  if (!m || !a || !b) return { winner: null };
-  const va = m.value(a), vb = m.value(b);
-  if (va == null || vb == null) return { winner: null, va, vb, m };
-  return { winner: va === vb ? 'tie' : va > vb ? duel.a : duel.b, va, vb, m };
+// Standings position of each player at time t, from their rank readings (same order rule as the
+// live standings: rank score, then wins; unranked at that time go behind, in config order).
+export function positionsAt(viewPlayers, t) {
+  const at = viewPlayers.map(p => {
+    const hs = (p.history || []).filter(h => Date.parse(h.t) <= t && score(h) != null);
+    const h = hs[hs.length - 1];
+    return { key: String(p.key || '').toLowerCase(), s: h ? score(h) : -1, wins: h?.wins ?? 0, idx: p.idx };
+  });
+  at.sort((x, y) => y.s - x.s || y.wins - x.wins || x.idx - y.idx);
+  return new Map(at.map((x, i) => [x.key, i + 1]));
 }
 
-export function scoreBet(bet, players, duels) {
+// Places climbed by each player between the pickem deadline and now (positive = went up).
+function climbs(closesAt) {
+  const v = store.view;
+  if (!v || Date.now() < closesAt) return null;
+  const before = positionsAt(v.players, closesAt);
+  const out = new Map();
+  v.order.forEach((p, i) => {
+    const k = String(p.key || '').toLowerCase();
+    if (before.has(k)) out.set(k, before.get(k) - (i + 1));
+  });
+  return out;
+}
+
+// Winners of a category among the pickem players: { winners: [keys], best, values } or { winners: null }.
+export function categoryWinners(cat, players, ctx) {
+  const m = METRICS[cat.metric];
+  if (!m) return { winners: null };
+  const values = new Map();
+  for (const pl of players) {
+    const p = viewPlayer(pl.key);
+    const val = p ? m.value(p, ctx) : null;
+    // A player without data (no games yet) is out of that category, not a blocker.
+    if (val != null && Number.isFinite(val)) values.set(pl.key, val);
+  }
+  if (!values.size) return { winners: null, m };
+  const best = Math.max(...values.values());
+  if (NEEDS_POSITIVE.has(cat.metric) && !(best > 0)) return { winners: [], best, values, m };
+  return { winners: [...values].filter(([, x]) => x === best).map(([k]) => k), best, values, m };
+}
+
+export function scoreBet(bet, players, cats, ctx = {}, spicy = []) {
   const order = currentOrder(players);
   const rows = bet.ranking.map((key, i) => {
     const actual = order ? order.indexOf(key) : -1;
@@ -181,17 +287,68 @@ export function scoreBet(bet, players, duels) {
   });
   const lastKey = store.view?.lastPlace ? String(store.view.lastPlace.key || '').toLowerCase() : null;
   const last = { key: bet.last, actual: lastKey, pts: lastKey && lastKey === bet.last ? POINTS.last : 0 };
-  const duelRows = duels.map(d => {
-    const w = duelWinner(d);
-    const pick = bet.duels?.[d.id];
-    return { duel: d, pick, ...w, pts: w.winner && w.winner !== 'tie' && w.winner === pick ? POINTS.duel : 0 };
+  const catRows = (isOld(bet) ? [] : cats).map(c => {
+    const w = ctx.winners?.get(c.id) || categoryWinners(c, players, ctx);
+    const pick = bet.categories?.[c.id];
+    return { cat: c, pick, ...w, pts: w.winners && w.winners.includes(pick) ? POINTS.category : 0 };
   });
+  // Spicy part: only for bets that carry it (v2 bets sent before 09/12 evening do not).
+  const hasSpicy = Boolean(bet.spicy) && spicy.length > 0;
+  const spicyRows = (hasSpicy ? spicy : []).map(c => {
+    const w = ctx.winners?.get(c.id) || categoryWinners(c, players, ctx);
+    const pick = bet.spicy?.[c.id];
+    return { cat: c, pick, ...w, pts: w.winners && w.winners.includes(pick) ? POINTS.spicy : 0 };
+  });
+  const leader = currentOrder(players)?.[0];
+  const nowTier = leader ? tierBucket(viewPlayer(leader)?.rank?.tier) : null;
+  const tier = hasSpicy && bet.tier ? { pick: bet.tier, actual: nowTier, pts: nowTier && nowTier === bet.tier ? POINTS.tier : 0 } : null;
+  // Joker: doubles the points of one category or spicy pick, or takes POINTS.joker away if it fails.
+  let joker = null;
+  if (hasSpicy && bet.joker) {
+    const r = [...catRows, ...spicyRows].find(x => x.cat.id === bet.joker);
+    if (r) {
+      const decided = Boolean(r.winners && r.winners.length);
+      joker = { cat: r.cat, decided, pts: !decided ? 0 : r.pts > 0 ? r.pts : -POINTS.joker };
+    }
+  }
   const orderPts = rows.reduce((s, r) => s + r.pts, 0);
-  const duelPts = duelRows.reduce((s, r) => s + r.pts, 0);
+  const catPts = catRows.reduce((s, r) => s + r.pts, 0);
+  const spicyPts = spicyRows.reduce((s, r) => s + r.pts, 0) + (tier?.pts || 0) + (joker?.pts || 0);
   return {
-    rows, last, duels: duelRows, orderPts, duelPts,
+    rows, last, cats: catRows, spicy: spicyRows, tier, joker, orderPts, catPts, spicyPts,
     exact: rows.filter(r => r.off === 0).length,
-    total: orderPts + last.pts + duelPts,
+    total: orderPts + last.pts + catPts + spicyPts,
+  };
+}
+
+// A bet sent with the first form (1-vs-1 duels): only its order and last place count.
+const isOld = bet => Number(bet.version || 2) < 2 || !bet.categories;
+
+/* ---------- what the group picks (pure) ---------- */
+// For the last place and each category: the most picked player(s) and how many picked them;
+// for the order: the average position of each player. Old bets count for order and last only.
+export function consensus(bets, players, cats) {
+  const top = (picks) => {
+    const n = new Map();
+    for (const k of picks) if (k) n.set(k, (n.get(k) || 0) + 1);
+    if (!n.size) return null;
+    const max = Math.max(...n.values());
+    return { keys: [...n].filter(([, c]) => c === max).map(([k]) => k), count: max, of: picks.filter(Boolean).length };
+  };
+  const avgPos = players.map(p => {
+    const pos = bets.map(b => b.ranking.indexOf(p.key)).filter(i => i >= 0);
+    return { key: p.key, avg: pos.length ? pos.reduce((s, i) => s + i + 1, 0) / pos.length : null };
+  }).filter(x => x.avg != null).sort((a, b) => a.avg - b.avg);
+  const fresh = bets.filter(b => !isOld(b));
+  // The bravest bet: the order farthest from the group's average order.
+  const avgOf = new Map(avgPos.map((x, i) => [x.key, i]));
+  const far = bets.map(b => ({ bet: b, d: b.ranking.reduce((s, k, i) => s + Math.abs(i - (avgOf.get(k) ?? i)), 0) }))
+    .sort((a, b) => b.d - a.d);
+  return {
+    brave: bets.length >= 3 && far[0]?.d > 0 ? far[0] : null,
+    order: avgPos,
+    last: top(bets.map(b => b.last)),
+    cats: cats.map(c => ({ cat: c, top: top(fresh.map(b => b.categories?.[c.id])) })),
   };
 }
 
@@ -236,11 +393,39 @@ function renderWaiting(root) {
     </section>
     <section class="block" aria-labelledby="pk-score-h">
       <div class="block-head"><h2 id="pk-score-h">Cómo se puntúa</h2></div>
-      ${scoringHtml(d.players || [], d.duels || [])}
+      ${scoringHtml(d.players || [], d.categories || [], d.spicy || [])}
     </section>`;
 }
 
 /* open: the form */
+const pillsHtml = (players, name, extra = '') => `<div class="pk-pills">${extra}${players.map((p, i) => `<label class="pk-pill" style="--c:${colorOf(p.key, i)}">
+    <input type="radio" name="${esc(name)}" value="${esc(p.key)}"><span>${esc(p.name)}</span></label>`).join('')}</div>`;
+
+function spicyHtml(players, cats, spicy) {
+  if (!spicy.length) return '';
+  return `<fieldset class="pk-set pk-spicy">
+      <legend>🌶️ Picantes</legend>
+      <p class="hint">Lo que nadie quiere ganar. ${POINTS.spicy} puntos cada uno.</p>
+      <div class="pk-cats">${spicy.map(c => `<div class="pk-cat" role="radiogroup" aria-label="${esc(c.label)}">
+          <p class="pk-cat-label">${esc(c.emoji || '')} ${esc(c.label)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</p>
+          ${pillsHtml(players, `sp-${c.id}`)}</div>`).join('')}
+        <div class="pk-cat" role="radiogroup" aria-label="Liga del ganador">
+          <p class="pk-cat-label">👑 ¿A qué liga llega el ganador?<small>El rango de quien acabe primero el 8 de enero. ${POINTS.tier} puntos.</small></p>
+          <div class="pk-pills pk-tiers">${WINNER_TIERS.map(t => `<label class="pk-pill" style="--c:var(--accent)">
+            <input type="radio" name="tier" value="${t}"><span>${esc(WINNER_TIER_ES[t])}</span></label>`).join('')}</div>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset class="pk-set pk-joker">
+      <legend>🃏 Comodín</legend>
+      <p class="hint">Elige dónde te la juegas: esa categoría puntúa el doble si aciertas y te quita ${POINTS.joker} puntos si fallas.</p>
+      <select id="pk-joker" class="pk-text" aria-label="Comodín">
+        <option value="">Elige una categoría…</option>
+        <optgroup label="Categorías">${cats.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</optgroup>
+        <optgroup label="Picantes">${spicy.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</optgroup>
+      </select>
+    </fieldset>`;
+}
 function orderRows(players) {
   return ranking.map((key, i) => {
     const name = nameOf(players, key);
@@ -262,15 +447,16 @@ function stepsHtml() {
   return `<ol class="pk-steps">
       <li>Rellena tu apuesta.</li>
       <li>Pulsa <b>Copiar apuesta</b>: se copia un mensaje corto con tu apuesta dentro.</li>
-      <li>Pégalo en un chat y mándaselo por privado a ${ORGANIZERS}.</li>
+      <li>Pégalo en el grupo o mándaselo por privado a ${ORGANIZERS}.</li>
     </ol>
-    <p class="hint">¿Cambias de idea antes del cierre? Manda otra: vale la última. Las que van llegando salen aquí abajo en cuanto se cargan; los puntos, al cerrar.</p>`;
+    <p class="hint">No llega sola a la web: ${ORGANIZERS} la cargan y entonces sale aquí abajo. ¿Cambias de idea antes del cierre? Manda otra: vale la última. Los puntos, al cerrar.</p>`;
 }
 
 function renderOpen(root) {
   const d = model.data;
   const players = d.players || [];
-  const duels = d.duels || [];
+  const cats = d.categories || [];
+  const spicy = d.spicy || [];
   const draft = loadDraft();
   if (!ranking.length || ranking.length !== players.length) {
     const fromDraft = draft?.ranking?.map(n => keyOf(players, n));
@@ -283,7 +469,7 @@ function renderOpen(root) {
   }
   const canShare = typeof navigator.share === 'function';
   root.innerHTML = `<section class="block" aria-labelledby="pk-h">
-      ${head('Pickem', 'Predice cómo acaba el reto: el orden final de los seis, quién queda último y tres duelos.')}
+      ${head('Pickem', `Predice cómo acaba el reto: el orden final de los seis, quién queda último, ${cats.length} categorías${spicy.length ? ` y ${spicy.length + 1} picantes, con un comodín para jugártela` : ''}.`)}
       ${closeBox(model.closesAt, 'Cierra en')}
       <div class="pk-grid">
         <form id="pk-form" class="pk-form" novalidate>
@@ -310,22 +496,26 @@ function renderOpen(root) {
                 <input type="radio" name="last" value="${esc(p.key)}"><span>${esc(p.name)}</span></label>`).join('')}</div>
           </fieldset>
           <fieldset class="pk-set">
-            <legend>Duelos</legend>
-            <p class="hint">Quién de los dos acaba por delante en cada cosa.</p>
-            <div class="pk-duels">${duels.map(du => {
-              const ia = players.findIndex(p => p.key === du.a), ib = players.findIndex(p => p.key === du.b);
-              return `<div class="pk-duel" role="radiogroup" aria-label="${esc(du.label)}">
-                <p class="pk-duel-label">${esc(du.label)}</p>
-                <div class="pk-duel-pair">
-                  <label class="pk-pill" style="--c:${colorOf(du.a, ia)}"><input type="radio" name="duel-${esc(du.id)}" value="${esc(du.a)}"><span>${esc(nameOf(players, du.a))}</span></label>
-                  <span class="pk-vs" aria-hidden="true">vs</span>
-                  <label class="pk-pill" style="--c:${colorOf(du.b, ib)}"><input type="radio" name="duel-${esc(du.id)}" value="${esc(du.b)}"><span>${esc(nameOf(players, du.b))}</span></label>
-                </div></div>`;
-            }).join('')}</div>
+            <legend>Categorías</legend>
+            <p class="hint">Quién de los seis gana cada una al acabar el reto. Un toque en cada fila.</p>
+            <div class="pk-cats">${cats.map(c => `<div class="pk-cat" role="radiogroup" aria-label="${esc(c.label)}">
+                <p class="pk-cat-label">${esc(c.label)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</p>
+                <div class="pk-pills">${players.map((p, i) => `<label class="pk-pill" style="--c:${colorOf(p.key, i)}">
+                  <input type="radio" name="cat-${esc(c.id)}" value="${esc(p.key)}"><span>${esc(p.name)}</span></label>`).join('')}</div>
+              </div>`).join('')}</div>
+          </fieldset>
+          ${spicyHtml(players, cats, spicy)}
+          <fieldset class="pk-set">
+            <legend>🔥 Frase de beef <small>(opcional)</small></legend>
+            <p class="hint">Sale con tu apuesta en el muro del beef para que la lean todos. Máximo ${QUOTE_MAX} caracteres.</p>
+            <input id="pk-quote" class="pk-text" type="text" maxlength="${QUOTE_MAX}" autocomplete="off"
+              placeholder="Tosta último y le saco 2.000 LP" aria-label="Frase de beef">
+            ${spicy.length ? `<p class="hint pk-to-h">¿Para quién va?</p>
+            ${pillsHtml(players, 'quoteTo', `<label class="pk-pill" style="--c:var(--muted)"><input type="radio" name="quoteTo" value="" checked><span>Para todos</span></label>`)}` : ''}
           </fieldset>
           <fieldset class="pk-set pk-send">
             <legend>Enviar</legend>
-            <p class="hint">Copia tu apuesta y mándasela por privado a ${ORGANIZERS}.</p>
+            <p class="hint">Copia tu apuesta y pégala en el grupo o mándasela a ${ORGANIZERS}.</p>
             <div class="pk-actions">
               <button type="submit" class="pk-btn" id="pk-copy">Copiar apuesta</button>
               ${canShare ? '<button type="button" class="pk-btn ghost" id="pk-share">Compartir</button>' : ''}
@@ -339,12 +529,12 @@ function renderOpen(root) {
         </form>
         <aside class="pk-side" aria-label="Cómo se vota">
           <div class="pk-card"><h3 class="pk-side-h">Cómo se vota</h3>${stepsHtml()}</div>
-          <div class="pk-card"><h3 class="pk-side-h">Cómo se puntúa</h3>${scoringHtml(players, duels)}</div>
+          <div class="pk-card"><h3 class="pk-side-h">Cómo se puntúa</h3>${scoringHtml(players, cats, spicy)}</div>
         </aside>
       </div>
     </section>
-    ${receivedHtml(model.received || [], players, duels)}`;
-  restoreDraft(root, draft, players, duels);
+    ${receivedHtml(model.received || [], players, cats, spicy)}`;
+  restoreDraft(root, draft, players, cats, spicy);
   bindForm(root);
 }
 
@@ -355,18 +545,27 @@ function message(root, text, kind) {
   el.innerHTML = text;
 }
 
-function readForm(root, players, duels) {
+function readForm(root, players, cats, spicy = []) {
   const form = root.querySelector('#pk-form');
   const who = form.querySelector('input[name="who"]:checked')?.value || null;
   const other = form.querySelector('#pk-other').value.replace(/\s+/g, ' ').trim();
   const name = who === OTHER ? other : who;
   const last = form.querySelector('input[name="last"]:checked')?.value || null;
   const picks = {};
-  for (const du of duels) {
-    const v = form.querySelector(`input[name="duel-${CSS.escape(du.id)}"]:checked`)?.value;
-    if (v) picks[du.id] = v;
+  for (const c of cats) {
+    const v = form.querySelector(`input[name="cat-${CSS.escape(c.id)}"]:checked`)?.value;
+    if (v) picks[c.id] = v;
   }
-  return { who, other, name, ranking: [...ranking], last, duels: picks };
+  const quote = form.querySelector('#pk-quote').value;
+  const sp = {};
+  for (const c of spicy) {
+    const v = form.querySelector(`input[name="sp-${CSS.escape(c.id)}"]:checked`)?.value;
+    if (v) sp[c.id] = v;
+  }
+  const tier = form.querySelector('input[name="tier"]:checked')?.value || null;
+  const joker = form.querySelector('#pk-joker')?.value || null;
+  const quoteTo = form.querySelector('input[name="quoteTo"]:checked')?.value || null;
+  return { who, other, name, ranking: [...ranking], last, categories: picks, quote, spicy: sp, tier, joker, quoteTo };
 }
 
 function draftOf(f, players) {
@@ -374,11 +573,14 @@ function draftOf(f, players) {
     who: f.who, other: f.other, moved: touched,
     ranking: f.ranking.map(k => nameOf(players, k)),
     last: f.last ? nameOf(players, f.last) : null,
-    duels: Object.fromEntries(Object.entries(f.duels).map(([id, k]) => [id, nameOf(players, k)])),
+    categories: Object.fromEntries(Object.entries(f.categories).map(([id, k]) => [id, nameOf(players, k)])),
+    quote: f.quote,
+    spicy: Object.fromEntries(Object.entries(f.spicy || {}).map(([id, k]) => [id, nameOf(players, k)])),
+    tier: f.tier, joker: f.joker, quoteTo: f.quoteTo ? nameOf(players, f.quoteTo) : null,
   };
 }
 
-function restoreDraft(root, draft, players, duels) {
+function restoreDraft(root, draft, players, cats, spicy = []) {
   if (!draft) return;
   const form = root.querySelector('#pk-form');
   if (draft.who) form.querySelectorAll('input[name="who"]').forEach(i => { i.checked = i.value === draft.who; });
@@ -387,17 +589,33 @@ function restoreDraft(root, draft, players, duels) {
   other.hidden = draft.who !== OTHER;
   const last = draft.last && keyOf(players, draft.last);
   if (last) form.querySelectorAll('input[name="last"]').forEach(i => { i.checked = i.value === last; });
-  for (const du of duels) {
-    const k = draft.duels?.[du.id] && keyOf(players, draft.duels[du.id]);
-    if (k) form.querySelectorAll(`input[name="duel-${CSS.escape(du.id)}"]`).forEach(i => { i.checked = i.value === k; });
+  for (const c of cats) {
+    const k = draft.categories?.[c.id] && keyOf(players, draft.categories[c.id]);
+    if (k) form.querySelectorAll(`input[name="cat-${CSS.escape(c.id)}"]`).forEach(i => { i.checked = i.value === k; });
   }
+  form.querySelector('#pk-quote').value = draft.quote || '';
+  const check = (name, value) => form.querySelectorAll(`input[name="${name}"]`).forEach(i => { i.checked = i.value === value; });
+  for (const c of spicy) {
+    const k = draft.spicy?.[c.id] && keyOf(players, draft.spicy[c.id]);
+    if (k) check(`sp-${CSS.escape(c.id)}`, k);
+  }
+  if (draft.tier) check('tier', draft.tier);
+  const joker = form.querySelector('#pk-joker');
+  if (joker && draft.joker) joker.value = draft.joker;
+  const to = draft.quoteTo && keyOf(players, draft.quoteTo);
+  if (to) check('quoteTo', to);
 }
 
-function problem(f, duels) {
+function problem(f, cats, spicy = []) {
   if (!f.who) return 'Elige quién apuesta (o «Otro» y escribe tu nombre).';
   if (!f.name) return 'Escribe tu nombre en «Otro».';
   if (!f.last) return 'Elige quién queda último.';
-  if (Object.keys(f.duels).length !== duels.length) return 'Elige un ganador en cada duelo.';
+  const missing = cats.filter(c => !f.categories[c.id]);
+  if (missing.length) return `Elige a alguien en cada categoría (falta: ${missing[0].label}${missing.length > 1 ? ` y ${missing.length - 1} más` : ''}).`;
+  const sMissing = spicy.filter(c => !f.spicy?.[c.id]);
+  if (sMissing.length) return `Elige a alguien en cada picante (falta: ${sMissing[0].label}${sMissing.length > 1 ? ` y ${sMissing.length - 1} más` : ''}).`;
+  if (spicy.length && !f.tier) return 'Elige a qué liga llega el ganador.';
+  if (spicy.length && !f.joker) return 'Elige dónde pones el comodín.';
   return null;
 }
 
@@ -412,7 +630,8 @@ async function copyText(text, ta) {
 
 function bindForm(root) {
   const players = model.data.players || [];
-  const duels = model.data.duels || [];
+  const cats = model.data.categories || [];
+  const spicy = model.data.spicy || [];
   const form = root.querySelector('#pk-form');
   const list = root.querySelector('#pk-order');
   const wrap = root.querySelector('#pk-ticket-wrap');
@@ -421,7 +640,7 @@ function bindForm(root) {
 
   // Any change after copying makes the copied text stale: hide it until the next copy.
   const changed = () => {
-    saveDraft(draftOf(readForm(root, players, duels), players));
+    saveDraft(draftOf(readForm(root, players, cats, spicy), players));
     if (!wrap.hidden) { wrap.hidden = true; message(root, 'Has cambiado la apuesta: vuelve a copiarla antes de mandarla.'); }
   };
 
@@ -452,13 +671,14 @@ function bindForm(root) {
     changed();
   });
   other.addEventListener('input', changed);
+  root.querySelector('#pk-quote').addEventListener('input', changed);
 
   const build = () => {
-    const f = readForm(root, players, duels);
-    const bad = problem(f, duels);
+    const f = readForm(root, players, cats, spicy);
+    const bad = problem(f, cats, spicy);
     if (bad) { message(root, esc(bad), 'bad'); return null; }
     saveDraft(draftOf(f, players));
-    const text = betText(f, players, duels);
+    const text = betText(f, players, cats, Date.now(), spicy);
     // Show the whole message: grow the box to its content.
     ta.value = text;
     wrap.hidden = false;
@@ -474,8 +694,8 @@ function bindForm(root) {
     const ok = await copyText(text, ta);
     if (!mounted(root)) return;
     message(root, ok
-      ? `<b>Apuesta copiada.</b> Pégala en un chat y mándasela por privado a ${ORGANIZERS}.`
-      : `No se pudo copiar solo: mantén pulsado el mensaje de abajo, cópialo y mándaselo por privado a ${ORGANIZERS}.`,
+      ? `<b>Apuesta copiada.</b> Pégala en el grupo o mándasela por privado a ${ORGANIZERS}.`
+      : `No se pudo copiar solo: mantén pulsado el mensaje de abajo, cópialo y pégalo en el grupo o mándaselo a ${ORGANIZERS}.`,
     ok ? 'ok' : 'bad');
   });
 
@@ -484,7 +704,7 @@ function bindForm(root) {
     if (!text) return;
     try {
       await navigator.share({ text });
-      if (mounted(root)) message(root, `<b>Listo.</b> Mándasela por privado a ${ORGANIZERS}.`, 'ok');
+      if (mounted(root)) message(root, `<b>Listo.</b> Cuando ${ORGANIZERS} la carguen, sale aquí abajo.`, 'ok');
     } catch (err) {
       if (err?.name !== 'AbortError' && mounted(root)) message(root, 'No se pudo compartir: usa «Copiar apuesta».', 'bad');
     }
@@ -492,28 +712,65 @@ function bindForm(root) {
 }
 
 /* open: bets already imported, without points until the deadline */
-function receivedCard(bet, players, duels) {
+const quoteHtml = (bet, players) => (bet.quote ? `<p class="pk-quote">🔥 «${esc(bet.quote)}»${bet.quoteTo && players ? ` <span class="pk-to">→ ${nameLink(players, bet.quoteTo)}</span>` : ''}</p>` : '');
+const jokerTag = (bet, id) => (bet.joker === id ? ' <span class="pk-joker-tag" title="Comodín: doble o nada">🃏 x2</span>' : '');
+// Spicy lines of a received bet (no points yet).
+function spicyLines(bet, players, spicy) {
+  if (!bet.spicy || !spicy.length) return '';
+  return spicy.map(c => `<li class="pk-sp"><span>🌶️ ${esc(c.label)}: <b>${nameLink(players, bet.spicy[c.id])}</b>${jokerTag(bet, c.id)}</span></li>`).join('')
+    + (bet.tier ? `<li class="pk-sp"><span>👑 El ganador llega a: <b>${esc(WINNER_TIER_ES[bet.tier] || bet.tier)}</b></span></li>` : '');
+}
+const oldNote = bet => (isOld(bet) ? '<li class="pk-old">Apuesta antigua, con duelos: cuentan su orden y su último. Para las categorías, vuelve a votar.</li>' : '');
+
+function receivedCard(bet, players, cats, spicy = []) {
   const rows = bet.ranking.map((key, i) => `<li class="pk-brow" style="--c:${colorOf(key, players.findIndex(p => p.key === key))}">
       <span class="pk-pos num">${i + 1}</span><b>${nameLink(players, key)}</b></li>`).join('');
-  const duelRows = duels.map(du => `<li><span>${esc(du.label)}: <b>${nameLink(players, bet.duels?.[du.id])}</b></span></li>`).join('');
+  const catRows = isOld(bet) ? '' : cats.map(c => `<li><span>${esc(c.label)}: <b>${nameLink(players, bet.categories?.[c.id])}</b>${jokerTag(bet, c.id)}</span></li>`).join('');
   return `<article class="pk-bet">
       <header class="pk-bet-head"><h3>${esc(bet.label)}</h3></header>
+      ${quoteHtml(bet, players)}
       <ol class="pk-blist">${rows}</ol>
       <ul class="pk-bextra">
         <li><span>Último: <b>${nameLink(players, bet.last)}</b></span></li>
-        ${duelRows}
+        ${catRows}${spicyLines(bet, players, spicy)}${oldNote(bet)}
       </ul>
       <p class="pk-bmeta">Apostó el ${esc(fmtShort.format(Date.parse(bet.votedAt)))}</p>
     </article>`;
 }
 
-function receivedHtml(bets, players, duels) {
+function consensusHtml(bets, players, cats, spicy = []) {
+  if (bets.length < 2) return '';
+  const c = consensus(bets, players, cats);
+  const withSpicy = bets.filter(b => b.spicy);
+  // consensus() reads bet.categories; spicy picks live in bet.spicy, so they are passed as categories.
+  const asCats = withSpicy.map(b => ({ ranking: b.ranking, last: b.last, categories: b.spicy, version: 2 }));
+  const spicyTop = consensus(asCats, players, spicy).cats;
+  const who = t => t.keys.map(k => nameLink(players, k)).join(' / ');
+  const line = (label, t) => (t ? `<li><span>${esc(label)}: <b>${who(t)}</b></span><small class="num">${t.count} de ${t.of}</small></li>` : '');
+  return `<div class="pk-card pk-consensus"><h3 class="pk-side-h">Lo que dice el grupo</h3>
+      <ol class="pk-blist">${c.order.map((x, i) => `<li class="pk-brow" style="--c:${colorOf(x.key, players.findIndex(p => p.key === x.key))}">
+        <span class="pk-pos num">${i + 1}</span><b>${nameLink(players, x.key)}</b><small>puesto medio ${x.avg.toFixed(1).replace('.', ',')}</small></li>`).join('')}</ol>
+      <ul class="pk-bextra">${line('Último', c.last)}${c.cats.map(x => line(x.cat.label, x.top)).join('')}${spicyTop.map(x => line(`🌶️ ${x.cat.label}`, x.top)).join('')}</ul>
+      ${c.brave ? `<p class="hint pk-brave">🦁 La apuesta más valiente: <b>${esc(c.brave.bet.label)}</b>, la que más se aleja del orden del grupo.</p>` : ''}
+    </div>`;
+}
+
+// Every trash talk line together, newest first: the group's wall.
+function beefWall(bets, players) {
+  const q = bets.filter(b => b.quote).sort((a, b) => Date.parse(b.votedAt) - Date.parse(a.votedAt));
+  if (!q.length) return '';
+  return `<div class="pk-card pk-wall"><h3 class="pk-side-h">🔥 Muro del beef</h3>
+      <ul class="pk-wall-list">${q.map(b => `<li><p>«${esc(b.quote)}»</p><small><b>${esc(b.label)}</b>${b.quoteTo ? ` → ${nameLink(players, b.quoteTo)}` : ''}</small></li>`).join('')}</ul>
+    </div>`;
+}
+
+function receivedHtml(bets, players, cats, spicy = []) {
   if (!bets.length) return '';
   const sorted = [...bets].sort((a, b) => Date.parse(a.votedAt) - Date.parse(b.votedAt));
   return `<section class="block" aria-labelledby="pk-recv-h">
       <div class="block-head"><h2 id="pk-recv-h">Apuestas recibidas (${bets.length})</h2>
         <p class="hint">Las que ya han cargado los organizadores. Los puntos empiezan a contar al cerrar las apuestas.</p></div>
-      <div class="pk-bets">${sorted.map(b => receivedCard(b, players, duels)).join('')}</div>
+      <div class="pk-bets">${beefWall(bets, players)}${consensusHtml(bets, players, cats, spicy)}${sorted.map(b => receivedCard(b, players, cats, spicy)).join('')}</div>
     </section>`;
 }
 
@@ -534,18 +791,26 @@ function betCard(entry, players, i) {
         <small>${esc(where)}</small>${mark(r.pts, pending)}</li>`;
   }).join('');
   const lastPending = !s.last.actual;
-  const duelRows = s.duels.map(r => {
-    const vals = r.m && r.va != null && r.vb != null ? ` (${r.m.fmt(r.va)} / ${r.m.fmt(r.vb)})` : '';
-    const res = !r.winner ? '' : (r.winner === 'tie' ? 'empate' : `va ${nameOf(players, r.winner)}`) + vals;
-    return `<li><span>${esc(r.duel.label)}: <b>${nameLink(players, r.pick)}</b> <small>${esc(res)}</small></span>${mark(r.pts, !r.winner)}</li>`;
+  const catRows = s.cats.map(r => {
+    const res = !r.winners ? '' : !r.winners.length ? 'nadie aún'
+      : `va ${r.winners.map(k => nameOf(players, k)).join(' / ')}${r.m && r.best != null ? ` (${r.m.fmt(r.best)})` : ''}`;
+    return `<li><span>${esc(r.cat.label)}: <b>${nameLink(players, r.pick)}</b>${jokerTag(bet, r.cat.id)} <small>${esc(res)}</small></span>${mark(r.pts, !r.winners)}</li>`;
   }).join('');
+  const spRows = s.spicy.map(r => {
+    const res = !r.winners ? '' : !r.winners.length ? 'nadie aún'
+      : `va ${r.winners.map(k => nameOf(players, k)).join(' / ')}${r.m && r.best != null ? ` (${r.m.fmt(r.best)})` : ''}`;
+    return `<li class="pk-sp"><span>🌶️ ${esc(r.cat.label)}: <b>${nameLink(players, r.pick)}</b>${jokerTag(bet, r.cat.id)} <small>${esc(res)}</small></span>${mark(r.pts, !r.winners)}</li>`;
+  }).join('')
+    + (s.tier ? `<li class="pk-sp"><span>👑 El ganador llega a: <b>${esc(WINNER_TIER_ES[s.tier.pick] || s.tier.pick)}</b> <small>${s.tier.actual ? `va ${esc(WINNER_TIER_ES[s.tier.actual])}` : ''}</small></span>${mark(s.tier.pts, !s.tier.actual)}</li>` : '')
+    + (s.joker ? `<li class="pk-sp"><span>🃏 Comodín en <b>${esc(s.joker.cat.label)}</b></span>${s.joker.decided ? (s.joker.pts > 0 ? `<span class="pk-mark hit">+${s.joker.pts}</span>` : `<span class="pk-mark miss">${s.joker.pts}</span>`) : mark(0, true)}</li>` : '');
   return `<article class="pk-bet">
       <header class="pk-bet-head"><span class="pk-rank num">${i + 1}</span><h3>${esc(bet.label)}</h3>
         <span class="pk-total num">${s.total}<small> pts</small></span></header>
+      ${quoteHtml(bet, players)}
       <ol class="pk-blist">${rows}</ol>
       <ul class="pk-bextra">
         <li><span>Último: <b>${nameLink(players, bet.last)}</b></span>${mark(s.last.pts, lastPending)}</li>
-        ${duelRows}
+        ${catRows}${spRows}${oldNote(bet)}
       </ul>
       <p class="pk-bmeta">Apostó el ${esc(fmtShort.format(Date.parse(bet.votedAt)))}</p>
     </article>`;
@@ -554,20 +819,23 @@ function betCard(entry, players, i) {
 function renderClosed(root) {
   const d = model.data;
   const players = d.players || [];
-  const duels = d.duels || [];
+  const cats = d.categories || [];
+  const spicy = d.spicy || [];
   const bets = d.bets || [];
   const v = store.view;
   const ended = v && Number.isFinite(v.end) && Date.now() >= v.end;
-  const entries = bets.map(bet => ({ bet, s: scoreBet(bet, players, duels) }))
+  const ctx = { climb: climbs(model.closesAt), stats: model.stats || null };
+  ctx.winners = new Map([...cats, ...spicy].map(c => [c.id, categoryWinners(c, players, ctx)]));
+  const entries = bets.map(bet => ({ bet, s: scoreBet(bet, players, cats, ctx, spicy) }))
     .sort((a, b) => b.s.total - a.s.total || b.s.exact - a.s.exact || Date.parse(a.bet.votedAt) - Date.parse(b.bet.votedAt));
-  const max = maxPoints(players, duels);
+  const max = maxPoints(players, cats, spicy);
   const order = currentOrder(players);
   const board = entries.map((e, i) => `<tr${i === 0 ? ' class="leader"' : ''}>
       <td class="pos">${i + 1}</td>
       <td><b>${esc(e.bet.label)}</b></td>
       <td class="r"><span class="big">${e.s.total}</span></td>
       <td class="pk-bar-cell"><span class="pk-bar" style="--w:${max ? (e.s.total / max * 100).toFixed(1) : 0}%"></span></td>
-      <td class="r hide-sm">${e.s.orderPts}</td><td class="r hide-sm">${e.s.last.pts}</td><td class="r hide-sm">${e.s.duelPts}</td>
+      <td class="r hide-sm">${e.s.orderPts}</td><td class="r hide-sm">${e.s.last.pts}</td><td class="r hide-sm">${e.s.catPts}</td>${spicy.length ? `<td class="r hide-sm">${e.s.spicyPts}</td>` : ''}
     </tr>`).join('');
   const lead = entries[0];
   const hint = ended
@@ -581,16 +849,16 @@ function renderClosed(root) {
       ${head('Pickem', hint)}
       ${bets.length ? `<div class="table-scroll"><table class="board pk-board">
         <thead><tr><th>#</th><th>Quién</th><th class="r">Puntos</th><th><span class="sr-only">Barra</span></th>
-          <th class="r hide-sm">Orden</th><th class="r hide-sm">Último</th><th class="r hide-sm">Duelos</th></tr></thead>
+          <th class="r hide-sm">Orden</th><th class="r hide-sm">Último</th><th class="r hide-sm">Categorías</th>${spicy.length ? '<th class="r hide-sm">Picantes</th>' : ''}</tr></thead>
         <tbody>${board}</tbody></table></div>` : '<p class="empty">Nadie llegó a apostar.</p>'}
     </section>
     ${bets.length ? `<section class="block" aria-labelledby="pk-bets-h">
       <div class="block-head"><h2 id="pk-bets-h">Las apuestas</h2><p class="hint">Lo que apostó cada uno, con lo que va sumando.</p></div>
-      <div class="pk-bets">${now}${entries.map((e, i) => betCard(e, players, i)).join('')}</div>
+      <div class="pk-bets">${now}${beefWall(bets, players)}${consensusHtml(bets, players, cats, spicy)}${entries.map((e, i) => betCard(e, players, i)).join('')}</div>
     </section>` : ''}
     <section class="block" aria-labelledby="pk-score-h">
       <div class="block-head"><h2 id="pk-score-h">Cómo se puntúa</h2></div>
-      ${scoringHtml(players, duels)}
+      ${scoringHtml(players, cats, spicy)}
     </section>`;
 }
 
@@ -611,7 +879,15 @@ export const pickemPage = {
     touched = false;
     render(root);
     fetchModel()
-      .then(m => { if (mine === gen && mounted(root)) { model = m; render(root); } })
+      .then(m => {
+        if (mine !== gen || !mounted(root)) return;
+        model = m;
+        render(root);
+        // Categories like MVPs come from stats.json: score them once it loads.
+        if (m.mode === 'closed') {
+          loadStats().then(st => { if (mine === gen && mounted(root) && model === m) { m.stats = st; renderClosed(root); } }).catch(() => {});
+        }
+      })
       .catch(e => { if (mine === gen && mounted(root)) { model = { mode: 'error', error: e }; render(root); } });
   },
   // Called after every data load and once a minute: never repaint the form (it would lose the input).

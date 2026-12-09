@@ -22,10 +22,24 @@ KEY = {p["name"]: p["key"] for p in CONFIG["players"]}
 T0 = 1765400000  # 2025-12-10, well before the deadline
 
 
-def line(name="Lucía", ranking=None, last="Pini", duels=("Teno", "Ausini", "Tostini"), t=T0, **extra) -> str:
-    payload = {"v": 1, "n": name, "r": ranking or NAMES, "l": last, "d": list(duels), "t": t, **extra}
+CAT_IDS = [c["id"] for c in CONFIG["categories"]]
+CATS = ("Teno", "Ausini", "Tostini", "Pini", "Hector", "Miguelo", "Tostini", "Hector", "Teno")
+SPICY_IDS = [c["id"] for c in CONFIG["spicy"]]
+SPICY = ["Hector", "Tostini", "Pini", "Miguelo"][:len(SPICY_IDS)]
+
+
+def encode(payload: dict, version: int) -> str:
     blob = base64.urlsafe_b64encode(json.dumps(payload, separators=(",", ":")).encode("utf-8")).decode().rstrip("=")
-    return f"PICKEM:v1:{blob}:FIN"
+    return f"PICKEM:v{version}:{blob}:FIN"
+
+
+def line(name="Lucía", ranking=None, last="Pini", cats=CATS, t=T0, **extra) -> str:
+    payload = {"v": 2, "n": name, "r": ranking or NAMES, "l": last, "c": list(cats), "t": t, **extra}
+    return encode(payload, 2)
+
+
+def line_v1(name="Lucía", ranking=None, last="Pini", duels=("Teno", "Ausini", "Tostini"), t=T0) -> str:
+    return encode({"v": 1, "n": name, "r": ranking or NAMES, "l": last, "d": list(duels), "t": t}, 1)
 
 
 def message(name="Lucía", **kw) -> str:
@@ -51,10 +65,67 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(bets, [{
             "label": "Lucía Prueba",
             "ranking": [KEY[n] for n in ("Tostini", "Teno", "Ausini", "Miguelo", "Pini", "Hector")],
+            "version": 1,
+            "ranking": [KEY[n] for n in ("Tostini", "Teno", "Ausini", "Miguelo", "Pini", "Hector")],
             "last": KEY["Pini"],
-            "duels": {"teno-pini": KEY["Teno"], "hector-ausini": KEY["Hector"], "miguelo-tostini": KEY["Miguelo"]},
             "votedAt": "2026-12-08T20:55:31Z",
         }])
+
+    def test_v2_bet_without_spicy_part_still_valid(self):
+        bets, _, errors = import_picks.parse_texts([line()], CONFIG)
+        self.assertEqual(errors, [])
+        self.assertNotIn("spicy", bets[0])
+
+    def test_spicy_part(self):
+        x = {"s": SPICY, "j": "kda", "w": "PLATINUM", "o": "Tostini"}
+        bets, _, errors = import_picks.parse_texts([line(f="te saco 2000 LP", x=x)], CONFIG)
+        self.assertEqual(errors, [])
+        bet = bets[0]
+        self.assertEqual(bet["spicy"], {c: KEY[n] for c, n in zip(SPICY_IDS, SPICY)})
+        self.assertEqual((bet["joker"], bet["tier"], bet["quoteTo"]), ("kda", "PLATINUM", KEY["Tostini"]))
+
+    def test_spicy_target_dropped_without_quote(self):
+        x = {"s": SPICY, "j": SPICY_IDS[0], "w": "GOLD", "o": "Tostini"}
+        bets, _, errors = import_picks.parse_texts([line(x=x)], CONFIG)
+        self.assertEqual(errors, [])
+        self.assertNotIn("quoteTo", bets[0])
+
+    def test_spicy_errors(self):
+        bad = [
+            {"s": SPICY[:-1], "j": "kda", "w": "GOLD"},
+            {"s": SPICY, "j": "nope", "w": "GOLD"},
+            {"s": SPICY, "j": "kda", "w": "IRON"},
+            {"s": ["Nadie"] + SPICY[1:], "j": "kda", "w": "GOLD"},
+            {"s": SPICY, "j": "kda", "w": "GOLD", "o": "Nadie"},
+            "x",
+        ]
+        for x in bad:
+            _, _, errors = import_picks.parse_texts([line(f="hola", x=x)], CONFIG)
+            self.assertEqual(len(errors), 1, x)
+
+    def test_picks_carry_spicy_config(self):
+        self.assertEqual(import_picks.build_picks(CONFIG, [])["spicy"], CONFIG["spicy"])
+
+    def test_v1_bet_keeps_order_and_last_and_is_replaced_by_a_newer_v2(self):
+        bets, warnings, errors = import_picks.parse_texts([line_v1("Dani", last="Teno"), line("Dani", t=T0 + 60)], CONFIG)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(bets), 1)
+        self.assertEqual(bets[0]["version"], 2)
+        self.assertEqual(bets[0]["last"], KEY["Pini"])
+        self.assertIn("more than one bet", warnings[0])
+
+    def test_v1_duels_are_not_checked(self):
+        bets, _, errors = import_picks.parse_texts([line_v1("Dani", duels=("Pablo",))], CONFIG)
+        self.assertEqual(errors, [])
+        self.assertNotIn("categories", bets[0])
+
+    def test_quote_is_cleaned_and_cut(self):
+        bets, _, errors = import_picks.parse_texts([line("Pini", f="  Tosta último\n y le saco " + "x" * 100)], CONFIG)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(bets[0]["quote"]), import_picks.MAX_QUOTE)
+        self.assertTrue(bets[0]["quote"].startswith("Tosta último y le saco xx"))
+        bets, _, _ = import_picks.parse_texts([line("Pini", f="   ")], CONFIG)
+        self.assertNotIn("quote", bets[0])
 
     def test_finds_lines_inside_whatsapp_noise(self):
         chat = (
@@ -70,8 +141,8 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(bets[0]["ranking"], [KEY[n] for n in NAMES])
         self.assertEqual(bets[0]["last"], KEY["Pini"])
         self.assertEqual(bets[1]["last"], KEY["Teno"])
-        self.assertEqual(bets[0]["duels"], {
-            "teno-pini": KEY["Teno"], "hector-ausini": KEY["Ausini"], "miguelo-tostini": KEY["Tostini"]})
+        self.assertEqual(bets[0]["categories"], {cid: KEY[n] for cid, n in zip(CAT_IDS, CATS)})
+        self.assertEqual(bets[0]["version"], 2)
         self.assertEqual(bets[0]["votedAt"], "2025-12-10T20:53:20Z")
 
     def test_survives_breaks_and_spaces_inside_the_code(self):
@@ -104,25 +175,25 @@ class ValidationTest(unittest.TestCase):
     def test_unknown_last(self):
         self.check_invalid(line(last="Pablo"), "last place")
 
-    def test_duel_pick_outside_the_pair(self):
-        self.check_invalid(line(duels=("Hector", "Ausini", "Tostini")), "not in the duel teno-pini")
+    def test_unknown_player_in_a_category(self):
+        self.check_invalid(line(cats=("Pablo",) + CATS[1:]), "in the category lp")
 
-    def test_missing_duel(self):
-        self.check_invalid(line(duels=("Teno", "Ausini")), "one pick per duel")
+    def test_missing_category(self):
+        self.check_invalid(line(cats=CATS[:3]), "one pick per category")
 
     def test_cut_text(self):
         self.check_invalid(line()[:40] + ":FIN", "unreadable")
 
     def test_unknown_version(self):
-        self.check_invalid(line().replace("PICKEM:v1:", "PICKEM:v9:"), "unsupported version")
+        self.check_invalid(line().replace("PICKEM:v2:", "PICKEM:v9:"), "unsupported version")
 
     def test_wrong_types_are_invalid_not_a_crash(self):
         self.check_invalid(line(last=["Teno"]), "last place")
-        self.check_invalid(line(duels=(["Teno"], "Ausini", "Tostini")), "not in the duel teno-pini")
+        self.check_invalid(line(cats=(["Teno"],) + CATS[1:]), "in the category lp")
         self.check_invalid(line(ranking=[1, 2, 3, 4, 5, 6]), "exactly once")
 
     def test_space_after_prefix_without_end_marker(self):
-        raw = line("Dani")[: -len(":FIN")].replace("PICKEM:v1:", "PICKEM:v1: ")
+        raw = line("Dani")[: -len(":FIN")].replace("PICKEM:v2:", "PICKEM:v2: ")
         bets, _, errors = import_picks.parse_texts([raw], CONFIG)
         self.assertEqual(errors, [])
         self.assertEqual(len(bets), 1)
@@ -186,9 +257,9 @@ class MainTest(unittest.TestCase):
         code, out, _ = self.run_main(message("Lucía") + "\n" + message("Dani"))
         self.assertEqual(code, 0, out)
         picks = json.loads(self.out.read_text(encoding="utf-8"))
-        self.assertEqual(set(picks), {"schema", "closesAt", "players", "duels", "bets"})
+        self.assertEqual(set(picks), {"schema", "closesAt", "players", "categories", "spicy", "bets"})
         self.assertEqual(picks["players"], CONFIG["players"])
-        self.assertEqual(picks["duels"], CONFIG["duels"])
+        self.assertEqual(picks["categories"], CONFIG["categories"])
         self.assertEqual([b["label"] for b in picks["bets"]], ["Lucía", "Dani"])
         self.assertTrue(json.loads(self.config.read_text(encoding="utf-8"))["revealed"])
 
