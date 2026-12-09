@@ -31,6 +31,18 @@ const dec = (x, n = 1) => (x == null ? '—' : x.toFixed(n).replace('.', ','));
 const st = { id: null, tab: 'resumen', data: null, error: null, rendered: false, timeline: undefined, charts: [], metric: 'gold', focus: null };
 
 /* ---------- model ---------- */
+// The lane duel of a challenge player: rival champion and the gold, CS and XP gaps at 10 and 15.
+function laneLine(M, p) {
+  const opp = p.d.opponentId != null ? M.byId.get(p.d.opponentId) : null;
+  if (!opp) return '';
+  const g = x => (x == null ? null : `${x >= 0 ? '+' : '−'}${Math.abs(x) >= 1000 ? `${(Math.abs(x) / 1000).toFixed(1).replace('.', ',')}k` : Math.round(Math.abs(x))}`);
+  const at = (t, k) => p.d[`at${t}`]?.[k];
+  const gold15 = at(15, 'gold'), gold10 = at(10, 'gold'), cs15 = at(15, 'cs');
+  const verdict = gold15 == null ? '' : gold15 >= 1500 ? 'Le pasó por encima' : gold15 >= 400 ? 'Ganó la línea' : gold15 > -400 ? 'Línea igualada' : gold15 > -1500 ? 'Perdió la línea' : 'Le destrozaron';
+  const parts = [gold10 != null ? `${g(gold10)} oro al 10` : '', gold15 != null ? `${g(gold15)} oro al 15` : '', cs15 != null ? `${g(cs15)} CS al 15` : ''].filter(Boolean);
+  return `<p class="mh-lane">contra ${champImg(opp.championName, 'champ sm', 22)} <b>${esc(champName(opp.championName))}</b> (${esc(opp.game)})${parts.length ? ` · ${parts.map(x => `<span class="${x.startsWith('+') ? 'up' : x.startsWith('−') ? 'down' : ''}">${esc(x)}</span>`).join(' · ')}` : ''}${verdict ? ` · <b>${verdict}</b>` : ''}</p>`;
+}
+
 // Joins match and derived into one object per participant, with the challenge player (if any).
 export function buildModel(m, d, shift = 0) {
   const der = new Map((d?.participants || []).map(x => [x.participantId, x]));
@@ -98,6 +110,7 @@ function headHtml(M) {
         <span class="mh-card-sub">${champLink(p.championName, p.me.key)} · ${roleLink(p.teamPosition, p.me.key)} · ${p.kills}/${p.deaths}/${p.assists}${rel ? ` · ${rel}` : ''}</span>
       </div>
       <div class="mh-card-score">${scoreHtml(p)}${badge(M, p)}</div>
+      ${laneLine(M, p)}
     </div>`;
   }).join('');
   const star = (p, lbl) => (p ? `<span>${lbl} <b>${nameHtml(p)}</b> (${champLink(p.championName, p.me?.key || '')}${p.d.score != null ? `, ${dec(p.d.score)}` : ''})</span>` : '');

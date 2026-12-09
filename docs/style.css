@@ -1579,3 +1579,7 @@ img.champ.sm, span.champ.sm { width: 28px; height: 28px; border-radius: 6px; }
 .mday b { font: 700 1.05rem var(--font-display); text-transform: uppercase; letter-spacing: .04em; }
 .mday:first-child { padding-top: 0; }
 .mday > span { color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+.mh-lane { grid-column: 1 / -1; margin: 2px 0 0; padding-top: 6px; border-top: 1px dashed var(--line); font-size: .84rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.mh-lane b { color: var(--fg); }
+.mh-lane img.champ.sm { width: 22px; height: 22px; display: inline-block; border-radius: 4px; }
+.mh-lane .up, .mh-lane .down { font-weight: 600; }
