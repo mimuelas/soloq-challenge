@@ -5,7 +5,7 @@
 // when the charts or the replay tab is opened.
 import {
   esc, store, DEMO, POS_ES, fmtInt, fmtDur, matchData, playerByKey, playerHref, loadJson, avatar,
-  stateReady, matchFilesReady, noMatchDataError, NO_MATCH_DATA, replaceHash, playerLink, champLink, roleLink, loadingHtml,
+  stateReady, matchFilesReady, noMatchDataError, NO_MATCH_DATA, replaceHash, champLink, roleLink, loadingHtml,
 } from './shared.js';
 import { TZ } from './stats.js';
 import {
@@ -31,6 +31,8 @@ const dec = (x, n = 1) => (x == null ? '—' : x.toFixed(n).replace('.', ','));
 const st = { id: null, tab: 'resumen', data: null, error: null, rendered: false, timeline: undefined, charts: [], metric: 'gold', focus: null };
 
 /* ---------- model ---------- */
+// « · » glued to what comes before it, so a wrapped line never starts with the dot
+const SEP = '\u00a0· ';
 // The lane duel of a challenge player: rival champion and the gold, CS and XP gaps at 10 and 15.
 function laneLine(M, p) {
   const opp = p.d.opponentId != null ? M.byId.get(p.d.opponentId) : null;
@@ -40,7 +42,7 @@ function laneLine(M, p) {
   const gold15 = at(15, 'gold'), gold10 = at(10, 'gold'), cs15 = at(15, 'cs');
   const verdict = gold15 == null ? '' : gold15 >= 1500 ? 'Le pasó por encima' : gold15 >= 400 ? 'Ganó la línea' : gold15 > -400 ? 'Línea igualada' : gold15 > -1500 ? 'Perdió la línea' : 'Le destrozaron';
   const parts = [gold10 != null ? `${g(gold10)} oro al 10` : '', gold15 != null ? `${g(gold15)} oro al 15` : '', cs15 != null ? `${g(cs15)} CS al 15` : ''].filter(Boolean);
-  return `<p class="mh-lane">contra ${champImg(opp.championName, 'champ sm', 22)} <b>${esc(champName(opp.championName))}</b> (${esc(opp.game)})${parts.length ? ` · ${parts.map(x => `<span class="${x.startsWith('+') ? 'up' : x.startsWith('−') ? 'down' : ''}">${esc(x)}</span>`).join(' · ')}` : ''}${verdict ? ` · <b>${verdict}</b>` : ''}</p>`;
+  return `<p class="mh-lane">contra ${champImg(opp.championName, 'champ sm', 22)} <b>${esc(champName(opp.championName))}</b> (${esc(opp.game)})${parts.length ? `${SEP}${parts.map(x => `<span class="${x.startsWith('+') ? 'up' : x.startsWith('−') ? 'down' : ''}">${esc(x)}</span>`).join(SEP)}` : ''}${verdict ? `${SEP}<b>${verdict}</b>` : ''}</p>`;
 }
 
 // Joins match and derived into one object per participant, with the challenge player (if any).
@@ -106,7 +108,7 @@ function headHtml(M) {
     return `<div class="mh-card ${m.remake ? 'remake' : p.win ? 'win' : 'loss'}">
       ${champImg(p.championName, 'champ')}
       <div class="mh-card-main">
-        <span class="mh-card-name">${playerLink(p.me, avatar(p.me, 'sm'), 'av-link')}${nameHtml(p)}</span>
+        <span class="mh-card-name"><a class="plink av-link" href="${playerHref(p.me)}" style="--c:${p.me.color}" tabindex="-1" aria-hidden="true">${avatar(p.me, 'sm')}</a>${nameHtml(p)}</span>
         <span class="mh-card-sub">${champLink(p.championName, p.me.key)} · ${roleLink(p.teamPosition, p.me.key)} · ${p.kills}/${p.deaths}/${p.assists}${rel ? ` · ${rel}` : ''}</span>
       </div>
       <div class="mh-card-score">${scoreHtml(p)}${badge(M, p)}</div>
@@ -361,7 +363,8 @@ function drawCharts(root, M) {
       x: { fmt: v => `${Math.round(v)}′` },
       y: { fmt: v => signed(v, fmtK), zero: true },
       label: 'Ventaja de oro del equipo por minuto',
-      tip: (x, rows) => `<div class="tip-date">Minuto ${Math.round(x)}</div><div class="tip-row"><span>${rows[0].y >= 0 ? esc(SIDE[team].name) : esc(SIDE[other].name)}</span><span>${signed(Math.abs(rows[0].y), v => fmtInt.format(Math.round(v)))} de oro</span></div>`,
+      tip: (x, rows) => `<div class="tip-date">Minuto ${Math.round(x)}</div><div class="tip-row">${Math.round(rows[0].y) === 0 ? '<span>Igualados en oro</span>'
+        : `<span>${esc(SIDE[rows[0].y > 0 ? team : other].name)} por delante</span><span>${fmtInt.format(Math.round(Math.abs(rows[0].y)))} de oro</span>`}</div>`,
     }));
   }
   const box = root.querySelector('#ch-player');
@@ -471,6 +474,7 @@ function render(root) {
   renderTab(root);
   st.rendered = true;
   st.title = M.ours.map(p => `${whoName(p)} (${champName(p.championName)})`).join(', ') || 'Partida';
+  document.dispatchEvent(new Event('soloq:title'));
 }
 
 function message(root, text) {
@@ -488,7 +492,9 @@ function requestIcons(root) {
 function update(root) {
   if (st.error) { message(root, st.error); return; }
   requestIcons(root);
-  if (!st.raw || !store.view) {
+  // the first paint waits for the names and icons too (unless Data Dragon is unreachable): painting
+  // before and again after cut the entry choreography short and showed internal champion names
+  if (!st.raw || !store.view || (!st.ddReady && store.ddVersion)) {
     if (!st.rendered) root.innerHTML = `<section class="block">${loadingHtml('Cargando partida…', 5)}</section>`;
     return;
   }

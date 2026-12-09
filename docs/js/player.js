@@ -5,7 +5,7 @@ import {
   esc, store, DEMO, POS_ES, avatar, champImg, champName, rankName, tierClass, matchHref,
   fmtInt, fmtDur, ago, NO_MATCH_DATA, champHref, roleHref, champLink, roleLink, loadingHtml,
 } from './shared.js';
-import { rosterHtml, playerCard } from './home.js';
+import { rosterHtml, playerCard, paint } from './home.js';
 import { TZ } from './stats.js';
 import { loadStats } from './matches.js';
 import { lineChart } from './charts.js';
@@ -311,8 +311,8 @@ function renderTables(s) {
   const champs = Object.entries(s.champions || {}).map(([name, c]) => ({ ...c, label: champName(name), champion: name }));
   const roles = Object.entries(s.roles || {}).map(([role, c]) => ({ ...c, label: POS_ES[role] || 'Sin rol', role }));
   const ch = document.getElementById('pl-champs'), ro = document.getElementById('pl-roles');
-  if (ch) ch.innerHTML = champs.length ? tableHtml('champions', champs, 'Campeón', r => champImg(r.champion, 'champ', 28), r => champHref(r.champion, st.key)) : '<p class="empty">Sin partidas todavía.</p>';
-  if (ro) ro.innerHTML = roles.length ? tableHtml('roles', roles, 'Rol', r => `<span class="role-ico" aria-hidden="true">${esc((POS_ES[r.role] || '?').slice(0, 1))}</span>`, r => roleHref(POS_ES[r.role] ? r.role : '', st.key)) : '<p class="empty">Sin partidas todavía.</p>';
+  if (ch) paint(ch, champs.length ? tableHtml('champions', champs, 'Campeón', r => champImg(r.champion, 'champ', 28), r => champHref(r.champion, st.key)) : '<p class="empty">Sin partidas todavía.</p>');
+  if (ro) paint(ro, roles.length ? tableHtml('roles', roles, 'Rol', r => `<span class="role-ico" aria-hidden="true">${esc((POS_ES[r.role] || '?').slice(0, 1))}</span>`, r => roleHref(POS_ES[r.role] ? r.role : '', st.key)) : '<p class="empty">Sin partidas todavía.</p>');
 }
 
 /* ---------- map ---------- */
@@ -327,16 +327,16 @@ function renderMap(s, cell) {
   const cells = s.map?.[st.layer] || [];
   const total = cells.reduce((n, c) => n + c[2], 0);
   const top = [...cells].sort((a, b) => b[2] - a[2])[0];
-  box.innerHTML = `<div class="mm-wrap">
+  paint(box, `<div class="mm-wrap">
       <div class="mm-map" style="--mm:${L.color}">${minimapSvg({ cells, cell, color: L.color, label: `${L.label} de ${s.name} en el minimapa: ${total} en total` })}</div>
       <div class="mm-side">
         <div class="segs" role="group" aria-label="Capa del mapa">${Object.entries(LAYERS).map(([id, x]) => `<button type="button" class="seg${id === st.layer ? ' on' : ''}" data-layer="${id}" aria-pressed="${id === st.layer}">${x.label}</button>`).join('')}</div>
         <p class="mm-total"><b>${fmtInt.format(total)}</b> ${total === 1 ? L.one : L.many}</p>
-        <div class="mm-scale"><span>Menos</span><i style="--c:${L.color}"></i><span>Más</span></div>
+        ${total ? `<div class="mm-scale"><span>Menos</span><i style="--c:${L.color}"></i><span>Más</span></div>` : ''}
         ${top ? `<p class="hint">La casilla más repetida tiene ${top[2]} ${top[2] === 1 ? L.one : L.many}. Cada casilla mide 500 unidades del mapa (la Grieta mide unas 15.000).</p>` : '<p class="hint">Sin datos de posición todavía: salen de la línea de tiempo de cada partida.</p>'}
         <p class="hint">Azul abajo a la izquierda, rojo arriba a la derecha.</p>
       </div>
-    </div>`;
+    </div>`);
 }
 
 /* ---------- trends ---------- */
@@ -354,8 +354,8 @@ function renderTrends(s, group, shift, color) {
       <p class="hint">Remontada: ganar yendo su equipo 1.000 de oro por detrás al minuto 15. Tirada: perder yendo 1.000 por delante.</p>
       <div class="pl-swing"><div><span class="stat-k">Remontadas</span><b class="up">${cb.length}</b>${cb.length ? `<small>${[...cb].reverse().map(link).join(' · ')}</small>` : ''}</div>
       <div><span class="stat-k">Tiradas</span><b class="down">${th.length}</b>${th.length ? `<small>${[...th].reverse().map(link).join(' · ')}</small>` : ''}</div></div></article>`;
-  box.innerHTML = `<div class="pl-trends">${cards.map(c => `<article class="pl-trend"><h3>${esc(c.title)}</h3>${c.hint ? `<p class="hint">${esc(c.hint)}</p>` : ''}
-      <div class="tr-rows">${c.rows.map(r => trendRow(r, color)).join('')}</div></article>`).join('')}${swing}</div>`;
+  paint(box, `<div class="pl-trends">${cards.map(c => `<article class="pl-trend"><h3>${esc(c.title)}</h3>${c.hint ? `<p class="hint">${esc(c.hint)}</p>` : ''}
+      <div class="tr-rows">${c.rows.map(r => trendRow(r, color)).join('')}</div></article>`).join('')}${swing}</div>`);
 }
 let rowIndex = new Map();
 const rowEnd = (id, shift) => { const r = rowIndex.get(id); return r ? r.end + shift : null; };
@@ -415,17 +415,21 @@ function renderGames(games, p) {
   const more = document.getElementById('pl-more');
   if (more) {
     const left = games.length - last.length;
-    more.innerHTML = left > 0 ? `<button type="button" class="btn-link" data-more="${GAMES_PAGE}">Ver ${Math.min(GAMES_PAGE, left)} más</button>
-      <button type="button" class="btn-link ghost" data-more="all">Ver las ${games.length}</button>` : '';
+    paint(more, left > 0 ? `<button type="button" class="btn-link" data-more="${GAMES_PAGE}">Ver ${Math.min(GAMES_PAGE, left)} más</button>
+      <button type="button" class="btn-link ghost" data-more="all">Ver las ${games.length}</button>` : '');
     more.onclick = e => {
       const b = e.target.closest('button[data-more]');
       if (!b) return;
+      const from = Math.min(st.shown, games.length);
       st.shown = b.dataset.more === 'all' ? Infinity : st.shown + GAMES_PAGE;
       renderGames(games, p);
+      // the buttons are drawn again (or gone): keep the focus on the same one, or on the first new game
+      const again = more.querySelector(`button[data-more="${b.dataset.more}"]`);
+      (again || list.querySelectorAll(':scope > li .cover')[from])?.focus({ preventScroll: !!again });
     };
   }
-  if (!last.length) { list.innerHTML = '<li><p class="empty">Aún no hay partidas guardadas de este jugador.</p></li>'; return; }
-  list.innerHTML = last.map(g => {
+  if (!last.length) { paint(list, '<li><p class="empty">Aún no hay partidas guardadas de este jugador.</p></li>'); return; }
+  paint(list, last.map(g => {
     const cls = g.remake ? 'remake' : g.win ? 'win' : 'loss';
     const res = g.remake ? 'Remake' : g.win ? 'Victoria' : 'Derrota';
     const kda = (g.k + g.a) / Math.max(1, g.d);
@@ -442,7 +446,7 @@ function renderGames(games, p) {
       <div class="game-stat hide-sm">${g.cs} CS<small>${fmtInt.format(g.damage || 0)} daño</small></div>
       <div class="game-stat pl-game-score">${g.score != null ? `<a class="score score-link" href="#/nota" title="Nota de la partida (0-10): cómo se calcula">${dec(g.score)}</a>` : '<span class="score muted">—</span>'}${star}</div>
     </li>`;
-  }).join('');
+  }).join(''));
 }
 
 const fmtRecDay = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' });
@@ -528,20 +532,23 @@ function render(root, params, full = true) {
   const roster = root.querySelector('#pl-roster');
   const rosterNow = rosterHtml(v, key, true);
   if (st.rosterEl !== roster || st.roster !== rosterNow) { roster.innerHTML = rosterNow; st.rosterEl = roster; st.roster = rosterNow; }
-  root.querySelector('#pl-top').innerHTML = topHtml(p, s, shift);
+  const top = root.querySelector('#pl-top');
   if (!stats && st.error?.code === NO_MATCH_DATA) {
     // nothing downloaded yet: the header and the card from state.json, plus the notice
     root.querySelectorAll('.block:not(.pl-head)').forEach(el => { el.hidden = true; });
-    root.querySelector('#pl-top').insertAdjacentHTML('beforeend', `${playerCard(p)}<p class="empty">${esc(st.error.message)} Entonces salen aquí sus estadísticas a fondo.</p>`);
+    paint(top, `${topHtml(p, s, shift)}${playerCard(p)}<p class="empty">${esc(st.error.message)} Entonces salen aquí sus estadísticas a fondo.</p>`);
     return;
   }
-  if (!stats) {
-    root.querySelector('#pl-stats').innerHTML = st.error ? `<p class="empty">No se pudo leer stats.json (${esc(st.error.message)}).</p>` : loadingHtml('Cargando estadísticas…', 4);
-    return;
-  }
-  if (!s) {
+  if (stats && !s) {
     root.querySelectorAll('.block:not(.pl-head)').forEach(el => { el.hidden = true; });
-    root.querySelector('#pl-top').insertAdjacentHTML('beforeend', '<p class="empty">Aún no hay partidas guardadas de este jugador: sus estadísticas aparecen con la primera.</p>');
+    paint(top, `${topHtml(p, s, shift)}<p class="empty">Aún no hay partidas guardadas de este jugador: sus estadísticas aparecen con la primera.</p>`);
+    return;
+  }
+  paint(top, topHtml(p, s, shift));
+  if (!stats) {
+    // loading or failed: the stats block says so; the sections that need stats.json wait hidden
+    root.querySelectorAll('.block:not(.pl-head)').forEach(el => { el.hidden = !el.querySelector('#pl-stats'); });
+    paint(root.querySelector('#pl-stats'), st.error ? `<p class="empty">No se pudo leer stats.json (${esc(st.error.message)}).</p>` : loadingHtml('Cargando estadísticas…', 4));
     return;
   }
   if (!full && st.drawn === stats) {
@@ -556,7 +563,7 @@ function render(root, params, full = true) {
   root.querySelectorAll('.block').forEach(el => { el.hidden = false; });
   rowIndex = new Map((stats.rows || []).map(r => [r.id, r]));
   const group = stats.group || {};
-  root.querySelector('#pl-stats').innerHTML = groupsHtml(s.global || {}, group.global);
+  paint(root.querySelector('#pl-stats'), groupsHtml(s.global || {}, group.global));
   renderBeef(stats, key);
   renderTables(s);
   renderMap(s, stats.mapCell || 500);

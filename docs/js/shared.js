@@ -65,7 +65,9 @@ export const roleHref = (role, key = '') => historyHref({ jugador: key, rol: rol
 // <a> to a player's page, in their colour; inner is already-escaped HTML (defaults to the name).
 export function playerLink(p, inner = null, cls = '') {
   if (!p) return inner ?? '';
-  return `<a class="plink${cls ? ` ${cls}` : ''}" href="${playerHref(p)}" style="--c:${p.color}">${inner ?? esc(p.name)}</a>`;
+  // An avatar link sits next to the name link to the same page: keep it out of the tab order and the reading.
+  const twin = /(av-link|live-av)/.test(cls) ? ' tabindex="-1" aria-hidden="true"' : '';
+  return `<a class="plink${cls ? ` ${cls}` : ''}" href="${playerHref(p)}" style="--c:${p.color}"${twin}>${inner ?? esc(p.name)}</a>`;
 }
 export function champLink(champion, key = '', text = null) {
   if (!champion) return esc(text ?? '');

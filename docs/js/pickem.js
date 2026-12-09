@@ -66,12 +66,13 @@ const maxLossesInADay = rows => {
   for (const r of rows) if (!r.win) { const d = madridDay(r.start); n.set(d, (n.get(d) || 0) + 1); }
   return n.size ? Math.max(...n.values()) : 0;
 };
+const comma = (v, n) => v.toFixed(n).replace('.', ',');
 export const METRICS = {
   lp: { value: p => p.delta, fmt: v => `${sign(v)} LP` },
   games: { value: p => p.games?.length ?? null, fmt: v => `${v} partidas` },
-  kda: { value: p => (p.games?.length ? p.kda : null), fmt: v => `KDA ${v.toFixed(2)}` },
+  kda: { value: p => (p.games?.length ? p.kda : null), fmt: v => `KDA ${comma(v, 2)}` },
   dpm: { value: p => p.dpm ?? null, fmt: v => `${Math.round(v)} daño/min` },
-  cspm: { value: p => p.csm ?? null, fmt: v => `${v.toFixed(1)} CS/min` },
+  cspm: { value: p => p.csm ?? null, fmt: v => `${comma(v, 1)} CS/min` },
   mvp: { value: (p, ctx) => statOf(ctx, p, 'mvp'), fmt: v => `${v} MVP` },
   tilt: { value: p => (p.games?.length ? p.streak?.bestL ?? 0 : null), fmt: v => `${v} derrotas seguidas` },
   climb: { value: (p, ctx) => ctx.climb?.get(String(p.key || '').toLowerCase()) ?? null, fmt: v => `${sign(v)} puestos` },
@@ -80,7 +81,7 @@ export const METRICS = {
   fewGames: { value: p => (p.games ? -p.games.length : null), fmt: v => `${-v} partidas` },
   maxDeaths: { value: (p, ctx) => { const r = rowsOf(ctx, p); return r?.length ? Math.max(...r.map(x => x.d || 0)) : null; }, fmt: v => `${v} muertes en una partida` },
   lossDay: { value: (p, ctx) => { const r = rowsOf(ctx, p); return r?.length ? maxLossesInADay(r) : null; }, fmt: v => `${v} derrotas en un día` },
-  worstGame: { value: (p, ctx) => { const r = rowsOf(ctx, p)?.filter(x => x.score != null); return r?.length ? -Math.min(...r.map(x => x.score)) : null; }, fmt: v => `nota ${(-v).toFixed(1).replace('.', ',')}` },
+  worstGame: { value: (p, ctx) => { const r = rowsOf(ctx, p)?.filter(x => x.score != null); return r?.length ? -Math.min(...r.map(x => x.score)) : null; }, fmt: v => `nota ${comma(-v, 1)}` },
 };
 // Revelation and flop need someone to actually move: nobody scores while the best value is 0.
 const NEEDS_POSITIVE = new Set(['climb', 'fall']);

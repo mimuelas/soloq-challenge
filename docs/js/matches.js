@@ -32,7 +32,12 @@ const SORTS = {
   corta: { label: 'Más cortas', row: r => -r.duration },
 };
 const MULTI = { 2: 'Doble', 3: 'Triple', 4: 'Cuádruple', 5: 'PENTA' };
-const isDay = x => /^\d{4}-\d{2}-\d{2}$/.test(x || '');
+// a real calendar day (a hand-typed 2026-13-01 or 2026-02-31 is not one)
+const isDay = x => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(x || '')) return false;
+  const t = Date.parse(`${x}T12:00:00Z`);
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === x;
+};
 const fmtDay = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ });
 const fmtHour = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
 const fmtDayEs = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: TZ });
@@ -324,7 +329,7 @@ function render(root, data) {
   const losses = played.length - wins;
   const sum = f => played.reduce((s, e) => s + (f(e) || 0), 0);
   const scored = played.filter(e => e.score != null);
-  const summary = `${list.length} ${list.length === 1 ? 'partida' : 'partidas'}${hits.length ? ` · ${wins}V ${losses}D${wins + losses ? ` (${Math.round(wins / (wins + losses) * 100)}%)` : ''}` : ''}`
+  const summary = `${list.length} ${list.length === 1 ? 'partida' : 'partidas'}${played.length ? ` · ${wins}V ${losses}D (${Math.round(wins / played.length * 100)}%)` : ''}`
     + (played.length ? ` · KDA ${dec((sum(e => e.k) + sum(e => e.a)) / Math.max(1, sum(e => e.d)))}` : '')
     + (scored.length ? ` · nota media ${dec(scored.reduce((s, e) => s + e.score, 0) / scored.length)}` : '');
   const body = !rows.length ? '<p class="empty">Aún no hay partidas del reto guardadas.</p>'
@@ -400,9 +405,12 @@ function update(root) {
   loadStats().then(data => {
     // don't repaint if the user already left the page
     if (root.dataset.route !== 'partidas') return;
+    // First paint once champion and item names are in (or Data Dragon is unreachable): painting
+    // before and again after cut the entry choreography short and showed internal names.
+    if (!ddReady && store.ddVersion) return;
     // Repaint only when something visible changed (new games, champion names, player list), so the
     // minute-by-minute refresh doesn't close an open dropdown or drop keyboard focus.
-    const key = `${data.rows?.length}|${data.rows?.[0]?.id}|${store.ddVersion}|${champName('LeeSin')}|${store.view.players.length}|${itemsReady}`;
+    const key = `${data.rows?.length}|${data.rows?.[0]?.id}|${store.ddVersion}|${champName('LeeSin')}|${store.view.players.length}`;
     if (key === lastKey) return;
     const scrolled = window.scrollY;
     const again = lastKey !== '';
@@ -417,8 +425,9 @@ function update(root) {
   });
 }
 
-// Item names (tooltips) come from Data Dragon: load them once, then repaint.
-let itemsReady = false;
+// Champion and item names (tooltips) come from Data Dragon, at the version state.json fixes
+// (asked before state.json arrives, Data Dragon would settle on its newest version instead).
+let ddReady = false;
 
 export const matchesPage = {
   title: 'Partidas',
@@ -430,7 +439,7 @@ export const matchesPage = {
     root.innerHTML = SHELL;
     lastKey = ''; liveHtml = ''; daysSig = '';
     update(root);
-    if (!itemsReady) loadSets('item').then(() => { itemsReady = true; if (root.dataset.route === 'partidas') update(root); }).catch(() => {});
+    if (!ddReady) stateReady().then(() => loadSets('champion', 'item')).then(() => { ddReady = true; if (root.dataset.route === 'partidas') update(root); });
   },
   update,
 };

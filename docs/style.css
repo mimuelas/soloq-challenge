@@ -396,7 +396,8 @@ h2::after {
 .up { color: var(--win); }
 .down { color: var(--loss); }
 .flat { color: var(--muted); }
-.lane-note { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 18px; color: var(--muted); font-size: .88rem; }
+/* the note sits on a plate so the tier boundaries behind it do not cross the words */
+.lane-note { position: absolute; inset: 6px auto 6px 14px; max-width: calc(100% - 28px); display: flex; align-items: center; padding: 0 10px; color: var(--muted); font-size: .88rem; background: var(--surface); }
 
 /* ---------- tables ---------- */
 .table-scroll { overflow-x: auto; }
@@ -513,6 +514,7 @@ a.last-tag:hover::before { background: color-mix(in srgb, var(--loss) 80%, #000)
 .legend-item i { width: 18px; height: 5px; background: var(--c); transform: skewX(var(--slant)); }
 .chart { position: relative; min-height: 240px; }
 .chart svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.chart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .g-grid { stroke: var(--line); stroke-width: 1; }
 .g-grid.major { stroke: color-mix(in srgb, var(--muted) 50%, transparent); }
 .g-label { fill: var(--muted); font: 500 11px var(--font-body); }
@@ -1696,8 +1698,9 @@ main.enter { animation: none; }
   .rp-sub { font-size: .74rem; display: grid; }
   .rp-sub > span:first-child::after { content: none; }
   .rp-tname small { display: none; }
-  .mtabs { gap: 2px; } /* the four match tabs fit on a 390 px phone */
-  .mtabs [role="tab"] { letter-spacing: .01em; padding-inline: 11px; font-size: 1rem; }
+  /* the four match tabs fit on a 360 px phone: Saira narrower, the plates sharing the width */
+  .mtabs { gap: 2px; padding-left: 2px; }
+  .mtabs [role="tab"] { flex: 1 1 auto; letter-spacing: 0; padding-inline: 6px; font-size: 1rem; font-variation-settings: "wdth" 64; }
   .rp-speeds { justify-self: stretch; display: flex; }
   .rp-speeds .seg { flex: 1; }
 }
@@ -2226,6 +2229,17 @@ a.live-chip:hover span { text-decoration: underline; }
 .more { margin-top: 22px; }
 #ml-list .empty { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 16px 20px; border: 0; border-left: 5px solid var(--accent); border-radius: 0; background: var(--surface); }
 @media (max-width: 680px) {
+  /* the folded filters say they open: a chevron on the right that turns when open */
+  .fbox > summary { list-style: none; }
+  .fbox > summary::-webkit-details-marker { display: none; }
+  .fbox > summary::after {
+    content: ""; flex: none; margin-left: auto; width: 8px; height: 8px;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s;
+  }
+  .fbox[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+  /* the five quick ranges share one row instead of leaving «7 días» alone on a second one */
+  .range .chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+  .range .rchip { padding: 0 4px; font-size: .95rem; letter-spacing: .01em; font-variation-settings: "wdth" 66; white-space: nowrap; }
   .mday { top: 44px; margin-inline: 0; }
   .mrow { padding-block: 14px; grid-template-columns: minmax(0, 1fr); }
   .mrow-when { align-items: baseline; }
@@ -2311,6 +2325,13 @@ a.live-chip:hover span { text-decoration: underline; }
 .rp-tname small { color: var(--chrome-fg); }
 .rp-score .rp-sub { display: grid; }
 .rp-score .rp-sub > span:first-child::after { content: none; }
+/* towers and dragons: one line with a dot between them, or one under the other on a phone */
+.rp-obj b { white-space: nowrap; }
+.rp-obj b + b::before { content: " · "; font-weight: 400; color: var(--muted); }
+@media (max-width: 480px) {
+  .rp-obj { display: grid; }
+  .rp-obj b + b::before { content: none; }
+}
 .rp-kills { font-size: 2.8rem; }
 .rp-clock { font-size: 2rem; }
 .rp-clock::before { background: var(--chrome-2); }
@@ -2350,7 +2371,8 @@ a.live-chip:hover span { text-decoration: underline; }
 .lg-row.ours { border: 0; border-left: 5px solid var(--side); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 50%, transparent); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 16%, var(--surface)), var(--surface) 55%); }
 .lg-row:hover { background: color-mix(in srgb, var(--fg) 4%, var(--surface)); }
 .lg-tile { border-radius: var(--r); }
-.lg-n { font-size: 1.28rem; }
+/* a long Riot ID wraps to a second line instead of being cut («Tortilla Sin Ceb…») */
+.lg-n { font-size: 1.28rem; line-height: 1.1; white-space: normal; overflow-wrap: anywhere; }
 .lg-cell > small { font: italic 700 .76rem/1.2 var(--font-display); letter-spacing: .07em; }
 .lg-tier { font-style: italic; font-weight: 800; font-size: 1.12rem; }
 .lg-lane {
@@ -2358,6 +2380,27 @@ a.live-chip:hover span { text-decoration: underline; }
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
 }
 .lg-lane-role { font-size: 1.45rem; }
+/* the duel: both faces on the outside, the names under them with half the card each, so a full
+   Riot ID fits (wrapping if it must) instead of being cut */
+.lg-vs { align-items: start; }
+.lg-vs-side, .lg-vs-side.red { flex-direction: column; align-items: flex-start; gap: 6px; }
+.lg-vs-side.red { align-items: flex-end; }
+.lg-vs-side .lg-tile { width: 52px; height: 52px; }
+.lg-vs-side b { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+.lg-vs-x { align-self: start; margin-top: 16px; }
+/* five lanes: three on top and two sharing the second row (four: two by two), never a hole */
+@media (min-width: 1061px) {
+  .lg-lanes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .lg-lane { grid-column: span 2; }
+  .lg-lane:nth-child(4):nth-last-child(2), .lg-lane:nth-child(4):nth-last-child(2) ~ .lg-lane,
+  .lg-lane:first-child:nth-last-child(4), .lg-lane:first-child:nth-last-child(4) ~ .lg-lane,
+  .lg-lane:first-child:nth-last-child(2), .lg-lane:first-child:nth-last-child(2) ~ .lg-lane,
+  .lg-lane:only-child { grid-column: span 3; }
+}
+@media (min-width: 761px) and (max-width: 1060px) {
+  .lg-lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lg-lane:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .lg-edge { height: 8px; border-radius: 0; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
 .lg-cmp.wide thead th { font: italic 800 1.25rem var(--font-display); text-transform: uppercase; }
 .lg-cmp.wide tbody tr:first-child td b { font: italic 800 1.5rem var(--font-display); font-variation-settings: var(--wide); }
@@ -2374,6 +2417,11 @@ a.live-chip:hover span { text-decoration: underline; }
   font-size: 1.1rem;
 }
 .w-cell { min-width: 3.4rem; font-variant-numeric: tabular-nums; }
+/* the three steps side by side on a wide screen (two plus a lone wide one left a hole) */
+@media (min-width: 1000px) {
+  .rules.nota-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rules.nota-steps > .rule:last-child:nth-child(odd) { grid-column: auto; }
+}
 @media (max-width: 680px) {
   .nota-badges > div, .nota-metrics > div, .nota-why > div { grid-template-columns: minmax(0, 1fr); }
 }
@@ -2445,6 +2493,11 @@ a.live-chip:hover span { text-decoration: underline; }
 .lb-all > summary::before { content: ""; width: 0; height: 0; border-left: 7px solid var(--accent); border-block: 5px solid transparent; transition: transform .2s; }
 .lb-all[open] > summary::before { transform: rotate(90deg); }
 .lb-all > summary:hover { background: var(--surface-2); }
+/* keyboard: the label rows get the page's focus ring (they had the browser's), inside the cut plate */
+.cmp-labels details.lb > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lb-all > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+/* a rail jump moves the focus to the section's heading: no ring on a heading */
+.block h2[id^="cmp-"]:focus { outline: none; }
 
 /* the duel: a centred head-to-head graphic; the winner of each row sits on a plate in their colour */
 .duel { --ca: var(--muted); --cb: var(--muted); max-width: 940px; margin-inline: auto; gap: 16px; }
@@ -2504,7 +2557,9 @@ a.live-chip:hover span { text-decoration: underline; }
 .cmp-labels + .hint, .cmp-champs + .hint, .table-scroll:has(.cmp-table, .heat) + .hint { margin-top: 10px; }
 .rec-table td { padding-block: 8px; }
 .ping-table td, #cmp-table .cmp-table td { padding-block: 10px; }
-.cmp-tranges { margin-bottom: 12px; }
+.cmp-tranges { margin-bottom: 12px; flex-wrap: wrap; }
+/* the corner header sits on the page, not on the chrome strip: page ink (chrome ink was white on light) */
+.cmp-table thead th:first-child { color: var(--fg); }
 .cmp-ranges { margin-right: 26px; }
 .role-cell { position: relative; padding-bottom: 14px; }
 .role-cell::after {
@@ -2565,6 +2620,13 @@ a.live-chip:hover span { text-decoration: underline; }
 .pk-cat .pk-pill span { padding: 6px 8px; }
 .pk-cat .pk-pills.pk-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pk-bextra li > small { flex: none; white-space: nowrap; }
+/* side by side, a category with a hint keeps its choices level with its neighbour's */
+.pk-cat { display: flex; flex-direction: column; }
+.pk-cat > .pk-pills { margin-top: auto; }
+/* the slanted cut ate the left accent edge down to a stray sliver: the ghost button is underlined instead */
+.pk-btn.ghost { box-shadow: inset 0 -3px 0 var(--accent); }
+/* a long name gives way in the bet's head, never the points (they wrapped under the figure) */
+.pk-total { flex: none; white-space: nowrap; }
 
 /* reveal: the board is a tower (leader on a yellow plate), each bet opens with a chrome name strip */
 .pk-board td.pos { position: relative; isolation: isolate; width: 3.4rem; text-align: center; color: var(--fg); }
@@ -2755,8 +2817,8 @@ h3.pl-sub { margin-top: 30px; margin-bottom: 10px; }
 .pl-table tbody th { border-bottom: 1px solid var(--line); }
 .pl-table tbody tr:hover > * { background: color-mix(in srgb, var(--accent) 5%, transparent); }
 
-/* map: smaller board, a bigger figure beside it */
-.mm-wrap { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); }
+/* map: smaller board, a bigger figure beside it (side by side only where it fits; stacked below 900px) */
+@media (min-width: 901px) { .mm-wrap { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); } }
 .mm-total b { font-size: 3.6rem; }
 
 /* trends: two balanced columns, wider bars */
@@ -2790,7 +2852,7 @@ h3.pl-sub { margin-top: 30px; margin-bottom: 10px; }
 /* start and finish as two plates; the finish carries the chequered flag */
 .rules-dates { margin-top: 4px; }
 .rules-dates div { position: relative; padding: 16px 22px 18px; }
-.rules-dates dd { font-size: 1.6rem; white-space: nowrap; }
+.rules-dates dd { font-size: 1.6rem; text-wrap: balance; } /* wraps on narrow screens instead of running out of its plate */
 .rules-dates div:last-child { padding-right: 84px; }
 .rules-dates div:last-child::after {
   content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 76px; pointer-events: none;
@@ -2811,7 +2873,7 @@ h3.pl-sub { margin-top: 30px; margin-bottom: 10px; }
   clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
 }
 .rule > div { padding-block: 18px 20px; }
-.rule h3 { font-size: 1.5rem; }
+.rule h3 { font-size: 1.5rem; line-height: 1.15; }
 .rule p { margin-top: 6px; }
 /* the punishment closes the page as a penalty caption: a chrome plate with red stripes */
 .punish {
@@ -2826,9 +2888,31 @@ h3.pl-sub { margin-top: 30px; margin-bottom: 10px; }
   .rules { grid-template-columns: minmax(0, 1fr); }
   .rule, .rule:first-child { grid-template-columns: 3.4rem minmax(0, 1fr); gap: 14px; padding-right: 14px; }
   .rule-n { font-size: 2rem; }
-  .rules-dates dd { font-size: 1.3rem; white-space: normal; }
+  .rules-dates dd { font-size: 1.3rem; }
   .rules-dates div:last-child { padding-right: 70px; }
   .rules-dates div:last-child::after { width: 60px; }
   .punish { flex-direction: column; align-items: flex-start; padding: 18px 30px 18px 16px; gap: 10px; }
   .punish p { font-size: 1.15rem; }
+}
+
+/* ---------- portada: phone standings ---------- */
+/* On a phone the tower keeps what decides the race (position, player, rank and LP since the start)
+   on screen without sideways scrolling; games, winrate, KDA, streak and last game are on each player page. */
+@media (max-width: 680px) {
+  #board { min-width: 0; }
+  #board th:nth-child(n+5), #board td:nth-child(n+5) { display: none; }
+  #board th:nth-child(4) { white-space: normal; }
+  #board td:nth-child(3) .nowrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; white-space: normal; }
+  #board td.pos { width: 2.9rem; min-width: 2.9rem; padding-right: 8px; font-size: 1.5rem; }
+  #board td.pos::before { right: 8px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+  #board td, #board thead th { padding-inline: 6px; }
+  #board .who { gap: 8px; }
+  #board .who > .av-link { display: none; }
+  #board .who b { font-size: 1.08rem; }
+  #board .last-tag { margin-left: 6px; }
+  #board .lp-bar { width: 78px; }
+  #board .lp { margin-left: 0; font-size: .85rem; }
+  #board .big { font-size: 1.2rem; }
+  #board .tier-badge { font-size: .88rem; }
+  #board .live-label { font-size: .66rem; letter-spacing: .04em; }
 }

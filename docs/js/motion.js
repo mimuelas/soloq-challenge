@@ -108,14 +108,14 @@ const grow = (el, delay, dur = 700, origin = 'left') => {
 /* ---------- choreographies, one per thing on screen ---------- */
 const STEPS = [
   // home: the timing tower builds row by row, cell after cell, like a TV graphic
-  ['tower', () => main.querySelectorAll('#board tbody tr'), rows => {
+  intro('tower', () => main.querySelectorAll('#board tbody tr'), rows => {
     rows.forEach((tr, i) => {
       [...tr.children].forEach((td, j) => slideIn(td, 120 + i * 85 + j * 18, j ? -24 : -48, j ? 460 : 520));
     });
     countWhenSeen([...main.querySelectorAll('#board .big')], 300);
-  }],
+  }),
   // home: the climb, each avatar travels from where it started to where it is now
-  ['race', () => main.querySelectorAll('.race .lane-track .avatar'), avatars => {
+  intro('race', () => main.querySelectorAll('.race .lane-track .avatar'), avatars => {
     avatars.forEach((av, i) => {
       const track = av.closest('.lane-track');
       const start = track.querySelector('.lane-start');
@@ -134,7 +134,7 @@ const STEPS = [
       }
       if (tag) tag.animate([{ opacity: 0, translate: '-8px 0' }, { opacity: 1, translate: '0 0' }], { duration: 380, delay: delay + 900, easing: OUT, fill: 'backwards' });
     });
-  }],
+  }),
   // home: «El parte» comes on air when it scrolls in: the breaking-news bar, then the ticker (portada group, below)
   ['lead', () => main.querySelectorAll('#news .news-item'), items => whenSeen(items[0].closest('#news'), () => newsIn())],
   // the evolution chart lines draw themselves
@@ -468,6 +468,30 @@ addEventListener('scroll', spySoon, { passive: true });
 new MutationObserver(spySoon).observe(main, { childList: true });
 
 /* ---------- portada group: home, player page, rules ---------- */
+// An intro that survives a repaint. The home page is painted once with what state.json says and again
+// as soon as the champion names arrive (a live player's line changes), which used to replace the
+// tower rows and the race lanes mid-animation and cut the intro short. While an intro is still
+// playing, if its elements are replaced it runs again on the new ones, fast-forwarded to where it was.
+const INTRO_MS = 2500;
+const intros = new Map(); // key -> { t0, els, find, fn }
+function intro(key, find, fn) {
+  return [key, find, els => { intros.set(key, { t0: performance.now(), els, find, fn }); fn(els); }];
+}
+new MutationObserver(() => {
+  if (reduce.matches) return;
+  for (const [key, it] of intros) {
+    const elapsed = performance.now() - it.t0;
+    if (elapsed > INTRO_MS) { intros.delete(key); continue; }
+    if (it.els[0]?.isConnected) continue;
+    const els = [...it.find()];
+    if (!els.length) continue;
+    it.els = els;
+    const before = new Set(document.getAnimations());
+    try { it.fn(els); } catch (e) { /* decoration must never break the page */ }
+    for (const a of document.getAnimations()) if (!before.has(a)) a.currentTime = (a.currentTime || 0) + elapsed;
+  }
+}).observe(main, { childList: true, subtree: true });
+window.addEventListener('hashchange', () => intros.clear());
 // A plate with a slanted or cut clip-path wipes in from its left edge keeping its own shape
 // (an inset() wipe would snap to the polygon at the end); plates without one use the plain wipe.
 function plateIn(el, delay = 0, dur = 560) {
@@ -485,11 +509,11 @@ function plateIn(el, delay = 0, dur = 560) {
 function portadaSteps() {
   return [
     // home, live games: each on-air plate wipes in and its red label flashes once
-    ['p-live', () => main.querySelectorAll('#live-games .lgc'), cards => cards.forEach((c, i) => {
+    intro('p-live', () => main.querySelectorAll('#live-games .lgc'), cards => cards.forEach((c, i) => {
       plateIn(c, 80 + i * 140, 640);
       c.querySelectorAll('.live-label').forEach(l => l.animate([{ transform: 'scale(1.3)', filter: 'brightness(1.8)' }, { transform: 'none', filter: 'none' }],
         { duration: 520, delay: 560 + i * 140, easing: OUT, fill: 'backwards' }));
-    })],
+    })),
     // home, awards: the plates wipe in row by row when the grid scrolls in (queried then: stats.json may repaint them)
     ['p-awards', () => main.querySelectorAll('#awards'), ([box]) => whenSeen(box, () => {
       const cards = [...box.querySelectorAll('.award:not([hidden])')];
@@ -497,14 +521,15 @@ function portadaSteps() {
       countWhenSeen([...box.querySelectorAll('.award-value')], 300);
     })],
     // home, head to head: the plates wipe in, each name sliding in from its own side
-    ['p-h2h', () => main.querySelectorAll('#h2h .h2h-card'), ([first]) => whenSeen(first.parentElement, () => {
-      first.parentElement.querySelectorAll('.h2h-card').forEach((c, i) => {
+    // (the grid is kept: a repaint before it scrolls in replaces the cards, not the grid)
+    ['p-h2h', () => main.querySelectorAll('#h2h .h2h-card'), ([first]) => { const grid = first.parentElement; whenSeen(grid, () => {
+      grid.querySelectorAll('.h2h-card').forEach((c, i) => {
         plateIn(c, i * 110, 520);
         const [a, b] = c.querySelectorAll('.h2h-who > .award-win');
         if (a) slideIn(a, 260 + i * 110, -20, 420);
         if (b) slideIn(b, 260 + i * 110, 20, 420);
       });
-    })],
+    }); }],
     // player: the driver card wipes in with its colour, the name slides after it, the figures follow
     // cell by cell and the season's results flip in left to right. Waits for stats.json: the first
     // paint of the header is replaced when it arrives.

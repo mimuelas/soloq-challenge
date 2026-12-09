@@ -42,9 +42,14 @@ export function embedUrl(link, host = location.hostname) {
 const st = { clips: null, error: null };
 const mounted = root => root.dataset.route === ROUTE;
 
+// null while state.json has not arrived: how many clips there are is not known yet (not «none»).
 export async function fetchClips() {
   if (DEMO) return (await loadJson('demo-clips')).clips || [];
-  if (!(Number(store.state?.meta?.clips) > 0)) return [];
+  if (!store.state) {
+    if (store.error) throw store.error;
+    return null;
+  }
+  if (!(Number(store.state.meta?.clips) > 0)) return [];
   // not loadJson: that one caches for the whole visit, and clips arrive while the page is open
   const res = await fetch(`data/clips.json?t=${Date.now()}`, { cache: 'no-store' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -57,6 +62,7 @@ function viewOf(key) {
 
 /* ---------- views ---------- */
 function formButton() {
+  if (!store.state && !DEMO) return ''; // state.json (where the form link lives) still loading
   const url = store.state?.challenge?.clipsForm || (DEMO ? '#/clips' : '');
   if (!url) return '<p class="hint">El formulario para subir clips aún no está puesto.</p>';
   return `<a class="pk-btn clip-up" href="${esc(url)}" ${url.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''}>Subir un clip</a>`;
@@ -116,6 +122,8 @@ function onClick(e) {
   const box = b.closest('.clip-media');
   box.classList.add('playing');
   box.innerHTML = `<iframe src="${esc(src)}" title="${esc(c.title || 'Clip')}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  // the button is gone: the keyboard goes on from the player, not from the top of the page
+  box.querySelector('iframe')?.focus();
 }
 
 let lastRoot = null, lastParams = null;
@@ -123,22 +131,20 @@ export const clipsPage = {
   title: 'Clips',
   mount(root, params) {
     lastRoot = root; lastParams = params;
+    if (st.clips == null) st.error = null; // a failure of an earlier visit is retried, not shown
     root.addEventListener('click', onClick);
     render(root, params);
-    const load = () => fetchClips().then(c => { st.clips = c; st.error = null; }).catch(e => { st.error = e; })
+    fetchClips().then(c => { if (c) { st.clips = c; st.error = null; } }).catch(e => { st.error = e; })
       .finally(() => { if (lastRoot === root && mounted(root)) render(root, lastParams); });
-    load();
   },
   update(root, params) {
     lastParams = params;
     // new clips arrive with the collector pass; never repaint a clip that is playing
     if (root.querySelector('.clip-media.playing')) return;
     // (the first call also comes when state.json arrives: names and filters need it)
-    fetchClips().then(c => {
-      if (!mounted(root) || root.querySelector('.clip-media.playing')) return;
-      st.clips = c;
-      render(root, lastParams);
-    }).catch(() => {});
+    // (a failed refresh keeps the clips on screen; with none yet, it says so)
+    fetchClips().then(c => { if (c) { st.clips = c; st.error = null; } }).catch(e => { if (st.clips == null) st.error = e; })
+      .finally(() => { if (mounted(root) && !root.querySelector('.clip-media.playing')) render(root, lastParams); });
   },
   unmount() {
     lastRoot?.removeEventListener('click', onClick);

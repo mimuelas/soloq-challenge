@@ -327,13 +327,14 @@ function goneHtml(id) {
 function paint(root) {
   const id = st.id;
   let html;
-  if (st.error) html = `<section class="block"><p class="empty">${st.error} <a href="#/">Volver a la portada</a></p></section>`;
+  if (st.error) html = `<section class="block"><div class="block-head"><h2>Partida en directo</h2></div><p class="empty">${st.error} <a href="#/">Volver a la portada</a></p></section>`;
   else if (st.gone) html = goneHtml(id);
   else if (!st.doc || !st.dd) html = `<section class="block">${loadingHtml('Cargando la partida en directo…', 5)}</section>`;
   else {
     const live = (store.state?.live || []).find(e => String(e.gameId) === id);
     const g = buildGame(st.doc, { at: Date.parse(st.doc.seenAt) || Date.now(), playerByKey });
     st.title = headline(g);
+    document.dispatchEvent(new Event('soloq:title'));
     html = `${hero(g, live)}<div class="lg-body">${body(g)}</div>`;
   }
   if (html === st.sig) return;

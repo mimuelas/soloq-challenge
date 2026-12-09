@@ -63,6 +63,8 @@ export const pingsSinceText = (stats, shift = 0) => (stats?.pingsSince ? `desde 
 // Every cell of the table opens that player's games in the history, sorted by the stat when the
 // history can sort by it (the rest open the list newest first).
 const ROW_SORT = { pings: 'pings', q: 'interrogaciones', kda: 'kda', kills: 'kills', deaths: 'muertes', dpm: 'dano', goldDiff15: 'oro15', score: 'nota', mvp: 'nota', wr: '', games: '' };
+// What each history order sorts by, for the cell's title (daño/min opens the games by total damage).
+const SORT_ES = { pings: 'pings', interrogaciones: '«?» a su equipo', kda: 'KDA', kills: 'kills', muertes: 'muertes', dano: 'daño', oro15: 'oro al 15 contra su rival', nota: 'nota' };
 const cellHref = (row, key, dates = '') => `#/partidas?jugador=${encodeURIComponent(key)}${ROW_SORT[row.k] ? `&orden=${ROW_SORT[row.k]}` : ''}${dates}`;
 // The history's date filter for a range of the table (Spanish days).
 function rangeQuery(range) {
@@ -625,7 +627,7 @@ function recordsHtml(stats) {
     }).join('')}</tr>`;
   }).join('');
   return `<div class="table-scroll"><table class="board cmp-table rec-table"><thead><tr><th scope="col"><span class="sr-only">Récord</span></th>${head}</tr></thead><tbody>${body}</tbody></table></div>
-    <p class="hint">La mejor partida de cada uno en cada estadística (con el campeón); en verde, el récord del reto (en rojo si es para avergonzarse). Toca una para abrirla.</p>`;
+    <p class="hint">La mejor partida de cada uno en cada estadística (con el campeón); en morado, el récord del reto (en rojo si es para avergonzarse). Toca una para abrirla.</p>`;
 }
 
 // Pure: per-game averages from stats.json rows (what a date range can use), in the shape of
@@ -683,7 +685,7 @@ function tableHtml(stats) {
     const worst = row.better && ranked.length > 1 ? (row.better > 0 ? Math.min(...ranked) : Math.max(...ranked)) : null;
     const cells = vals.map((v, i) => {
       const cls = best === worst || !enough[i] || v == null ? '' : v === best ? ' best' : v === worst ? ' worst' : '';
-      return `<td class="r num${cls}">${v == null ? '—' : `<a class="cmp-cell" href="${esc(cellHref(row, keys[i], rangeQuery(st.trange)))}" title="Ver sus partidas${ROW_SORT[row.k] ? ` ordenadas por ${esc(row.l.toLowerCase())}` : ''}">${esc(row.f(v))}</a>`}</td>`;
+      return `<td class="r num${cls}">${v == null ? '—' : `<a class="cmp-cell" href="${esc(cellHref(row, keys[i], rangeQuery(st.trange)))}" title="Ver sus partidas${ROW_SORT[row.k] ? ` ordenadas por ${esc(SORT_ES[ROW_SORT[row.k]])}` : ''}">${esc(row.f(v))}</a>`}</td>`;
     }).join('');
     const chartable = SERIES.some(s => s.id === row.k);
     const label = chartable ? `<button type="button" class="linkish" data-stat="${row.k}">${esc(row.l)}</button>` : esc(row.l);
@@ -694,7 +696,7 @@ function tableHtml(stats) {
   return `${picker}${ranged && !games ? '<p class="empty">Nadie jugó en esas fechas.</p>' : `<div class="table-scroll"><table class="board cmp-table">
       <thead><tr><th scope="col"><span class="sr-only">Estadística</span></th>${head}</tr></thead>
       <tbody>${body}</tbody></table></div>`}
-    <p class="hint">${ranged ? `Media por partida de ${label === 'Hoy' || label === 'Ayer' ? label.toLowerCase() : `los últimos ${label}`}, con lo que guarda cada fila del historial (las estadísticas que no tiene no salen). En verde el mejor y en rojo el peor de cada fila.` : `Media por partida de todo el reto. En verde el mejor y en rojo el peor de cada fila (solo cuentan quienes tienen ${MIN_GAMES} partidas o más).`} Toca el nombre de una estadística subrayada para verla partida a partida abajo, o una cifra para abrir las partidas de ese jugador ordenadas por ella.</p>`;
+    <p class="hint">${ranged ? `Media por partida de ${label === 'Hoy' || label === 'Ayer' ? label.toLowerCase() : `los últimos ${label}`}, con lo que guarda cada fila del historial (las estadísticas que no tiene no salen). En morado el mejor y en rojo el peor de cada fila.` : `Media por partida de todo el reto. En morado el mejor y en rojo el peor de cada fila (solo cuentan quienes tienen ${MIN_GAMES} partidas o más).`} Toca el nombre de una estadística subrayada para verla partida a partida abajo, o una cifra para abrir las partidas de ese jugador (ordenadas por esa estadística cuando el historial puede).</p>`;
 }
 
 function chartShell() {
@@ -715,7 +717,7 @@ function renderChart(root) {
   if (!box || !st.stats) return;
   if (st.chart) { st.chart.destroy(); st.chart = null; }
   const stat = SERIES.find(s => s.id === st.stat) || SERIES[0];
-  const keys = Object.keys(st.stats.players || {});
+  const keys = keysOf(st.stats); // the standings order, like every table of the page
   const shift0 = DEMO ? store.demoShift : 0;
   const data = seriesOf((st.stats.rows || []).filter(r => inRange(r, shift0)), keys, stat, winOf().n);
   const note = root.querySelector('#cmp-note');
@@ -821,14 +823,14 @@ function render(root, full = true) {
     </section>`;
   root.querySelectorAll('.duel-sel').forEach(el => el.addEventListener('change', onDuel));
   renderChart(root);
-  // #/comparar?etiqueta=<id>: open the list of every label on that one.
+  // #/comparar?etiqueta=<id>: open the list of every label on that one. Every repaint until the
+  // mount's own load settles applies it again (a repaint rebuilds the closed list).
   if (st.label) {
     const card = root.querySelector(`#lb-${CSS.escape(st.label)}`);
     if (card) {
       card.closest('details').open = true;
       card.classList.add('lb-hit');
       requestAnimationFrame(() => card.scrollIntoView({ block: 'center' }));
-      st.label = null;
     }
   }
 }
@@ -866,7 +868,13 @@ function onClick(e) {
   const jump = e.target.closest('[data-jump]');
   if (jump && lastRoot) {
     e.preventDefault();
-    lastRoot.querySelector(`#${jump.dataset.jump}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const h = lastRoot.querySelector(`#${jump.dataset.jump}`);
+    if (h) {
+      h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // the keyboard goes on from the section, not from the rail
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });
+    }
     return;
   }
   const du = e.target.closest('[data-duel]');
@@ -932,7 +940,11 @@ export const comparePage = {
     root.addEventListener('click', onClick);
     render(root);
     loadStats().then(s => { st.stats = s; st.error = null; }).catch(e => { st.error = e; })
-      .finally(() => { if (lastRoot === root && mounted(root)) render(root); });
+      .finally(() => {
+        // false: the stats this visit already painted with are not painted twice
+        if (lastRoot === root && mounted(root)) render(root, false);
+        st.label = null;
+      });
   },
   update(root) {
     loadStats().then(s => {
