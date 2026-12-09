@@ -7,15 +7,21 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 125,
+   "stored": 126,
    "pending": 0
   },
   "clips": 0,
   "cadence": "fast",
-  "awaiting": [],
-  "digest": "885a90ccae2f7e86f8362e035495e2a725b56bec47152e8ad54f9a7a2119b0cf",
-  "updatedAt": "2026-12-09T18:16:04Z",
-  "checkedAt": "2026-12-09T18:16:04Z"
+  "awaiting": [
+   {
+    "key": "noahscissors#6673",
+    "since": "2026-12-09T18:18:36Z",
+    "games": 23
+   }
+  ],
+  "digest": "d10eae19c19deb8631530e7681339d0674d6d36323eb56eae8c90b2a2c6642fc",
+  "updatedAt": "2026-12-09T18:18:36Z",
+  "checkedAt": "2026-12-09T18:18:36Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -2305,6 +2311,25 @@
    "unrankedAt": "2026-12-07T17:41:48Z",
    "matches": [
     {
+     "id": "EUW1_8071141643",
+     "end": 1796840291688,
+     "duration": 2605,
+     "champion": "Sylas",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 12,
+     "deaths": 18,
+     "assists": 21,
+     "cs": 199,
+     "vision": 40,
+     "damage": 37726,
+     "gold": 17198,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
+    {
      "id": "EUW1_8071093505",
      "end": 1796836927769,
      "duration": 1353,
@@ -3346,8 +3371,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T17:53:01Z",
-   "gameLength": 1262,
-   "seenAt": "2026-12-09T18:16:04Z"
+   "gameLength": 1417,
+   "seenAt": "2026-12-09T18:18:36Z"
   },
   {
    "key": "hectras#euw",
@@ -3355,26 +3380,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T18:02:13Z",
-   "gameLength": 713,
-   "seenAt": "2026-12-09T18:16:04Z"
-  },
-  {
-   "key": "noahscissors#6673",
-   "championId": 245,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-09T17:54:43Z",
-   "gameLength": 1164,
-   "seenAt": "2026-12-09T18:16:04Z"
-  },
-  {
-   "key": "joinjesus#4825",
-   "championId": 517,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-09T17:34:16Z",
-   "gameLength": 2393,
-   "seenAt": "2026-12-09T18:16:04Z"
+   "gameLength": 868,
+   "seenAt": "2026-12-09T18:18:36Z"
   },
   {
    "key": "colorgina#1270",
@@ -3382,8 +3389,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T18:12:14Z",
-   "gameLength": 116,
-   "seenAt": "2026-12-09T18:16:04Z"
+   "gameLength": 271,
+   "seenAt": "2026-12-09T18:18:36Z"
   }
  ]
 }
