@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-MATCH_SCHEMA = 1
+MATCH_SCHEMA = 2  # 2: participants carry "pings"; older files are downloaded again once
 TIMELINE_SCHEMA = 1
 MATCH_ID = re.compile(r"^[A-Z0-9]+_[0-9]+$")
 
