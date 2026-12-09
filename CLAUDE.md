@@ -8,7 +8,7 @@ Estado y plan: `docs/estado-actual.md` (se lee al empezar y se actualiza en el m
 
 - **Nada va al repo de Pablo sin el OK del usuario.** Le llega por PR, fase a fase. La rama de cada PR sale de `upstream/main` y lleva **solo código**: nunca `docs/data/` (sus datos los genera su Action), ni `CLAUDE.md`, `docs/estado-actual.md` o `knowledge/`.
 - Ningún mensaje al grupo de WhatsApp ni a Pablo sin el OK del usuario.
-- Sin enlaces a op.gg ni a webs de terceros: todo sale de la API de Riot y de Data Dragon. Sin clips ni vídeo (fase posterior).
+- Sin enlaces a op.gg ni a webs de terceros: todo sale de la API de Riot y de Data Dragon. Excepción, los clips (decisión del usuario, 09/12): enlaces incrustados de Medal, YouTube, Twitch, TikTok o Streamable dados de alta con un formulario de Google de la cuenta profesional del usuario (`config.json` → `clipsForm`; respuestas en una hoja publicada como CSV, `clipsCsv`, que lee `scripts/soloq/clips.py` en cada pasada).
 - Código, comentarios, commits, ramas y logs nuevos **en inglés**; los textos que ve el usuario en la web, en español. Lo que ya escribió Pablo en español no se reescribe.
 - Antes de sincronizar con Pablo: `git fetch upstream && git merge --ff-only upstream/main` cuando el fork no tenga commits propios de datos; si diverge por datos (`docs/data/state.json`), mandan los del fork en el fork y los de Pablo en Pablo.
 - AWS nunca.
@@ -18,7 +18,7 @@ Estado y plan: `docs/estado-actual.md` (se lee al empezar y se actualiza en el m
 - **Recolector**: Python 3.10+, solo biblioteca estándar. Entrada `scripts/update.py` (la llama la Action); lo nuevo, en el paquete `scripts/soloq/`.
 - **Web**: `docs/` servido tal cual por GitHub Pages. HTML + CSS + JS sin dependencias ni paso de compilación; lo nuevo en módulos ES bajo `docs/js/`, con rutas por hash (`#/partidas`, `#/partida/<id>`, `#/jugador/<clave>`, `#/pickem`, `#/normas`).
 - **Datos**: archivos JSON en `docs/data/` que escribe la Action (`.github/workflows/update.yml`, cada 20 min en el repo de Pablo).
-- Sin piezas externas: el pickem se vota copiando un texto en la web y mandándolo por privado; el organizador lo importa con `scripts/import_picks.py` a `docs/data/picks.json`.
+- Sin piezas externas: el pickem se vota copiando un texto en la web y mandándolo por privado; el organizador lo importa con `scripts/import_picks.py` a `docs/data/picks.json`. La única pieza externa es el formulario de los clips.
 
 ## Contrato de datos
 
@@ -30,6 +30,7 @@ Estado y plan: `docs/estado-actual.md` (se lee al empezar y se actualiza en el m
 | `docs/data/matches/<matchId>.json` | la partida entera tal como se descargó (10 jugadores, equipos) | inmutable; lleva `schema` y se rehace solo si la versión es vieja |
 | `docs/data/timelines/<matchId>.json` | timeline recortada para el reproductor | igual |
 | `docs/data/pickem.json` | cierre, jugadores y categorías del pickem (`categories`; los duelos se quitaron el 09/12); `revealed` | a mano; `revealed` lo pone `import_picks.py` |
+| `docs/data/clips.json` | clips del formulario (`url`, `platform`, `players` por `key`, `title`, `by`, `at`) | derivado; lo rehace `scripts/soloq/clips.py` en cada pasada desde el CSV de la hoja; `state.json` → `meta.clips` dice cuántos hay (sin clips no se pide) |
 | `docs/data/picks.json` | apuestas del pickem tras el cierre | volcado de los textos importados con `scripts/import_picks.py` |
 
 - Nunca se guarda el PUUID (cambia con cada clave de Riot): los jugadores se identifican por `key` (Riot ID en minúsculas) y los participantes por Riot ID + `participantId`.
@@ -60,4 +61,4 @@ Corre los tests (`python -m unittest discover -s tests`) y la comprobación de s
 
 ## Conocimiento
 
-Temas: `knowledge/riot-api.md` (claves, límites, qué trae match-v5 y la timeline, política), `knowledge/github.md` (Pages, Actions en forks), `knowledge/pickem.md` (pickem sin BD: formato del texto, puntos, cómo importar las apuestas), `knowledge/score.md` (nota de partida 0-10, pesos por rol y su porqué, MVP/ACE).
+Temas: `knowledge/riot-api.md` (claves, límites, qué trae match-v5 y la timeline, política), `knowledge/github.md` (Pages, Actions en forks), `knowledge/pickem.md` (pickem sin BD: formato del texto, puntos, cómo importar las apuestas), `knowledge/score.md` (nota de partida 0-10, pesos por rol y su porqué, MVP/ACE), `knowledge/google-forms.md` (formulario y hoja de los clips: dónde están, publicar, CSV).

@@ -3,6 +3,8 @@
   "server": "EUW",
   "start": "2026-12-07T17:00:00+01:00",
   "end": "2027-01-08T23:59:59+01:00",
+  "clipsForm": "https://docs.google.com/forms/d/e/1FAIpQLSfcKoRhhtJ4TM96MnlRjEjeSLNCn_siSD5GyGmVHfnMzoIs-w/viewform",
+  "clipsCsv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vT-WUBdxIDWFYX6hkflKjKt6o0yh3poHkfBSL279RPr0H8ex2TdpKedTOMufrpJUtKCk5ZNbypVVLTk/pub?gid=748005162&single=true&output=csv",
   "players": [
     { "name": "Teno", "riotId": "SportMild#3294" },
     { "name": "Pini", "riotId": "BodyUnity#5693" },
