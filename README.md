@@ -33,6 +33,7 @@ tests/                  tests del recolector, los cálculos y el pickem
 | `#/partidas` | Quién está jugando ahora, historial de todas las partidas del reto con filtros por jugador, campeón, rol y resultado (los filtros van en el enlace, se pueden compartir) y partidas por día. |
 | `#/partida/<id>` | Una partida: resumen de los dos equipos, estadísticas, gráficas y reproductor de la partida en el minimapa. |
 | `#/jugador/<clave>` | Ficha de un jugador: todas sus estadísticas comparadas con el grupo, por campeón y por rol, mapa de dónde mata y dónde muere, tendencias y nota de cada partida. |
+| `#/comparar` | Los seis frente a frente: etiquetas graciosas sacadas de los números, medias por partida con el mejor y el peor de cada fila, y una estadística partida a partida para los seis (`?stat=dpm`, se puede compartir). |
 | `#/pickem` | Apuestas del reto: orden final, último y tres duelos. |
 | `#/normas` | Normas del reto (salen de `docs/data/rules.json`). |
 | `#/nota` | Cómo se calcula la nota de cada partida (0 a 10), el MVP y el ACE. |
