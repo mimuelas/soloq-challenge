@@ -10,9 +10,9 @@
    "stored": 114,
    "pending": 0
   },
-  "digest": "f8bf4ae951e61717d92e106962429c37a3f032ad7f308a93f179ed9a2f165e77",
-  "updatedAt": "2026-12-09T15:50:31Z",
-  "checkedAt": "2026-12-09T15:50:31Z"
+  "digest": "6b2cdb59e00d2f0303051a23107dadd9f2465f3039830d298fdd475a471e0d16",
+  "updatedAt": "2026-12-09T15:54:54Z",
+  "checkedAt": "2026-12-09T15:54:54Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -2854,5 +2854,33 @@
    "error": null
   }
  ],
- "live": []
+ "live": [
+  {
+   "key": "sportmild#3294",
+   "championId": 893,
+   "queueId": 420,
+   "soloQ": true,
+   "gameStart": "2026-12-09T15:51:51Z",
+   "gameLength": 59,
+   "seenAt": "2026-12-09T15:54:54Z"
+  },
+  {
+   "key": "noahscissors#6673",
+   "championId": 245,
+   "queueId": 420,
+   "soloQ": true,
+   "gameStart": "2026-12-09T15:53:00Z",
+   "gameLength": -3,
+   "seenAt": "2026-12-09T15:54:54Z"
+  },
+  {
+   "key": "colorgina#1270",
+   "championId": 246,
+   "queueId": 420,
+   "soloQ": true,
+   "gameStart": "2026-12-09T15:54:23Z",
+   "gameLength": -83,
+   "seenAt": "2026-12-09T15:54:54Z"
+  }
+ ]
 }
