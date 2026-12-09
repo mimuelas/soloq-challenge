@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.24.1",
   "demo": false,
-  "digest": "4d9728081d67a1b48e74f4b5b08d9357601940e8f7f8b209c7025307c7e1507e",
-  "updatedAt": "2026-12-08T23:43:04Z",
-  "checkedAt": "2026-12-08T23:43:04Z"
+  "digest": "73dd9132d08f366cea395dbbbc4cb1f63f300486c00864a733e4b66bab569791",
+  "updatedAt": "2026-12-09T00:03:55Z",
+  "checkedAt": "2026-12-09T00:03:55Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -24,8 +24,8 @@
    "rank": {
     "tier": "GOLD",
     "division": "IV",
-    "lp": 17,
-    "wins": 15,
+    "lp": 47,
+    "wins": 16,
     "losses": 2,
     "hotStreak": true
    },
@@ -134,11 +134,38 @@
      "lp": 17,
      "wins": 15,
      "losses": 2
+    },
+    {
+     "t": "2026-12-09T00:03:55Z",
+     "tier": "GOLD",
+     "division": "IV",
+     "lp": 47,
+     "wins": 16,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8070587448",
+     "end": 1796773861467,
+     "duration": 1753,
+     "champion": "Aurora",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 11,
+     "deaths": 7,
+     "assists": 9,
+     "cs": 182,
+     "vision": 28,
+     "damage": 36174,
+     "gold": 13048,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070545171",
      "end": 1796771753529,
@@ -474,8 +501,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "III",
-    "lp": 45,
-    "wins": 10,
+    "lp": 75,
+    "wins": 11,
     "losses": 4,
     "hotStreak": false
    },
@@ -560,11 +587,38 @@
      "lp": 45,
      "wins": 10,
      "losses": 4
+    },
+    {
+     "t": "2026-12-09T00:03:55Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 75,
+     "wins": 11,
+     "losses": 4
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8070604015",
+     "end": 1796774315877,
+     "duration": 1496,
+     "champion": "Jayce",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 15,
+     "deaths": 1,
+     "assists": 6,
+     "cs": 230,
+     "vision": 17,
+     "damage": 33990,
+     "gold": 14358,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070571631",
      "end": 1796772489471,
