@@ -7,20 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 131,
+   "stored": 134,
    "pending": 0
   },
-  "cadence": "fast",
+  "cadence": "slow",
   "awaiting": [],
   "clips": 0,
   "liveAnalysis": {
-   "games": 1,
-   "calls": 19,
-   "pending": 67
+   "games": 0,
+   "calls": 0,
+   "pending": 0
   },
-  "digest": "f9ade7bd02c160b38e6197903cf1b01757b871a28fdc5c983d94290147590f97",
-  "updatedAt": "2026-12-09T19:04:10Z",
-  "checkedAt": "2026-12-09T19:04:10Z"
+  "digest": "5f7f4ab742d65952fd1f9b0582fda0361df128c5b0ea00e2faba33e97a0066ca",
+  "updatedAt": "2026-12-09T20:15:26Z",
+  "checkedAt": "2026-12-09T20:15:26Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -1317,12 +1317,12 @@
    "name": "Hector",
    "riotId": "Hectras#EUW",
    "profileIconId": 4534,
-   "level": 31,
+   "level": 32,
    "rank": {
     "tier": "SILVER",
     "division": "I",
-    "lp": 45,
-    "wins": 7,
+    "lp": 75,
+    "wins": 8,
     "losses": 5,
     "hotStreak": false
    },
@@ -1367,11 +1367,38 @@
      "lp": 45,
      "wins": 7,
      "losses": 5
+    },
+    {
+     "t": "2026-12-09T20:15:26Z",
+     "tier": "SILVER",
+     "division": "I",
+     "lp": 75,
+     "wins": 8,
+     "losses": 5
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:06:40Z",
    "matches": [
+    {
+     "id": "EUW1_8071219440",
+     "end": 1796845297740,
+     "duration": 2839,
+     "champion": "Nautilus",
+     "position": "UTILITY",
+     "win": true,
+     "remake": false,
+     "kills": 1,
+     "deaths": 8,
+     "assists": 19,
+     "cs": 41,
+     "vision": 181,
+     "damage": 11290,
+     "gold": 13413,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8071177507",
      "end": 1796841648408,
@@ -1612,8 +1639,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 47,
-    "wins": 17,
+    "lp": 77,
+    "wins": 18,
     "losses": 5,
     "hotStreak": false
    },
@@ -1737,6 +1764,14 @@
      "division": "II",
      "lp": 47,
      "wins": 17,
+     "losses": 5
+    },
+    {
+     "t": "2026-12-09T20:15:26Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 77,
+     "wins": 18,
      "losses": 5
     }
    ],
@@ -2398,13 +2433,13 @@
    "name": "Tostini",
    "riotId": "ColorGina#1270",
    "profileIconId": 29,
-   "level": 34,
+   "level": 35,
    "rank": {
     "tier": "SILVER",
     "division": "I",
-    "lp": 25,
-    "wins": 20,
-    "losses": 15,
+    "lp": 45,
+    "wins": 21,
+    "losses": 16,
     "hotStreak": false
    },
    "startRank": null,
@@ -2608,11 +2643,57 @@
      "lp": 25,
      "wins": 20,
      "losses": 15
+    },
+    {
+     "t": "2026-12-09T20:15:26Z",
+     "tier": "SILVER",
+     "division": "I",
+     "lp": 45,
+     "wins": 21,
+     "losses": 16
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8071295937",
+     "end": 1796847104450,
+     "duration": 2068,
+     "champion": "Lux",
+     "position": "UTILITY",
+     "win": false,
+     "remake": false,
+     "kills": 2,
+     "deaths": 9,
+     "assists": 17,
+     "cs": 44,
+     "vision": 52,
+     "damage": 24333,
+     "gold": 10027,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
+    {
+     "id": "EUW1_8071256504",
+     "end": 1796844766811,
+     "duration": 1451,
+     "champion": "MasterYi",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 1,
+     "deaths": 1,
+     "assists": 2,
+     "cs": 222,
+     "vision": 17,
+     "damage": 2225,
+     "gold": 9979,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8071176250",
      "end": 1796842012683,
@@ -3282,16 +3363,5 @@
    "error": null
   }
  ],
- "live": [
-  {
-   "key": "hectras#euw",
-   "championId": 111,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-09T18:53:48Z",
-   "gameLength": 510,
-   "seenAt": "2026-12-09T19:04:10Z",
-   "gameId": "8071219440"
-  }
- ]
+ "live": []
 }
