@@ -1,4 +1,4 @@
-// Hash router: #/, #/partidas, #/partida/<id>, #/jugador/<clave>, #/pickem, #/normas, #/nota.
+// Hash router: #/, #/partidas, #/partida/<id>, #/jugador/<clave>, #/comparar, #/pickem, #/normas, #/nota.
 // Each page is { title?, mount(root, params), update(root, params), unmount?() }.
 import { store, DEMO } from './shared.js';
 import { homePage } from './home.js';
@@ -8,6 +8,7 @@ import { rulesPage } from './rules.js';
 import { pickemPage } from './pickem.js';
 import { matchesPage } from './matches.js';
 import { matchPage } from './match.js';
+import { comparePage } from './compare.js';
 
 const notFound = {
   title: 'Página no encontrada',
@@ -23,6 +24,7 @@ const ROUTES = [
   { name: 'partidas', nav: 'partidas', re: /^\/partidas\/?$/, page: matchesPage },
   { name: 'partida', nav: 'partidas', re: /^\/partida\/([^/]+)\/?$/, keys: ['id'], page: matchPage },
   { name: 'jugador', nav: null, re: /^\/jugador\/([^/]+)\/?$/, keys: ['key'], page: playerPage },
+  { name: 'comparar', nav: 'comparar', re: /^\/comparar\/?$/, page: comparePage },
   { name: 'pickem', nav: 'pickem', re: /^\/pickem\/?$/, page: pickemPage },
   { name: 'normas', nav: 'normas', re: /^\/normas\/?$/, page: rulesPage },
   { name: 'nota', nav: null, re: /^\/nota\/?$/, page: scoreHelpPage },

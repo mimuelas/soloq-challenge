@@ -1358,3 +1358,31 @@ main.enter { animation: rise .18s ease-out both; }
 @media (min-width: 681px) {
   .pk-cat .pk-pills { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+
+/* ---------- comparar ---------- */
+.cmp-sub { margin: 0 0 10px; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.cmp-labels { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.cmp-card { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); }
+.cmp-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.cmp-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cmp-card li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: 6px; align-items: start; }
+.cmp-emoji { font-size: 1.2rem; line-height: 1.3; }
+.cmp-card li b { display: block; }
+.cmp-card li small { display: block; color: var(--muted); font-size: .82rem; }
+.cmp-table th[scope="row"] { text-align: left; font-weight: 600; white-space: nowrap; position: sticky; left: 0; background: var(--bg); z-index: 1; }
+.cmp-table thead th { border-bottom: 3px solid var(--c, var(--line)); }
+.cmp-th { white-space: nowrap; }
+.cmp-table td.best { color: var(--win); font-weight: 700; background: color-mix(in srgb, var(--win) 10%, transparent); }
+.cmp-table td.worst { color: var(--loss); font-weight: 700; background: color-mix(in srgb, var(--loss) 9%, transparent); }
+.cmp-picks { flex-wrap: wrap; margin-bottom: 10px; }
+.linkish { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+.linkish:hover { color: var(--accent); }
+.cmp-table th .linkish { text-transform: inherit; letter-spacing: inherit; font-weight: inherit; }
+@media (max-width: 680px) {
+  .tabs-inner { gap: 4px 16px; }
+  .tabs a { font-size: .98rem; letter-spacing: .03em; }
+  .cmp-table th[scope="row"] { white-space: normal; width: 6.5rem; min-width: 6.5rem; max-width: 6.5rem; font-size: .68rem; line-height: 1.2; letter-spacing: .02em; }
+  .cmp-table { min-width: 0; }
+  .cmp-table th, .cmp-table td { padding: 9px 6px; }
+  .cmp-table thead th { font-size: .7rem; }
+}
