@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import random
+import zlib
 import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -365,13 +366,191 @@ def write_demo_v2(state: dict) -> dict:
     return derive.run(DEMO_DIR, state)
 
 
+LIVE_SOLO, LIVE_FLEX = "7412999001", "7412999002"
+
+
 def demo_live(seen: datetime) -> list:
     """«Jugando ahora» at the last pass: Kaiser in soloQ with Ahri, Garbanzo in flex with Darius."""
-    def entry(key, champion_id, queue, minutes):
+    def entry(key, champion_id, queue, minutes, game_id):
         return {"key": key, "championId": champion_id, "queueId": queue, "soloQ": queue == 420,
                 "gameStart": iso(seen - timedelta(minutes=minutes, seconds=150)), "gameLength": minutes * 60,
-                "seenAt": iso(seen)}
-    return [entry("kaiser#demo", 103, 420, 14), entry("garbanzo#demo", 122, 440, 22)]
+                "seenAt": iso(seen), "gameId": game_id}
+    return [entry("kaiser#demo", 103, 420, 14, LIVE_SOLO), entry("garbanzo#demo", 122, 440, 22, LIVE_FLEX)]
+
+
+# Invented players of the two live demo games: (riotId, team, champion, spells, skin, soloQ rank or None,
+# wins, losses, flags, level, mastery points with this champion (None = never played), its place in their
+# mastery list, recent results newest first ("W"/"L"), recent champion share, usual role, days since last game).
+LIVE_PEOPLE = {
+    LIVE_SOLO: [
+        ("Croqueta Feroz#DEMO", 100, 122, (4, 12), 0, ("PLATINUM", "II", 61), 132, 118, {}, 211, 310000, 1, "WLWWLWLWWL", 0.8, "TOP", 0),
+        ("Bocadillo#DEMO", 100, 64, (11, 4), 0, ("EMERALD", "IV", 12), 88, 71, {"hotStreak": True}, 176, 95000, 2, "WWWWWLWLLW", 0.3, "JUNGLE", 0),
+        ("kaiser#demo", 100, 103, (4, 14), 0, None, 0, 0, {}, 0, 142000, 1, "", 0, "MIDDLE", 0),
+        ("Pan Con Tomate#DEMO", 100, 222, (7, 4), 0, ("PLATINUM", "III", 34), 59, 62, {}, 98, 21000, 4, "LLLLWWLWLW", 0.2, "BOTTOM", 0),
+        ("Gazpacho#DEMO", 100, 412, (4, 3), 0, ("PLATINUM", "I", 77), 140, 129, {"veteran": True}, 302, 188000, 1, "WWWWWLWLLW", 0.5, "UTILITY", 0),
+        ("Fabada Asturiana#DEMO", 200, 86, (12, 4), 0, ("GOLD", "I", 88), 201, 204, {"veteran": True}, 388, 64000, 3, "LWLWWLWLWL", 0.2, "TOP", 0),
+        ("Churro Veloz#DEMO", 200, 254, (11, 4), 0, ("EMERALD", "II", 45), 33, 13, {}, 41, 52000, 1, "WWWLWWWWLW", 0.6, "JUNGLE", 0),
+        ("Pulpo a Feira#DEMO", 200, 157, (4, 14), 0, ("PLATINUM", "I", 20), 77, 80, {}, 154, 600, 40, "WLLWLWWLWL", 0.0, "TOP", 0),
+        ("Salmorejo#DEMO", 200, 51, (7, 4), 0, ("PLATINUM", "IV", 5), 41, 37, {"freshBlood": True}, 120, 231000, 1, "WLWLWWLWWL", 0.6, "BOTTOM", 0),
+        ("Paella Mixta#DEMO", 200, 117, (4, 3), 0, None, 0, 0, {}, 260, 44000, 2, "LWLWLLWW", 0.4, "UTILITY", 21),
+    ],
+    LIVE_FLEX: [
+        ("garbanzo#demo", 100, 122, (4, 12), 0, None, 0, 0, {}, 0, 80000, 1, "", 0, "TOP", 0),
+        ("Tortilla Sin Cebolla#DEMO", 100, 59, (11, 4), 0, ("GOLD", "III", 40), 50, 48, {}, 90, 30000, 2, "", 0, "JUNGLE", 0),
+        ("Tortilla Con Cebolla#DEMO", 100, 99, (4, 14), 0, ("GOLD", "II", 12), 61, 60, {}, 101, 12000, 5, "", 0, "MIDDLE", 0),
+        ("Calamares#DEMO", 100, 21, (7, 4), 0, ("SILVER", "I", 66), 80, 71, {}, 87, 40000, 1, "", 0, "BOTTOM", 0),
+        ("Callos#DEMO", 100, 25, (4, 3), 0, ("GOLD", "IV", 3), 33, 35, {}, 66, 9000, 3, "", 0, "UTILITY", 0),
+        ("Torrezno#DEMO", 200, 266, (4, 12), 0, ("GOLD", "I", 70), 120, 101, {}, 230, 55000, 1, "", 0, "TOP", 0),
+        ("Morcilla#DEMO", 200, 120, (11, 4), 0, ("GOLD", "II", 51), 70, 66, {}, 140, 70000, 1, "", 0, "JUNGLE", 0),
+        ("Cachopo#DEMO", 200, 7, (4, 14), 0, ("PLATINUM", "IV", 0), 40, 31, {}, 99, 20000, 2, "", 0, "MIDDLE", 0),
+        ("Migas#DEMO", 200, 222, (7, 4), 0, ("GOLD", "III", 22), 55, 58, {}, 77, 18000, 3, "", 0, "BOTTOM", 0),
+        ("Pisto#DEMO", 200, 89, (4, 3), 0, ("SILVER", "II", 80), 35, 40, {}, 50, 7000, 4, "", 0, "UTILITY", 0),
+    ],
+}
+KEYSTONES = {122: (8010, 8000, 8400), 64: (8010, 8000, 8100), 103: (8112, 8100, 8200), 222: (8008, 8000, 8100),
+             412: (8439, 8400, 8300), 86: (8010, 8000, 8400), 254: (8010, 8000, 8100), 157: (8008, 8000, 8400),
+             51: (8021, 8000, 8100), 117: (8214, 8200, 8300)}
+ROLE_CHAMPS = {"TOP": [122, 86, 266], "JUNGLE": [64, 254, 120], "MIDDLE": [103, 157, 7], "BOTTOM": [222, 51, 21],
+               "UTILITY": [412, 117, 89]}
+
+
+class DemoRiot:
+    """Answers the live analysis requests for the invented players (fake PUUIDs, never written)."""
+
+    def __init__(self, people: dict, now: datetime):
+        self.calls = 0
+        self.people = people  # puuid -> row
+        self.now = now
+        self.matches: dict = {}
+        self.duo = ("Bocadillo#DEMO", "Gazpacho#DEMO")
+
+    def _ids(self, puuid):
+        return [f"EUW1_{7413000000 + zlib.crc32(puuid.encode()) % 100000 * 10 + i}" for i in range(len(self.people[puuid][12]))]
+
+    def get(self, url: str):
+        self.calls += 1
+        puuid = url.split("/by-puuid/")[1].split("/")[0].split("?")[0] if "/by-puuid/" in url else None
+        if "/entries/by-puuid/" in url:
+            row = self.people[puuid]
+            out = []
+            if row[5]:
+                tier, div, lp = row[5]
+                out.append({"queueType": "RANKED_SOLO_5x5", "tier": tier, "rank": div, "leaguePoints": lp,
+                            "wins": row[6], "losses": row[7], "veteran": False, "inactive": False, "freshBlood": False,
+                            "hotStreak": False, **row[8]})
+            else:
+                out.append({"queueType": "RANKED_FLEX_SR", "tier": "GOLD", "rank": "II", "leaguePoints": 30,
+                            "wins": 20, "losses": 15})
+            return out
+        if "/champion-masteries/by-puuid/" in url:
+            row = self.people[puuid]
+            champ, points, place = row[2], row[10], row[11]
+            # 60 real champion ids, enough for any place in LIVE_PEOPLE
+            pool = [c for c in range(1, 160) if c != champ and c not in (47, 46, 49, 65, 66, 70, 71, 73, 87, 88, 93,
+                                                                       94, 95, 97, 100, 108, 109, 116, 118, 124, 125,
+                                                                       128, 129, 130, 132, 135, 137, 138, 139, 140,
+                                                                       142, 144, 146, 148, 149, 151, 152, 153, 155,
+                                                                       156, 158, 159)][:60]
+            place = min(place, len(pool))
+            low = points if points is not None else 900
+            # the champions above this one (more points, falling but always positive), then a long tail below
+            above = [{"championId": c, "championLevel": max(1, 30 - i), "championPoints": int(low + 600000 * 0.8 ** i),
+                      "lastPlayTime": 1} for i, c in enumerate(pool[:max(0, place - 1)])]
+            tail = [{"championId": c, "championLevel": 1, "championPoints": max(1, low // (i + 2)), "lastPlayTime": 1}
+                    for i, c in enumerate(pool[max(0, place - 1):])]
+            if points is None:
+                return above + tail
+            cur = {"championId": champ, "championLevel": max(1, min(60, points // 12000)), "championPoints": points,
+                   "lastPlayTime": int((self.now - timedelta(days=2 + place)).timestamp() * 1000),
+                   "milestoneGrades": ["A", "S-", "B+", "A+"][: 1 + place % 4]}
+            return above + [cur] + tail
+        if "/ids?" in url:
+            return self._ids(puuid)
+        mid = url.rsplit("/", 1)[1]
+        for pu, row in self.people.items():
+            ids = self._ids(pu)
+            if mid in ids:
+                i = ids.index(mid)
+                return self._match(mid, pu, row, i)
+        return None
+
+    def _match(self, mid, puuid, row, i):
+        results, share, role, gap = row[12], row[13], row[14], row[15]
+        win = results[i] == "W"
+        champ = row[2] if (i * 37 % 10) / 10 < share else ROLE_CHAMPS[role][(i + 1) % 3]
+        end = self.now - timedelta(days=gap, hours=3 + i * 7)
+        parts = [{"puuid": puuid, "riotIdGameName": row[0].split("#")[0], "riotIdTagline": "DEMO", "teamId": 100,
+                  "championId": champ, "championName": "", "teamPosition": role, "win": win,
+                  "kills": 3 + (i * 5 % 9) + (4 if win else 0), "deaths": 2 + (i * 3 % 6) + (0 if win else 3),
+                  "assists": 4 + (i * 7 % 11), "totalMinionsKilled": 150 + i * 9, "neutralMinionsKilled": 8,
+                  "summonerLevel": row[9], "gameEndedInEarlySurrender": False}]
+        if row[0] in self.duo and i in (0, 2, 3):
+            other = self.duo[1] if row[0] == self.duo[0] else self.duo[0]
+            opu = next(p for p, r in self.people.items() if r[0] == other)
+            parts.append({**parts[0], "puuid": opu, "riotIdGameName": other.split("#")[0],
+                          "teamPosition": self.people[opu][14], "summonerLevel": self.people[opu][9]})
+        return {"metadata": {"matchId": mid}, "info": {"gameDuration": 1500 + i * 60, "queueId": 420,
+                "gameEndTimestamp": int(end.timestamp() * 1000), "participants": parts}}
+
+
+def write_demo_live(state: dict, seen: datetime) -> None:
+    """docs/data/demo/live/<gameId>.json for the two live demo games, through the real analysis code
+    (scripts/soloq/live_analysis.py) with invented answers: the soloQ game complete, the flex one halfway."""
+    from soloq import live_analysis
+
+    live_dir = DEMO_DIR / "live"
+    for old in live_dir.glob("*.json"):
+        old.unlink()
+    # one of Kaiser's past rivals sits in this game (the «ya jugó con…» tag)
+    rival = None
+    for path in sorted((DEMO_DIR / "matches").glob("*.json"), reverse=True):
+        m = json.loads(path.read_text(encoding="utf-8"))
+        me = next((x for x in m["participants"] if x.get("key") == "kaiser#demo"), None)
+        if me and not m.get("remake"):
+            rival = next(x["riotId"] for x in m["participants"] if not x.get("key") and x["teamId"] != me["teamId"])
+            break
+    games, puuids, people = {}, {}, {}
+    entries = {e["gameId"]: e for e in state["live"]}
+    for gid, rows in LIVE_PEOPLE.items():
+        e = entries[gid]
+        parts = []
+        for n, row in enumerate(rows):
+            if rival and row[0] == "Fabada Asturiana#DEMO":
+                row = (rival,) + row[1:]
+            key = row[0] if row[0].endswith("#demo") else None
+            riot_id = next((p["riotId"] for p in state["players"] if p["key"] == key), row[0])
+            puuid = f"demo-{gid}-{n}"
+            people[puuid] = row
+            if key:
+                puuids[puuid] = key
+            ks = KEYSTONES.get(row[2], (8010, 8000, 8400))
+            parts.append({"puuid": puuid, "riotId": riot_id, "teamId": row[1], "championId": row[2],
+                          "spell1Id": row[3][0], "spell2Id": row[3][1], "lastSelectedSkinIndex": row[4],
+                          "profileIconId": 20 + n, "bot": False,
+                          "perks": {"perkIds": [ks[0]], "perkStyle": ks[1], "perkSubStyle": ks[2]}})
+        start = datetime.fromisoformat(e["gameStart"].replace("Z", "+00:00"))
+        games[gid] = {"gameId": int(gid), "mapId": 11, "gameMode": "CLASSIC", "gameType": "MATCHED",
+                      "platformId": "EUW1", "gameQueueConfigId": e["queueId"],
+                      "gameStartTime": int(start.timestamp() * 1000), "gameLength": e["gameLength"],
+                      "bannedChampions": [{"championId": c, "teamId": 100 if i < 5 else 200, "pickTurn": i + 1}
+                                          for i, c in enumerate((238, 555, 1, 84, 875, 360, 902, 91, 497, 950))],
+                      "participants": parts}
+    client = DemoRiot(people, seen)
+    routes = ("euw1", "europe", "europe")
+    tags = lambda version: {}  # noqa: E731 - roles from spells and the stored demo games
+    solo = {LIVE_SOLO: games[LIVE_SOLO]}
+    live_analysis.run(client, routes, DEMO_DIR, solo, puuids, state["players"], seen, 500, tags_loader=tags)
+    live_analysis.run(client, routes, DEMO_DIR, games, puuids, state["players"], seen, 19, tags_loader=tags)
+
+
+def demo_live_only() -> None:
+    """Rewrites only the live demo files (and the gameIds in demo.json) without touching the rest."""
+    state = json.loads(OUT.read_text(encoding="utf-8"))
+    seen = datetime.fromisoformat(state["live"][0]["seenAt"].replace("Z", "+00:00"))
+    state["live"] = demo_live(seen)
+    write_demo_live(state, seen)
+    OUT.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"Demo live: {', '.join(e['gameId'] for e in state['live'])}")
 
 
 def main() -> None:
@@ -488,6 +667,7 @@ def main() -> None:
         "live": demo_live(now - timedelta(minutes=7)),
     }
     v2 = write_demo_v2(state)  # may move a summary's position when two players share a role
+    write_demo_live(state, now - timedelta(minutes=7))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     total = sum(len(p["matches"]) for p in out_players)
@@ -497,4 +677,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if "--live-only" in sys.argv:
+        demo_live_only()
+    else:
+        main()

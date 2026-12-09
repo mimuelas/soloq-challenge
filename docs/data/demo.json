@@ -4075,7 +4075,8 @@
    "soloQ": true,
    "gameStart": "2026-12-09T16:35:30Z",
    "gameLength": 840,
-   "seenAt": "2026-12-09T16:52:00Z"
+   "seenAt": "2026-12-09T16:52:00Z",
+   "gameId": "7412999001"
   },
   {
    "key": "garbanzo#demo",
@@ -4084,7 +4085,8 @@
    "soloQ": false,
    "gameStart": "2026-12-09T16:27:30Z",
    "gameLength": 1320,
-   "seenAt": "2026-12-09T16:52:00Z"
+   "seenAt": "2026-12-09T16:52:00Z",
+   "gameId": "7412999002"
   }
  ]
 }

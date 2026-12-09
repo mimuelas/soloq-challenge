@@ -73,7 +73,8 @@ class RiotClient:
                     raise KeyProblem(f"HTTP {e.code}") from e
                 if e.code == 429:
                     wait_s = retry_after(e.headers, 10)
-                    log(f"   rate limited: waiting {wait_s} s")
+                    kind = (e.headers or {}).get("X-Rate-Limit-Type") or "?"
+                    log(f"   rate limited ({kind}): waiting {wait_s} s")
                     self._sleep(wait_s + 1)
                     continue
                 if e.code >= 500:

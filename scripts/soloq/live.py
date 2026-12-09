@@ -2,10 +2,13 @@
 
 One request per player and pass: /lol/spectator/v5/active-games/by-summoner/{puuid}. A 404 means
 the player is not in a game. The PUUID only lives in memory (the map update.py builds this pass);
-what is stored is the player key, the champion id, the queue and two times:
+what is stored is the player key, the champion id, the queue, two times and the game id:
 
     {"key": "name#tag", "championId": 103, "queueId": 420, "soloQ": true,
-     "gameStart": "2026-12-08T22:10:05Z" | null, "gameLength": 812, "seenAt": "2026-12-08T22:23:40Z"}
+     "gameStart": "2026-12-08T22:10:05Z" | null, "gameLength": 812, "seenAt": "2026-12-08T22:23:40Z",
+     "gameId": "8071177507"}
+
+The whole spectator answer of each game goes to live_analysis.py (docs/data/live/<gameId>.json).
 
 gameStart is null while the game is still loading (Riot sends 0); gameLength is the game time in
 seconds Riot reported at seenAt (negative while loading). The web shows «visto hace X min» from
@@ -48,7 +51,7 @@ def summarize_game(game: dict, puuid: str, key: str, now: datetime):
         return None
     queue = _int(game.get("gameQueueConfigId"), 0)
     start_ms = _int(game.get("gameStartTime"), 0) or 0
-    return {
+    entry = {
         "key": key,
         "championId": _int(part.get("championId"), 0),
         "queueId": queue,
@@ -57,21 +60,40 @@ def summarize_game(game: dict, puuid: str, key: str, now: datetime):
         "gameLength": _int(game.get("gameLength"), 0),
         "seenAt": _iso(now),
     }
+    game_id = _int(game.get("gameId"))
+    if game_id:
+        entry["gameId"] = str(game_id)  # docs/data/live/<gameId>.json: the analysis of the ten players
+    return entry
+
+
+def fetch_games(client, platform: str, puuids: dict, now: datetime):
+    """(live entries, {gameId: spectator answer}, failed requests) for the players in `puuids`
+    (PUUID -> key), in that order. A player already found in another player's game (they play
+    together) costs no request. Never raises."""
+    live, games, errors = [], {}, 0
+    for puuid, key in puuids.items():
+        game = next((g for g in games.values()
+                     if any(p.get("puuid") == puuid for p in g.get("participants") or [] if isinstance(p, dict))),
+                    None)
+        try:
+            if game is None:
+                game = client.get(SPECTATOR.format(platform=platform, puuid=puuid))
+            entry = summarize_game(game, puuid, key, now) if game is not None else None
+        except KeyProblem as e:
+            log(f"Live: spectator-v5 refused the key ({e}); skipped this pass")
+            errors += 1
+            break
+        except Exception as e:  # noqa: BLE001 - one player failing (or a malformed answer) must not stop the pass
+            log(f"Live: {key} failed ({e})")
+            errors += 1
+            continue
+        if entry:
+            live.append(entry)
+            if entry.get("gameId"):
+                games[entry["gameId"]] = game
+    return live, games, errors
 
 
 def fetch(client, platform: str, puuids: dict, now: datetime) -> list:
     """Live entries for the players in `puuids` (PUUID -> key), in that order. Never raises."""
-    live = []
-    for puuid, key in puuids.items():
-        try:
-            game = client.get(SPECTATOR.format(platform=platform, puuid=puuid))
-            entry = summarize_game(game, puuid, key, now) if game is not None else None
-        except KeyProblem as e:
-            log(f"Live: spectator-v5 refused the key ({e}); skipped this pass")
-            break
-        except Exception as e:  # noqa: BLE001 - one player failing (or a malformed answer) must not stop the pass
-            log(f"Live: {key} failed ({e})")
-            continue
-        if entry:
-            live.append(entry)
-    return live
+    return fetch_games(client, platform, puuids, now)[0]

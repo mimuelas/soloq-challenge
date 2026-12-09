@@ -188,7 +188,8 @@ jobs:
   # Fast lane of the chain: someone is playing soloQ, so the next pass runs in ~90 s instead of
   # 20 min. The wait is a sleep on the runner (free minutes on a public repo), so it needs no
   # environment or setting; the pass itself takes ~1 min, so a new game shows up ~3-5 min after
-  # it ends. ~30 Riot requests per pass: ~20 every 2 min, well under the key's 100.
+  # it ends. ~30 Riot requests per pass, 50 at most with the live game analysis (update.py PASS_CAP):
+  # about one pass every 2 min, half of the key's 100.
   next-fast:
     needs: update
     if: always() && github.event_name != 'push' && vars.SOLOQ_CHAIN != 'off' && needs.update.outputs.cadence == 'fast'

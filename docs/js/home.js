@@ -12,12 +12,14 @@ import {
   gameRecords, busiestDay, groupChampion, headToHead,
 } from './stats.js';
 import { loadStats } from './matches.js';
-import { liveLine, liveChip } from './live.js';
+import { liveLine, liveChip, liveGames } from './live.js';
 import { headlines } from './news.js';
 import { fetchClips } from './clips.js';
 import { assignLabels, labelPlayers } from './compare.js';
 
 const SKELETON = `
+    <section class="block live-games-block" aria-label="Partidas en directo" id="live-games" hidden></section>
+
     <section class="block" aria-labelledby="race-h">
       <div class="block-head">
         <h2 id="race-h">La escalada</h2>
@@ -572,7 +574,7 @@ function update(root) {
     return;
   }
   const empty = !v.players.length;
-  root.querySelectorAll('.block').forEach((el, i) => { if (i > 0) el.hidden = empty; });
+  root.querySelectorAll('.block:not(#live-games)').forEach((el, i) => { if (i > 0) el.hidden = empty; });
   if (empty) {
     $('#race').innerHTML = '<p class="empty">Aún no hay datos. Añade los Riot ID en <code>config.json</code> y espera a la primera actualización (cada 20 minutos, o cada pocos si alguien juega) o lánzala a mano desde la pestaña Actions de GitHub. <a href="?demo">Ver cómo queda con datos de ejemplo</a></p>';
     return;
@@ -584,6 +586,7 @@ function update(root) {
   }).catch(() => { /* the awards that need stats.json are left out */ });
   if (!pickemCfg) loadJson('pickem').then(c => { pickemCfg = c; if (document.getElementById('news')) renderNews(store.view); }).catch(() => {});
   fetchClips().then(c => { if (JSON.stringify(c) !== JSON.stringify(clipsData)) { clipsData = c; if (document.getElementById('news')) renderNews(store.view); } }).catch(() => {});
+  renderLiveGames(v);
   renderRace(v);
   renderBoard(v);
   renderChart(v);
@@ -591,6 +594,16 @@ function update(root) {
   renderH2H(v);
   renderNews(v);
   renderLabels(v);
+}
+
+/* ---------- partidas en directo: one card per game, to its analysis ---------- */
+let liveGamesHtml = '';
+function renderLiveGames(v) {
+  const box = document.getElementById('live-games');
+  if (!box) return;
+  const html = liveGames(v);
+  box.hidden = !html;
+  if (html !== liveGamesHtml || !box.innerHTML) { liveGamesHtml = html; box.innerHTML = html; }
 }
 
 /* ---------- las etiquetas (from Comparar): every label each one holds ---------- */
@@ -612,6 +625,7 @@ function renderLabels(v) {
 export const homePage = {
   mount(root) {
     root.innerHTML = SKELETON;
+    liveGamesHtml = '';
     update(root);
     const chart = $('#chart');
     resizeObs = new ResizeObserver(() => {

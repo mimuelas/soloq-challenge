@@ -1,4 +1,4 @@
-// Hash router: #/, #/partidas, #/partida/<id>, #/jugador/<clave>, #/comparar, #/clips, #/pickem, #/normas, #/nota.
+// Hash router: #/, #/partidas, #/partida/<id>, #/directo/<gameId>, #/jugador/<clave>, #/comparar, #/clips, #/pickem, #/normas, #/nota.
 // Each page is { title?, mount(root, params), update(root, params), unmount?() }.
 import { store, DEMO } from './shared.js';
 import { homePage } from './home.js';
@@ -10,6 +10,7 @@ import { matchesPage } from './matches.js';
 import { matchPage } from './match.js';
 import { comparePage } from './compare.js';
 import { clipsPage } from './clips.js';
+import { liveGamePage } from './live-game.js';
 
 const notFound = {
   title: 'Página no encontrada',
@@ -24,6 +25,7 @@ const ROUTES = [
   { name: 'home', nav: 'home', re: /^\/?$/, page: homePage },
   { name: 'partidas', nav: 'partidas', re: /^\/partidas\/?$/, page: matchesPage },
   { name: 'partida', nav: 'partidas', re: /^\/partida\/([^/]+)\/?$/, keys: ['id'], page: matchPage },
+  { name: 'directo', nav: null, re: /^\/directo\/([^/]+)\/?$/, keys: ['id'], page: liveGamePage },
   { name: 'jugador', nav: null, re: /^\/jugador\/([^/]+)\/?$/, keys: ['key'], page: playerPage },
   { name: 'comparar', nav: 'comparar', re: /^\/comparar\/?$/, page: comparePage },
   { name: 'clips', nav: 'clips', re: /^\/clips\/?$/, page: clipsPage },

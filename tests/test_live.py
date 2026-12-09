@@ -73,6 +73,7 @@ class SummarizeGameTest(unittest.TestCase):
         self.assertEqual(entry, {
             "key": "a#1", "championId": 103, "queueId": 420, "soloQ": True,
             "gameStart": "2026-12-09T11:45:00Z", "gameLength": 900, "seenAt": "2026-12-09T12:00:00Z",
+            "gameId": "1",
         })
 
     def test_flex_game_is_not_solo_queue(self):
