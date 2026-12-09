@@ -173,7 +173,8 @@ function trendRow(r, color) {
 }
 
 /* ---------- page state ---------- */
-const st = { key: null, drawn: null, stats: null, error: null, layer: 'deaths', sort: { champions: ['games', -1], roles: ['games', -1] }, chart: null };
+const st = { key: null, drawn: null, stats: null, error: null, layer: 'deaths', sort: { champions: ['games', -1], roles: ['games', -1] }, chart: null, shown: 10 };
+const GAMES_PAGE = 10;
 
 function shell(p) {
   return `<section class="block pl-head" aria-labelledby="player-h">
@@ -196,9 +197,9 @@ function shell(p) {
     <section class="block" aria-labelledby="pl-score-h"><div class="block-head"><h2 id="pl-score-h">Nota de partida</h2>
       <a class="award-link" href="#/nota">Cómo se calcula la nota</a></div>
       <div id="pl-score"></div></section>
-    <section class="block" aria-labelledby="pl-games-h"><div class="block-head"><h2 id="pl-games-h">Últimas partidas</h2>
-      <a class="award-link" href="#/partidas?jugador=${encodeURIComponent(String(p.key || '').toLowerCase())}">Ver todas sus partidas</a></div>
-      <ol id="pl-games" class="recent"></ol></section>`;
+    <section class="block" aria-labelledby="pl-games-h"><div class="block-head"><h2 id="pl-games-h">Sus partidas</h2>
+      <a class="award-link" href="#/partidas?jugador=${encodeURIComponent(String(p.key || '').toLowerCase())}">Con filtros, fechas y orden en el historial</a></div>
+      <ol id="pl-games" class="recent"></ol><p class="more" id="pl-more"></p></section>`;
 }
 
 /* ---------- header ---------- */
@@ -215,8 +216,8 @@ function topHtml(p, s, shift) {
     ['MVP · ACE', g ? `${g.mvp} · ${g.ace}` : '—', 'veces'],
     ['Por delante al 15', g?.laneAhead15 != null ? pct(g.laneAhead15) : '—', 'contra su rival'],
   ];
-  const last10 = p.games.slice(-10);
-  const form = last10.map(x => `<a class="${x.win ? 'w' : 'l'}" href="${esc(matchHref(x.id))}" title="${esc(champName(x.champion))} · ${x.kills}/${x.deaths}/${x.assists}">${x.win ? 'V' : 'D'}</a>`).join('');
+  const all = p.games;
+  const form = all.map(x => `<a class="${x.win ? 'w' : 'l'}" href="${esc(matchHref(x.id))}" title="${esc(champName(x.champion))} · ${x.kills}/${x.deaths}/${x.assists}">${x.win ? 'V' : 'D'}</a>`).join('');
   const lp = p.rates ? `<p class="pcard-lp">LP por partida: <b class="up">+${p.rates.gain}</b> / <b class="down">−${p.rates.loss}</b>${p.base ? ` · ${esc(p.baseLabel)}: <b>${p.deltaEst ? '≈ ' : ''}${esc(rankName(p.base.rank))}</b>` : ''}${p.delta != null ? ` · <b class="${p.delta > 0 ? 'up' : p.delta < 0 ? 'down' : ''}">${p.deltaEst ? '≈' : ''}${p.delta > 0 ? '+' : p.delta < 0 ? '−' : '±'}${Math.abs(p.delta)} LP</b> desde el inicio` : ''}</p>` : '';
   return `<div class="pl-id">${avatar(p, 'xl')}<div class="pl-id-main">
       <h2 id="player-h" class="pl-title">${esc(p.name)}</h2>
@@ -226,7 +227,7 @@ function topHtml(p, s, shift) {
     <div class="stats pl-tiles">${tiles.map(([k, v, sub]) => `<div class="stat"><span>${k}</span><b>${esc(v)}</b>${sub ? `<small>${sub}</small>` : ''}</div>`).join('')}</div>
     ${coverageNote(p, g)}
     ${lp}
-    ${form ? `<div><p class="sub-h">Últimas ${last10.length} (la más reciente a la derecha)</p><div class="form">${form}</div></div>` : ''}`;
+    ${form ? `<div><p class="sub-h">Todas sus partidas del reto (${all.length}, la más reciente a la derecha)</p><div class="form form-all">${form}</div></div>` : ''}`;
 }
 
 // Pure: notice when the detailed stats (stats.json) cover fewer games than the challenge has.
@@ -332,8 +333,8 @@ function renderTrends(s, group, shift, color) {
   const cb = t.comebacks || [], th = t.throws || [];
   const swing = `<article class="pl-trend"><h3>Remontadas y tiradas</h3>
       <p class="hint">Remontada: ganar yendo su equipo 1.000 de oro por detrás al minuto 15. Tirada: perder yendo 1.000 por delante.</p>
-      <div class="pl-swing"><div><span class="stat-k">Remontadas</span><b class="up">${cb.length}</b>${cb.length ? `<small>${cb.slice(-5).reverse().map(link).join(' · ')}</small>` : ''}</div>
-      <div><span class="stat-k">Tiradas</span><b class="down">${th.length}</b>${th.length ? `<small>${th.slice(-5).reverse().map(link).join(' · ')}</small>` : ''}</div></div></article>`;
+      <div class="pl-swing"><div><span class="stat-k">Remontadas</span><b class="up">${cb.length}</b>${cb.length ? `<small>${[...cb].reverse().map(link).join(' · ')}</small>` : ''}</div>
+      <div><span class="stat-k">Tiradas</span><b class="down">${th.length}</b>${th.length ? `<small>${[...th].reverse().map(link).join(' · ')}</small>` : ''}</div></div></article>`;
   box.innerHTML = `<div class="pl-trends">${cards.map(c => `<article class="pl-trend"><h3>${esc(c.title)}</h3>${c.hint ? `<p class="hint">${esc(c.hint)}</p>` : ''}
       <div class="tr-rows">${c.rows.map(r => trendRow(r, color)).join('')}</div></article>`).join('')}${swing}</div>`;
 }
@@ -391,7 +392,19 @@ function renderScore(games, p, s) {
 function renderGames(games, p) {
   const list = document.getElementById('pl-games');
   if (!list) return;
-  const last = games.slice(0, 10);
+  const last = games.slice(0, st.shown);
+  const more = document.getElementById('pl-more');
+  if (more) {
+    const left = games.length - last.length;
+    more.innerHTML = left > 0 ? `<button type="button" class="btn-link" data-more="${GAMES_PAGE}">Ver ${Math.min(GAMES_PAGE, left)} más</button>
+      <button type="button" class="btn-link ghost" data-more="all">Ver las ${games.length}</button>` : '';
+    more.onclick = e => {
+      const b = e.target.closest('button[data-more]');
+      if (!b) return;
+      st.shown = b.dataset.more === 'all' ? Infinity : st.shown + GAMES_PAGE;
+      renderGames(games, p);
+    };
+  }
   if (!last.length) { list.innerHTML = '<li><p class="empty">Aún no hay partidas guardadas de este jugador.</p></li>'; return; }
   list.innerHTML = last.map(g => {
     const cls = g.remake ? 'remake' : g.win ? 'win' : 'loss';
@@ -432,6 +445,7 @@ function render(root, params, full = true) {
   if (st.key !== key || !root.querySelector('#pl-top')) {
     st.key = key;
     st.drawn = null;
+    st.shown = GAMES_PAGE;
     if (st.chart) { st.chart.destroy(); st.chart = null; }
     root.innerHTML = shell(p);
   }
