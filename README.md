@@ -29,7 +29,7 @@ tests/                  tests del recolector, los cálculos y el pickem
 
 | Dirección | Qué hay |
 |---|---|
-| `#/` | Portada: escalada, clasificación (con quién está jugando ahora), hoy, evolución, premios (los 8 más vistosos y el resto al desplegar), cara a cara, las 5 últimas partidas y un acceso a la ficha de cada uno. |
+| `#/` | Portada: escalada, clasificación (con quién está jugando ahora), un acceso a la ficha de cada uno, evolución (del inicio del reto hasta ahora), premios (los 8 más vistosos y el resto al desplegar), cara a cara y las 5 últimas partidas. |
 | `#/partidas` | Quién está jugando ahora, historial de todas las partidas del reto con filtros por jugador, campeón, rol y resultado (los filtros van en el enlace, se pueden compartir) y partidas por día. |
 | `#/partida/<id>` | Una partida: resumen de los dos equipos, estadísticas, gráficas y reproductor de la partida en el minimapa. |
 | `#/jugador/<clave>` | Ficha de un jugador: todas sus estadísticas comparadas con el grupo, por campeón y por rol, mapa de dónde mata y dónde muere, tendencias y nota de cada partida. |

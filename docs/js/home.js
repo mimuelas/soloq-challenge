@@ -1,6 +1,5 @@
-// Home page (#/): race, standings, today, evolution chart, awards, head to head, the last games and
-// a row of quick links to every player page. The race, standings, today and the chart are Pablo's
-// original blocks; the full player cards live on #/jugador/<clave> (playerCard is still used there
+// Home page (#/): race, standings, quick links to every player page, evolution chart, awards,
+// head to head and the last games. The race, standings and the chart are Pablo's original blocks; the full player cards live on #/jugador/<clave> (playerCard is still used there
 // while no match file has been downloaded).
 import {
   $, esc, pct, sign, dirOf, fmtDate, fmtDateTime, ago, playerHref, playerLink, champLink, roleLink, historyHref,
@@ -9,7 +8,7 @@ import {
   champName, champImg, avatar, champStats, store, dataFile, loadingHtml,
 } from './shared.js';
 import {
-  TZ, madridMidnight, perMinute, pentaCount, roleStats, lpSince, recentForm,
+  TZ, madridMidnight, perMinute, pentaCount, roleStats, lpSince,
   gameRecords, busiestDay, groupChampion, headToHead,
 } from './stats.js';
 import { loadStats } from './matches.js';
@@ -33,12 +32,12 @@ const SKELETON = `
       <p id="board-note" class="hint note" hidden></p>
     </section>
 
-    <section class="block" aria-labelledby="today-h" id="today-block">
+    <section class="block" aria-labelledby="players-h">
       <div class="block-head">
-        <h2 id="today-h">Hoy</h2>
-        <p class="hint">LP y partidas desde las 00:00 (hora de España) y en las últimas 24 horas.</p>
+        <h2 id="players-h">Fichas</h2>
+        <p class="hint">Todas las estadísticas de cada uno: campeones, roles, dónde muere, tendencias y su nota.</p>
       </div>
-      <div class="table-scroll"><table class="board today" id="today"></table></div>
+      <div id="players"></div>
     </section>
 
     <section class="block" aria-labelledby="chart-h">
@@ -75,14 +74,7 @@ const SKELETON = `
       <ol id="recent" class="recent"></ol>
       <p class="more"><a class="btn-link" href="#/partidas">Ver el historial completo</a></p>
     </section>
-
-    <section class="block" aria-labelledby="players-h">
-      <div class="block-head">
-        <h2 id="players-h">Fichas</h2>
-        <p class="hint">Todas las estadísticas de cada uno: campeones, roles, dónde muere, tendencias y su nota.</p>
-      </div>
-      <div id="players"></div>
-    </section>`;
+`;
 
 const RECENT = 5; // games on the home page; the rest are in #/partidas
 const AWARDS_SHOWN = 8;
@@ -99,6 +91,21 @@ const fmtDur = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 const matchHref = id => `#/partida/${encodeURIComponent(id)}`;
 const fmtDayEs = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: TZ });
 const dayLabel = ms => fmtDayEs.format(ms); // calendar days are Spain days
+const fmtHourEs = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
+
+// The evolution chart runs from the start to now (not to the end), so the first days are not
+// squeezed into a corner; MIN_SPAN keeps it readable in the first hours.
+const HOUR_MS = 36e5;
+const MIN_SPAN = 6 * HOUR_MS;
+const TICK_STEPS = [1, 2, 3, 6, 12, 24, 48, 72, 168, 336].map(h => h * HOUR_MS);
+// Pure: time axis ticks between t0 and t1, at most `max`, on whole hours or days of Spain.
+export function timeTicks(t0, t1, max) {
+  const step = TICK_STEPS.find(x => (t1 - t0) / x <= max) || TICK_STEPS[TICK_STEPS.length - 1];
+  const ticks = [];
+  for (let t = madridMidnight(t0); t <= t1; t += step) if (t >= t0) ticks.push(t);
+  const label = t => (step >= 24 * HOUR_MS || madridMidnight(t) === t ? dayLabel(t) : fmtHourEs.format(t));
+  return ticks.map(t => ({ t, label: label(t) }));
+}
 
 /* ---------- la escalada ---------- */
 function renderRace(v) {
@@ -203,7 +210,7 @@ function renderChart(v) {
   const narrow = W < 560;
   const H = narrow ? 260 : 330;
   const m = { l: narrow ? 66 : 96, r: 12, t: 12, b: 30 };
-  const t0 = v.start, t1 = v.end;
+  const t0 = v.start, t1 = Math.min(v.end, Math.max(v.now, v.start + MIN_SPAN));
   const vals = ps.flatMap(p => p.series.map(x => x.s));
   let lo = Math.min(...vals), hi = Math.max(...vals);
   const pad = Math.max(40, (hi - lo) * 0.1);
@@ -236,10 +243,11 @@ function renderChart(v) {
     out.push(`<line class="g-grid${major ? ' major' : ''}" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/>`);
     if (label) out.push(`<text class="g-label${major ? ' major' : ''}" x="${m.l - 8}" y="${y + 4}" text-anchor="end">${esc(label)}</text>`);
   }
-  const n = narrow ? 3 : 6;
-  for (let i = 0; i <= n; i++) {
-    const t = t0 + ((t1 - t0) * i) / n;
-    out.push(`<text class="g-label" x="${X(t)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === n ? 'end' : 'middle'}">${esc(fmtDate.format(t))}</text>`);
+  for (const { t, label } of timeTicks(t0, t1, narrow ? 4 : 7)) {
+    const x = X(t);
+    const anchor = x - m.l < 24 ? 'start' : W - m.r - x < 24 ? 'end' : 'middle';
+    out.push(`<line class="g-grid" x1="${x}" x2="${x}" y1="${H - m.b}" y2="${H - m.b + 4}"/>`);
+    out.push(`<text class="g-label" x="${x}" y="${H - 8}" text-anchor="${anchor}">${esc(label)}</text>`);
   }
   if (v.now > t0 && v.now < t1) out.push(`<line class="g-now" x1="${nowX}" x2="${nowX}" y1="${m.t}" y2="${H - m.b}"/>`);
   const path = pts => pts.map((pt, i) => `${i ? 'L' : 'M'}${X(pt.t).toFixed(1)},${Y(pt.s).toFixed(1)}`).join('');
@@ -254,7 +262,7 @@ function renderChart(v) {
   }
   out.push(`<line class="g-guide" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`);
   out.push(`<rect class="g-hover" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/>`);
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Evolución del rango de cada jugador durante el reto">${out.join('')}</svg><div class="tip" hidden></div>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Evolución del rango de cada jugador desde el inicio del reto hasta ahora">${out.join('')}</svg><div class="tip" hidden></div>`;
 
   const svg = box.querySelector('svg'), tip = box.querySelector('.tip'), guide = svg.querySelector('.g-guide');
   const tMax = Math.min(v.now, t1);
@@ -439,23 +447,6 @@ export function statsAwards(stats, players) {
   return out;
 }
 
-/* ---------- hoy ---------- */
-function lpCell(x) {
-  const lp = x.lp;
-  const value = lp == null ? '<span class="muted">—</span>'
-    : `<span class="big ${dirOf(lp.lp)}">${lp.est ? '≈' : ''}${sign(lp.lp)}</span>`;
-  const games = x.games ? `${x.wins}V ${x.losses}D` : 'sin partidas';
-  return `${value}<small class="today-games">${games}</small>`;
-}
-function renderToday(v) {
-  const rows = recentForm(v).map(({ p, today, last24 }) => `<tr>
-      <td><div class="who">${playerLink(p, avatar(p, 'sm'), 'av-link')}<b>${playerLink(p, null, 'plain')}</b></div></td>
-      <td class="r">${lpCell(today)}</td>
-      <td class="r">${lpCell(last24)}</td>
-    </tr>`).join('');
-  $('#today').innerHTML = `<thead><tr><th>Jugador</th><th class="r">Hoy (LP)</th><th class="r">Últimas 24 h (LP)</th></tr></thead><tbody>${rows}</tbody>`;
-}
-
 /* ---------- cara a cara ---------- */
 function renderH2H(v) {
   const pairs = headToHead(v.players);
@@ -593,7 +584,6 @@ function update(root) {
   renderRace(v);
   renderBoard(v);
   renderChart(v);
-  renderToday(v);
   renderAwards(v);
   renderH2H(v);
   renderRecent(v);
