@@ -545,8 +545,11 @@ function pingsHtml(stats) {
   const keys = keysOf(stats).filter(k => stats.players[k]?.global?.pingGames);
   if (!keys.length) return '<p class="empty">Aún no hay partidas guardadas con pings: salen en las que se descarguen a partir de ahora (y las viejas se vuelven a bajar poco a poco).</p>';
   const known = new Set(keys.flatMap(k => Object.keys(stats.players[k].global.pingKinds || {})));
-  const kinds = [...PING_KINDS.filter(([k]) => known.has(k)), ...[...known].filter(k => !PING_KINDS.some(([x]) => x === k)).map(k => [k, k])];
+  const all = [...PING_KINDS.filter(([k]) => known.has(k)), ...[...known].filter(k => !PING_KINDS.some(([x]) => x === k)).map(k => [k, k])];
   const g = k => stats.players[k].global;
+  // Kinds nobody used get one line instead of a row of zeros.
+  const used = ([kind]) => keys.some(k => (g(k).pingKinds?.[kind] || 0) > 0);
+  const kinds = all.filter(used), unused = all.filter(x => !used(x)).map(([, l]) => l);
   const row = (label, get, better = 0, sort = '') => {
     const vals = keys.map(k => get(g(k)));
     const ok = vals.filter((v, i) => v != null && g(keys[i]).pingGames >= PING_MIN);
@@ -565,6 +568,7 @@ function pingsHtml(stats) {
         ${row('Pings por partida', x => x.pings, 0, 'pings')}
         ${kinds.map(([k, l]) => row(l, x => x.pingKinds?.[k] ?? 0, k === 'enemyMissingPings' ? -1 : 0, k === 'enemyMissingPings' ? 'interrogaciones' : '')).join('')}
       </tbody></table></div>
+    ${unused.length ? `<p class="hint">Nadie ha usado todavía: ${esc(unused.join(', '))}.</p>` : ''}
     <p class="hint">Media por partida de cada tipo de ping${since ? `, con las partidas guardadas ${esc(since)}` : ''}. Resaltado, el que más hace de cada uno (en rojo los «?»). Las etiquetas de pings piden ${PING_MIN} partidas con pings. Riot no da el chat, solo los pings.</p>`;
 }
 
