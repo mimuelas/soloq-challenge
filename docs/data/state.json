@@ -13,9 +13,9 @@
   "clips": 0,
   "cadence": "fast",
   "awaiting": [],
-  "digest": "dd6fa8b42a909f99822172a5ec4595d6e2654987afc2250fb272b4ed37f03c06",
-  "updatedAt": "2026-12-09T18:41:48Z",
-  "checkedAt": "2026-12-09T18:41:48Z"
+  "digest": "32ea1d59ca18dc644cea75cf8e2a654125df8ee4b8ff17a0678a07ba07fa6f97",
+  "updatedAt": "2026-12-09T18:44:21Z",
+  "checkedAt": "2026-12-09T18:44:21Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -1719,8 +1719,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 17,
-    "wins": 16,
+    "lp": 47,
+    "wins": 17,
     "losses": 5,
     "hotStreak": false
    },
@@ -1860,6 +1860,14 @@
      "division": "II",
      "lp": 17,
      "wins": 16,
+     "losses": 5
+    },
+    {
+     "t": "2026-12-09T18:44:21Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 47,
+     "wins": 17,
      "losses": 5
     }
    ],
@@ -3422,8 +3430,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T18:28:40Z",
-   "gameLength": 674,
-   "seenAt": "2026-12-09T18:41:48Z"
+   "gameLength": 824,
+   "seenAt": "2026-12-09T18:44:21Z"
   },
   {
    "key": "colorgina#1270",
@@ -3431,8 +3439,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T18:12:14Z",
-   "gameLength": 1663,
-   "seenAt": "2026-12-09T18:41:48Z"
+   "gameLength": 1813,
+   "seenAt": "2026-12-09T18:44:21Z"
   }
  ]
 }
