@@ -238,12 +238,12 @@ function topHtml(p, s, shift) {
   const all = p.games;
   const form = all.map(x => `<a class="${x.win ? 'w' : 'l'}" href="${esc(matchHref(x.id))}" title="${esc(champName(x.champion))} · ${x.kills}/${x.deaths}/${x.assists}">${x.win ? 'V' : 'D'}</a>`).join('');
   const lp = p.rates ? `<p class="pcard-lp">LP por partida: <b class="up">+${p.rates.gain}</b> / <b class="down">−${p.rates.loss}</b>${p.base ? ` · ${esc(p.baseLabel)}: <b>${p.deltaEst ? '≈ ' : ''}${esc(rankName(p.base.rank))}</b>` : ''}${p.delta != null ? ` · <b class="${p.delta > 0 ? 'up' : p.delta < 0 ? 'down' : ''}">${p.deltaEst ? '≈' : ''}${p.delta > 0 ? '+' : p.delta < 0 ? '−' : '±'}${Math.abs(p.delta)} LP</b> desde el inicio` : ''}</p>` : '';
-  return `<div class="pl-id">${avatar(p, 'xl')}<div class="pl-id-main">
+  return `<div class="pl-id" style="--c:${p.color}">${avatar(p, 'xl')}<div class="pl-id-main">
       <h2 id="player-h" class="pl-title">${esc(p.name)}</h2>
       <p class="pl-sub">${esc(p.riotId || '')}${p.pos ? ` · ${p.pos}.º en la clasificación` : ''}</p>
       <div class="pcard-rank">${r ? `<span class="tier-badge ${tierClass(r.tier)}">${esc(rankName(r))}</span><span>${r.lp} LP</span>` : '<span>Sin clasificar</span>'}${r ? `<span>Temporada: ${r.wins}V ${r.losses}D</span>` : ''}</div>
     </div></div>
-    <div class="stats pl-tiles">${tiles.map(([k, v, sub]) => `<div class="stat"><span>${k}</span><b>${esc(v)}</b>${sub ? `<small>${sub}</small>` : ''}</div>`).join('')}</div>
+    <div class="stats pl-tiles" style="--c:${p.color}">${tiles.map(([k, v, sub]) => `<div class="stat"><span>${k}</span><b>${esc(v)}</b>${sub ? `<small>${sub}</small>` : ''}</div>`).join('')}</div>
     ${coverageNote(p, g)}
     ${lp}
     ${form ? `<div><p class="sub-h">Todas sus partidas del reto (${all.length}, la más reciente a la derecha)</p><div class="form form-all">${form}</div></div>` : ''}`;

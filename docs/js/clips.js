@@ -89,20 +89,20 @@ function cardHtml(c, shift) {
 function render(root, params) {
   const sel = String(params?.query?.get('jugador') || '').toLowerCase();
   const head = `<div class="block-head"><h2 id="clip-h">Clips</h2>
-      <p class="hint">Las mejores jugadas (y las peores) de los seis. Sube el clip a Medal, YouTube, Twitch, TikTok o Streamable y pega el enlace en el formulario: sale aquí en la siguiente actualización.</p></div>
-    <div class="clip-top">${formButton()}</div>`;
+      <p class="hint">Las mejores jugadas (y las peores) de los seis. Sube el clip a Medal, YouTube, Twitch, TikTok o Streamable y pega el enlace en el formulario: sale aquí en la siguiente actualización.</p></div>`;
+  const top = `<div class="clip-top">${formButton()}</div>`;
   if (st.clips == null) {
-    root.innerHTML = `<section class="block" aria-labelledby="clip-h">${head}${st.error ? `<p class="empty">No se pudieron cargar los clips (${esc(st.error.message)}).</p>` : loadingHtml('Cargando clips…', 3)}</section>`;
+    root.innerHTML = `<section class="block" aria-labelledby="clip-h">${head}${top}${st.error ? `<p class="empty">No se pudieron cargar los clips (${esc(st.error.message)}).</p>` : loadingHtml('Cargando clips…', 3)}</section>`;
     return;
   }
   const shift = DEMO ? store.demoShift : 0;
   const list = sel ? st.clips.filter(c => (c.players || []).includes(sel)) : st.clips;
   const p = sel ? viewOf(sel) : null;
   const empty = st.clips.length
-    ? `<p class="empty">Aún no hay clips de ${esc(p?.name || 'este jugador')}. <a href="#/clips">Ver todos</a></p>`
-    : '<p class="empty">Aún no hay ningún clip. Sé el primero en dejar a alguien en evidencia.</p>';
+    ? `<p class="empty clip-empty">Aún no hay clips de ${esc(p?.name || 'este jugador')}. <a href="#/clips">Ver todos</a></p>`
+    : '<p class="empty clip-empty">Aún no hay ningún clip. Sé el primero en dejar a alguien en evidencia.</p>';
   root.innerHTML = `<section class="block" aria-labelledby="clip-h">${head}
-      ${filterHtml(sel)}
+      <div class="clip-bar">${filterHtml(sel)}${top}</div>
       ${list.length ? `<div class="clips">${list.map(c => cardHtml(c, shift)).join('')}</div>` : empty}
     </section>`;
 }

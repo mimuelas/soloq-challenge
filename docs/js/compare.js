@@ -318,7 +318,7 @@ function duelHtml(stats) {
       ${champImg(x.ea.champion, 'champ sm', 28)} <b>${esc(champName(x.ea.champion))}</b> ${x.same ? 'con' : 'contra'} ${champImg(x.eb.champion, 'champ sm', 28)} <b>${esc(champName(x.eb.champion))}</b>
       <small>${esc(fmtShort.format(x.r.end + (DEMO ? store.demoShift : 0)))} · ${x.same ? (x.ea.win ? 'ganan juntos' : 'pierden juntos') : `gana ${esc(nameOf(stats, x.ea.win ? st.a : st.b))}`}</small></a></li>`).join('');
   const lead = d.aWins === d.bWins ? 'Empate técnico' : `Gana ${esc(nameOf(stats, d.aWins > d.bWins ? st.a : st.b))}`;
-  return `<div class="duel">
+  return `<div class="duel" style="--ca:${ca};--cb:${cb}">
       <div class="duel-head">
         <div class="duel-side" style="--c:${ca}">${pa ? avatar(pa, 'lg') : ''}${sel('duel-a', st.a)}</div>
         <div class="duel-score"><b>${d.aWins}</b><span>–</span><b>${d.bWins}</b><small>${lead} en estadísticas</small></div>

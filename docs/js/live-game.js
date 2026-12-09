@@ -290,7 +290,7 @@ function hero(g, live) {
   const ourCards = g.parts.filter(p => p.me).map(p => `<span class="lg-hero-me" style="--c:${p.me.color}">${avatar(p.me)}<span><b>${esc(p.me.name)}</b><small>${esc(champByKey(p.championId)?.name || '')}${p.role ? ` · ${esc(POS_ES[p.role])}` : ''}</small></span></span>`).join('');
   return `<section class="lg-hero"${splash ? ` style="--splash:${esc(splash)}"` : ''}>
     <div class="lg-hero-in">
-      <p class="lg-kicker"><span class="live-dot on" aria-hidden="true"></span>En directo · ${esc(queueName(doc.queueId))}${live?.soloQ === false ? ' (no cuenta para el reto)' : ''} · ${esc(when)} · visto ${esc(ago(seen))}</p>
+      <p class="lg-kicker"><span class="live-dot on" aria-hidden="true"></span><span class="live-label">En directo</span> · ${esc(queueName(doc.queueId))}${live?.soloQ === false ? ' (no cuenta para el reto)' : ''} · ${esc(when)} · visto ${esc(ago(seen))}</p>
       <h1>${esc(headline(g))}</h1>
       <div class="lg-hero-us">${ourCards}</div>
       ${pred}

@@ -113,7 +113,7 @@ function headHtml(M) {
       ${laneLine(M, p)}
     </div>`;
   }).join('');
-  const star = (p, lbl) => (p ? `<span>${lbl} <b>${nameHtml(p)}</b> (${champLink(p.championName, p.me?.key || '')}${p.d.score != null ? `, ${dec(p.d.score)}` : ''})</span>` : '');
+  const star = (p, lbl) => (p ? `<span><span class="badge ${lbl.toLowerCase()}">${lbl}</span> <b>${nameHtml(p)}</b> (${champLink(p.championName, p.me?.key || '')}${p.d.score != null ? `, ${dec(p.d.score)}` : ''})</span>` : '');
   return `<div class="mh">
     <p class="mh-back"><a href="#/partidas">Volver al historial</a></p>
     <h2 class="mh-title">${title}</h2>
@@ -189,7 +189,7 @@ function awardsHtml(M) {
     if (!vals.length) return '';
     const top = vals.reduce((b, x) => (x.v > b.v ? x : b));
     const side = SIDE[top.p.teamId] || SIDE[100];
-    return `<li class="${top.p.me ? 'is-me' : ''}"${top.p.me ? ` style="--c:${top.p.me.color}"` : ''}><span aria-hidden="true">${a.emoji}</span>
+    return `<li class="${side.cls}${top.p.me ? ' is-me' : ''}"${top.p.me ? ` style="--c:${top.p.me.color}"` : ''}><span aria-hidden="true">${a.emoji}</span>
       <span><small>${esc(a.l)}</small>${champImg(top.p.championName, 'champ sm', 22)}${nameHtml(top.p)} <b>${esc(String(a.f(top.v)))}</b> <i class="side-dot" style="--side:${side.color}" title="${esc(side.name)}"></i></span></li>`;
   }).join('');
   return items ? `<h3 class="cmp-sub mt-awards">Premios de la partida</h3><ul class="mt-awards-list">${items}</ul>` : '';
