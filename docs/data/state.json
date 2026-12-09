@@ -4,9 +4,9 @@
   "message": "",
   "ddragonVersion": "16.24.1",
   "demo": false,
-  "digest": "c5cd1c29b7644721fa08fc6e2ee171c2d5c35a497ae763145f2a3b80e5b8b4db",
-  "updatedAt": "2026-12-09T02:09:09Z",
-  "checkedAt": "2026-12-09T02:09:09Z"
+  "digest": "010fbda2b7151c780555458bd2d035ed0f980899376b737156db36da93462ed2",
+  "updatedAt": "2026-12-09T09:02:56Z",
+  "checkedAt": "2026-12-09T09:02:56Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -501,8 +501,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 65,
-    "wins": 14,
+    "lp": 95,
+    "wins": 15,
     "losses": 4,
     "hotStreak": true
    },
@@ -619,11 +619,38 @@
      "lp": 65,
      "wins": 14,
      "losses": 4
+    },
+    {
+     "t": "2026-12-09T09:02:56Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 95,
+     "wins": 15,
+     "losses": 4
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8070762592",
+     "end": 1796806728816,
+     "duration": 2068,
+     "champion": "Diana",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 24,
+     "deaths": 2,
+     "assists": 10,
+     "cs": 368,
+     "vision": 37,
+     "damage": 52991,
+     "gold": 23267,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070665217",
      "end": 1796781148140,
