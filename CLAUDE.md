@@ -29,7 +29,7 @@ Estado y plan: `docs/estado-actual.md` (se lee al empezar y se actualiza en el m
 | `docs/data/derived/<matchId>.json` | lo calculado de una partida: rival de línea, diferencias a 10/15, cuotas, por minuto, objetivos, kills y muertes con posición, oro de equipo al 15, nota, MVP/ACE | derivado; lleva `derivedVersion` y `scoreVersion`; se rehace entero sin tocar `matches/` |
 | `docs/data/matches/<matchId>.json` | la partida entera tal como se descargó (10 jugadores, equipos) | inmutable; lleva `schema` y se rehace solo si la versión es vieja |
 | `docs/data/timelines/<matchId>.json` | timeline recortada para el reproductor | igual |
-| `docs/data/pickem.json` | cierre, jugadores y duelos del pickem; `revealed` | a mano; `revealed` lo pone `import_picks.py` |
+| `docs/data/pickem.json` | cierre, jugadores y categorías del pickem (`categories`; los duelos se quitaron el 09/12); `revealed` | a mano; `revealed` lo pone `import_picks.py` |
 | `docs/data/picks.json` | apuestas del pickem tras el cierre | volcado de los textos importados con `scripts/import_picks.py` |
 
 - Nunca se guarda el PUUID (cambia con cada clave de Riot): los jugadores se identifican por `key` (Riot ID en minúsculas) y los participantes por Riot ID + `participantId`.

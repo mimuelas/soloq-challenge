@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "closesAt": "2026-12-13T23:59:59+01:00",
   "revealed": false,
   "players": [
@@ -28,27 +28,55 @@
       "name": "Tostini"
     }
   ],
-  "duels": [
+  "categories": [
     {
-      "id": "teno-pini",
-      "a": "sportmild#3294",
-      "b": "bodyunity#5693",
+      "id": "lp",
       "metric": "lp",
       "label": "Más LP ganados en el reto"
     },
     {
-      "id": "hector-ausini",
-      "a": "hectras#euw",
-      "b": "noahscissors#6673",
+      "id": "games",
       "metric": "games",
       "label": "Más partidas jugadas"
     },
     {
-      "id": "miguelo-tostini",
-      "a": "joinjesus#4825",
-      "b": "colorgina#1270",
+      "id": "kda",
       "metric": "kda",
       "label": "Mejor KDA"
+    },
+    {
+      "id": "dpm",
+      "metric": "dpm",
+      "label": "Más daño a campeones por minuto"
+    },
+    {
+      "id": "cspm",
+      "metric": "cspm",
+      "label": "Más farm (CS por minuto)"
+    },
+    {
+      "id": "mvp",
+      "metric": "mvp",
+      "label": "Más MVPs",
+      "hint": "MVP de partida según la nota de la web"
+    },
+    {
+      "id": "tilt",
+      "metric": "tilt",
+      "label": "El más tilteado",
+      "hint": "La racha de derrotas seguidas más larga"
+    },
+    {
+      "id": "reveal",
+      "metric": "climb",
+      "label": "Revelación",
+      "hint": "Quien más puestos sube desde el cierre del pickem"
+    },
+    {
+      "id": "flop",
+      "metric": "fall",
+      "label": "Decepción",
+      "hint": "Quien más puestos baja desde el cierre del pickem"
     }
   ]
 }
