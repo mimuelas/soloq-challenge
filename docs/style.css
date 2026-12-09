@@ -1583,3 +1583,41 @@ img.champ.sm, span.champ.sm { width: 28px; height: 28px; border-radius: 6px; }
 .mh-lane b { color: var(--fg); }
 .mh-lane img.champ.sm { width: 22px; height: 22px; display: inline-block; border-radius: 4px; }
 .mh-lane .up, .mh-lane .down { font-weight: 600; }
+
+/* Compare, round 6: label rankings, every label, duos and rivals, records, chart pick */
+details.lb > summary { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: 6px; align-items: start; cursor: pointer; list-style: none; }
+details.lb > summary::-webkit-details-marker { display: none; }
+details.lb > summary b::after { content: ' ▾'; color: var(--muted); font-size: .75em; }
+details.lb[open] > summary b::after { content: ' ▴'; }
+details.lb > summary:hover b { color: var(--accent); }
+.cmp-card li:has(> details.lb) { display: block; }
+.lb-rank { margin: 6px 0 4px 1.9rem; padding: 0; list-style: none; display: grid; gap: 3px; font-size: .86rem; }
+.lb-rank li { display: grid; grid-template-columns: 1.3rem auto minmax(0, 1fr); gap: 6px; align-items: baseline; }
+.lb-rank li small { color: var(--muted); font-size: .78rem; display: inline; }
+.lb-rank li.holder { font-weight: 700; }
+.lb-rank li.holder .lb-pos { color: var(--accent); }
+.lb-pos { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.lb-out { margin: 2px 0 0 1.9rem; font-size: .78rem; }
+.lb-all { margin-top: 14px; }
+.lb-all > summary { cursor: pointer; font-weight: 700; color: var(--accent); padding: 6px 0; }
+.lb-grid { margin-top: 10px; }
+.lb-card h3 { font-size: 1rem; }
+.lb-card .lb-rank, .lb-card .lb-out { margin-left: 0; }
+.pair-titles { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.pair-titles li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: 6px; align-items: start; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.pair-titles small { display: block; color: var(--muted); font-size: .82rem; }
+.pair-titles .linkish { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+.pair-table td { text-align: center; padding: 3px; }
+.pair-self { background: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 7px); }
+.pair-cell { display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; font-size: .82rem; font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap; }
+.pair-cell:hover { border-color: var(--accent); }
+.rec-table td { white-space: nowrap; }
+.rec-cell { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; padding: 2px 4px; border-radius: 6px; }
+.rec-cell:hover { background: var(--surface-2); }
+.rec-cell img.champ.xs, .rec-cell span.champ.xs { width: 20px; height: 20px; border-radius: 4px; display: inline-block; }
+.rec-table td.best .rec-cell b { color: var(--win); }
+.cmp-pick:empty { display: none; }
+.cmp-pick { margin-top: 12px; }
+.win-t { color: var(--win); font-weight: 700; }
+.loss-t { color: var(--loss); font-weight: 700; }
+.rec-table td.worst .rec-cell b { color: var(--loss); }
