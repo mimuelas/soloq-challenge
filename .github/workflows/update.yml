@@ -28,6 +28,7 @@ jobs:
     outputs:
       changed: ${{ steps.update.outputs.changed }}
       status: ${{ steps.update.outputs.status }}
+      cadence: ${{ steps.update.outputs.cadence }}
       publish: ${{ steps.check.outputs.publish }}
     steps:
       # La ultima version de la rama, no la del commit que lanzo la ejecucion: si otra
@@ -145,11 +146,13 @@ jobs:
   # Si hay varias cadenas a la vez (p. ej. tras lanzarlo a mano), sigue solo la mas nueva.
   # Se lanza con el token del secreto CHAIN_TOKEN si existe: GitHub puede dejar en cola para
   # siempre las ejecuciones que lanza el propio workflow, pero no las que lanza el dueño.
+  # Adaptive cadence: while someone is in a soloQ game (or a game that just ended is not in Riot's
+  # match history yet) update.py says cadence=fast and "next-fast" below takes over instead.
   next:
     needs: update
     # With SOLOQ_CHAIN=off (test forks) the chain never starts: without the 20-minute timer of the
     # "espera" environment it would relaunch itself without pause.
-    if: always() && github.event_name != 'push' && vars.SOLOQ_CHAIN != 'off'
+    if: always() && github.event_name != 'push' && vars.SOLOQ_CHAIN != 'off' && needs.update.outputs.cadence != 'fast'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: espera
@@ -160,6 +163,37 @@ jobs:
     steps:
       - name: Lanzar la siguiente actualizacion
         run: |
+          newer=$(GH_TOKEN="${LIST_TOKEN}" gh run list --workflow update.yml --limit 50 --json databaseId,event,status             -q "[.[] | select(.event != \"push\" and .status != \"completed\" and .databaseId > ${GITHUB_RUN_ID})] | length")
+          if [ "${newer}" != "0" ]; then
+            echo "Ya hay una ejecucion mas nueva que sigue la cadena."
+            exit 0
+          fi
+          tok=$(printf '%s' "${RUN_TOKEN}" | grep -oE '(github_pat_|ghp_)[A-Za-z0-9_]+' | head -n 1 || true)
+          [ -n "${tok}" ] && echo "::add-mask::${tok}"
+          for i in 1 2 3; do
+            GH_TOKEN="${tok:-${RUN_TOKEN}}" gh workflow run update.yml --ref "${GITHUB_REF_NAME}" && exit 0
+            sleep 20
+          done
+          echo "::error::No se pudo lanzar la siguiente actualizacion (revisa que el secreto CHAIN_TOKEN sea valido y no haya caducado). Lanza el workflow a mano para rearrancar la cadena."
+          exit 1
+
+  # Fast lane of the chain: someone is playing soloQ, so the next pass runs in ~90 s instead of
+  # 20 min. The wait is a sleep on the runner (free minutes on a public repo), so it needs no
+  # environment or setting; the pass itself takes ~1 min, so a new game shows up ~3-5 min after
+  # it ends. ~30 Riot requests per pass: ~20 every 2 min, well under the key's 100.
+  next-fast:
+    needs: update
+    if: always() && github.event_name != 'push' && vars.SOLOQ_CHAIN != 'off' && needs.update.outputs.cadence == 'fast'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      GH_REPO: ${{ github.repository }}
+      LIST_TOKEN: ${{ github.token }}
+      RUN_TOKEN: ${{ secrets.CHAIN_TOKEN || github.token }}
+    steps:
+      - name: Esperar un poco y lanzar la siguiente actualizacion
+        run: |
+          sleep 90
           newer=$(GH_TOKEN="${LIST_TOKEN}" gh run list --workflow update.yml --limit 50 --json databaseId,event,status             -q "[.[] | select(.event != \"push\" and .status != \"completed\" and .databaseId > ${GITHUB_RUN_ID})] | length")
           if [ "${newer}" != "0" ]; then
             echo "Ya hay una ejecucion mas nueva que sigue la cadena."
