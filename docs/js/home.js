@@ -15,6 +15,7 @@ import { loadStats } from './matches.js';
 import { liveLine, liveChip } from './live.js';
 import { headlines } from './news.js';
 import { fetchClips } from './clips.js';
+import { assignLabels, labelPlayers } from './compare.js';
 
 const SKELETON = `
     <section class="block" aria-labelledby="race-h">
@@ -41,6 +42,14 @@ const SKELETON = `
       </div>
       <ol id="news" class="news"></ol>
       <p class="more" id="news-more" hidden></p>
+    </section>
+
+    <section class="block" aria-labelledby="hl-h" id="hl-block" hidden>
+      <div class="block-head">
+        <h2 id="hl-h">Las etiquetas</h2>
+        <p class="hint">Lo que dicen los números de cada uno. Toca una para ver cómo van los seis en ella.</p>
+      </div>
+      <div id="hl" class="hl"></div>
     </section>
 
     <section class="block" aria-labelledby="chart-h">
@@ -571,7 +580,7 @@ function update(root) {
   loadStats().then(s => {
     if (s === statsData) return;
     statsData = s;
-    if (store.view && document.getElementById('awards')) { renderAwards(store.view); renderNews(store.view); }
+    if (store.view && document.getElementById('awards')) { renderAwards(store.view); renderNews(store.view); renderLabels(store.view); }
   }).catch(() => { /* the awards that need stats.json are left out */ });
   if (!pickemCfg) loadJson('pickem').then(c => { pickemCfg = c; if (document.getElementById('news')) renderNews(store.view); }).catch(() => {});
   fetchClips().then(c => { if (JSON.stringify(c) !== JSON.stringify(clipsData)) { clipsData = c; if (document.getElementById('news')) renderNews(store.view); } }).catch(() => {});
@@ -581,6 +590,23 @@ function update(root) {
   renderAwards(v);
   renderH2H(v);
   renderNews(v);
+  renderLabels(v);
+}
+
+/* ---------- las etiquetas (from Comparar): every label each one holds ---------- */
+function renderLabels(v) {
+  const block = document.getElementById('hl-block'), box = document.getElementById('hl');
+  if (!block || !box) return;
+  const got = statsData ? assignLabels(labelPlayers(statsData)) : [];
+  block.hidden = !got.length;
+  if (!got.length) return;
+  box.innerHTML = v.order.map(p => {
+    const k = String(p.key || '').toLowerCase();
+    const mine = got.filter(g => g.key === k);
+    if (!mine.length) return '';
+    return `<div class="hl-row" style="--c:${p.color}">${playerLink(p, `${avatar(p)}<b>${esc(p.name)}</b>`, 'hl-who')}
+      <ul>${mine.map(g => `<li><a href="#/comparar" title="${esc(g.label.why(g.value))}"><span aria-hidden="true">${g.label.emoji}</span> ${esc(g.label.name)}</a></li>`).join('')}</ul></div>`;
+  }).join('') + '<p class="more"><a class="btn-link" href="#/comparar">Ver todas las etiquetas y la clasificación de cada una</a></p>';
 }
 
 export const homePage = {

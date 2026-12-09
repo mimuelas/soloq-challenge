@@ -1622,3 +1622,39 @@ details.lb > summary:hover b { color: var(--accent); }
 .loss-t { color: var(--loss); font-weight: 700; }
 .rec-table td.worst .rec-cell b { color: var(--loss); }
 .cmp-table td.hot { color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+/* Player page, round 8: label places and records */
+.pl-sub { margin-top: 16px; }
+.pl-places { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 14px; font-size: .88rem; }
+.pl-places li { display: grid; grid-template-columns: 2.6rem 1.4rem minmax(0, 1fr); gap: 4px; align-items: baseline; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.pl-places li small { display: block; color: var(--muted); font-size: .78rem; }
+.pl-places .lb-pos small { display: inline; }
+.pl-places li.own b { color: var(--accent); }
+.pl-recs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.pl-recs a { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: inherit; text-decoration: none; }
+.pl-recs a:hover { border-color: var(--accent); }
+.pl-recs small { color: var(--muted); font-size: .78rem; }
+.pl-recs span > small:first-child { display: block; }
+.pl-recs li.rec-top a { border-color: color-mix(in srgb, var(--win) 60%, var(--line)); }
+.pl-recs li.rec-top b { color: var(--win); }
+.pl-recs li.rec-shame a { border-color: color-mix(in srgb, var(--loss) 60%, var(--line)); }
+.pl-recs li.rec-shame b { color: var(--loss); }
+
+/* Match summary, round 8: the game's awards */
+.mt-awards { margin-top: 18px; }
+.mt-awards-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; }
+.mt-awards-list li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 6px; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
+.mt-awards-list li.is-me { border-color: color-mix(in srgb, var(--c) 55%, var(--line)); }
+.mt-awards-list li > span:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.mt-awards-list small { flex-basis: 100%; color: var(--muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .03em; }
+.mt-awards-list img.champ.sm, .mt-awards-list span.champ.sm { width: 22px; height: 22px; border-radius: 4px; display: inline-block; }
+
+/* Home, round 8: the labels */
+.hl { display: grid; gap: 8px; }
+.hl-row { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.hl-who { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+.hl-who b { color: var(--c); }
+.hl-row ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.hl-row li a { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: inherit; text-decoration: none; font-size: .86rem; white-space: nowrap; }
+.hl-row li a:hover { border-color: var(--c); }
+@media (max-width: 560px) { .hl-row { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
