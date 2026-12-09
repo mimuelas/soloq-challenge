@@ -5,7 +5,7 @@ import {
   $, esc, pct, sign, dirOf, fmtDate, fmtDateTime, ago, playerHref, playerLink, champLink, roleLink, historyHref,
   TIERS, TIER_ES, TIER_SHORT, DIVS, MASTER_FLOOR, POS_ES, MULTI_ES, MIN_GAMES,
   tierIdx, rankName, rankFull, scoreName, tierAt, tierClass,
-  champName, champImg, avatar, champStats, store, dataFile, loadingHtml, DEMO,
+  champName, champImg, avatar, champStats, store, dataFile, loadingHtml, DEMO, loadJson,
 } from './shared.js';
 import {
   TZ, madridMidnight, perMinute, pentaCount, roleStats, lpSince,
@@ -78,6 +78,7 @@ let awardsOpen = false; // kept while the tab is open, so «atrás» finds the l
 const awardsDrawn = { box: null, sig: '' };
 let statsData = null; // stats.json, for the awards that need it (loaded after the first paint)
 let clipsData = null; // clips.json, for the headlines (only when there are clips)
+let pickemCfg = null; // pickem.json, for the «the pickem closes in…» headline
 let chartWidth = 0;
 let resizeObs = null;
 
@@ -479,6 +480,12 @@ function renderNews(v) {
   const list = $('#news');
   if (!list) return;
   const all = headlines(v, statsData?.rows || null, Date.now(), DEMO ? store.demoShift : 0, clipsData);
+  const closes = Date.parse(pickemCfg?.closesAt);
+  if (Number.isFinite(closes) && Date.now() < closes) {
+    const left = closes - Date.now(), d = Math.floor(left / 864e5), h = Math.floor((left % 864e5) / 36e5);
+    all.push({ kind: 'pickem', emoji: '🎲', html: `El pickem cierra en <b>${d ? `${d} ${d === 1 ? 'día' : 'días'} y ` : ''}${h} h</b>: apuesta quién se come el castigo y júgatela con el comodín.`, href: '#/pickem', weight: d < 1 ? 69 : 47 });
+    all.sort((a, b) => b.weight - a.weight);
+  }
   // At most two headlines of the same kind (face to face, multikills), so the list stays varied.
   const seen = new Map();
   const items = all.filter(h => { const n = (seen.get(h.kind) || 0) + 1; seen.set(h.kind, n); return n <= 2; });
@@ -566,6 +573,7 @@ function update(root) {
     statsData = s;
     if (store.view && document.getElementById('awards')) { renderAwards(store.view); renderNews(store.view); }
   }).catch(() => { /* the awards that need stats.json are left out */ });
+  if (!pickemCfg) loadJson('pickem').then(c => { pickemCfg = c; if (document.getElementById('news')) renderNews(store.view); }).catch(() => {});
   fetchClips().then(c => { if (JSON.stringify(c) !== JSON.stringify(clipsData)) { clipsData = c; if (document.getElementById('news')) renderNews(store.view); } }).catch(() => {});
   renderRace(v);
   renderBoard(v);

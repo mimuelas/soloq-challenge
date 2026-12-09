@@ -10,6 +10,7 @@ import { TZ } from './stats.js';
 import { loadStats } from './matches.js';
 import { lineChart } from './charts.js';
 import { minimapSvg } from './minimap.js';
+import { assignLabels, duelOf } from './compare.js';
 
 /* ---------- format ---------- */
 const dec = (x, n = 1) => (x == null ? '—' : Number(x).toFixed(n).replace('.', ','));
@@ -181,6 +182,9 @@ function shell(p) {
       <nav class="pl-nav" aria-label="Fichas de los jugadores"><a class="mh-back" href="#/">Volver a la portada</a><div id="pl-roster"></div></nav>
       <div id="pl-top"></div>
     </section>
+    <section class="block" aria-labelledby="pl-beef-h" id="pl-beef-block" hidden><div class="block-head"><h2 id="pl-beef-h">Su perfil y su beef</h2>
+      <p class="hint">Sus etiquetas frente al grupo y cómo queda contra cada uno de los otros, estadística a estadística.</p></div>
+      <div id="pl-beef"></div></section>
     <section class="block" aria-labelledby="pl-stats-h"><div class="block-head"><h2 id="pl-stats-h">Estadísticas</h2>
       <p class="hint">Media por partida en el reto, sin remakes. Debajo, la del grupo: <span class="up">▲</span> mejor que el grupo, <span class="down">▼</span> peor.</p></div>
       <div id="pl-stats" class="pl-groups">${loadingHtml('Cargando estadísticas…', 4)}</div></section>
@@ -427,6 +431,30 @@ function renderGames(games, p) {
   }).join('');
 }
 
+/* ---------- su perfil y su beef (labels and duels from the compare page) ---------- */
+function renderBeef(stats, key) {
+  const block = document.getElementById('pl-beef-block');
+  const box = document.getElementById('pl-beef');
+  if (!block || !box) return;
+  const labels = assignLabels(stats.players).filter(x => x.key === key);
+  const others = (store.view?.order || []).filter(o => String(o.key || '').toLowerCase() !== key && stats.players?.[String(o.key || '').toLowerCase()]);
+  if (!labels.length && !others.length) { block.hidden = true; return; }
+  block.hidden = false;
+  const duels = others.map(o => {
+    const ok = String(o.key || '').toLowerCase();
+    const d = duelOf(stats, key, ok);
+    const vs = d.shared.filter(x => !x.same);
+    const beat = vs.filter(x => x.ea.win).length;
+    const res = d.aWins > d.bWins ? 'up' : d.aWins < d.bWins ? 'down' : '';
+    return `<li><a href="#/comparar?a=${encodeURIComponent(key)}&b=${encodeURIComponent(ok)}" style="--c:${o.color}">
+      <span class="beef-vs">contra <b>${esc(o.name)}</b></span>
+      <span class="beef-score ${res}">${d.aWins}–${d.bWins}</span>
+      <small>${vs.length ? `cara a cara ${beat}–${vs.length - beat}` : 'estadísticas'}</small></a></li>`;
+  }).join('');
+  box.innerHTML = `${labels.length ? `<ul class="beef-labels">${labels.map(g => `<li><span aria-hidden="true">${g.label.emoji}</span><span><b>${esc(g.label.name)}</b><small>${esc(g.label.why(g.value))}</small></span></li>`).join('')}</ul>` : ''}
+    ${duels ? `<ul class="beef-duels">${duels}</ul><p class="hint">Estadísticas que gana y pierde contra cada uno (toca para ver el cara a cara completo).</p>` : ''}`;
+}
+
 /* ---------- page ---------- */
 function render(root, params, full = true) {
   const v = store.view;
@@ -485,6 +513,7 @@ function render(root, params, full = true) {
   rowIndex = new Map((stats.rows || []).map(r => [r.id, r]));
   const group = stats.group || {};
   root.querySelector('#pl-stats').innerHTML = groupsHtml(s.global || {}, group.global);
+  renderBeef(stats, key);
   renderTables(s);
   renderMap(s, stats.mapCell || 500);
   renderTrends(s, group, shift, p.color);
