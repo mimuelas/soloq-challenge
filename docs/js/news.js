@@ -82,6 +82,11 @@ export function headlines(view, rows = null, now = Date.now(), shift = 0, clips 
   for (const x of ents) {
     if (x.e.multi >= 3) add('multi', x.e.multi === 5 ? '💥' : '⚡', `${name(x.p)} se marca ${MULTI[x.e.multi]} con ${champ(x.e.champion)}.`, matchHref(x.r.id), 64 + x.e.multi * 3);
   }
+  // Pings (games stored before pings have none): the rudest "?" and the noisiest game of the day.
+  const rude = ents.filter(x => x.e.q >= 5).sort((a, b) => b.e.q - a.e.q)[0];
+  if (rude) add('rude', '🤬', `${name(rude.p)} echa <b>${rude.e.q} «?»</b> a su equipo con ${champ(rude.e.champion)}. Maleducado.`, matchHref(rude.r.id), 55 + Math.min(10, rude.e.q / 2));
+  const loud = ents.filter(x => x.e.pings >= 40 && x !== rude).sort((a, b) => b.e.pings - a.e.pings)[0];
+  if (loud) add('loud', '📣', `${name(loud.p)} hace <b>${loud.e.pings} pings</b> en una partida con ${champ(loud.e.champion)}. Que alguien le quite el ratón.`, matchHref(loud.r.id), 53);
   const deaths = ents.filter(x => x.e.d >= 10).sort((a, b) => b.e.d - a.e.d)[0];
   if (deaths) add('feed', '💀', `${name(deaths.p)} muere <b>${deaths.e.d} veces</b> con ${champ(deaths.e.champion)}. Donante oficial.`, matchHref(deaths.r.id), 54 + deaths.e.d);
 

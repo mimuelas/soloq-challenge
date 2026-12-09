@@ -26,6 +26,8 @@ const SORTS = {
   kda: { label: 'Mejor KDA', v: kdaOf },
   dano: { label: 'Más daño', v: e => e.damage || 0 },
   oro15: { label: 'Más oro al 15 contra su rival', v: e => e.gd15 ?? -1e9 },
+  pings: { label: 'Más pings', v: e => e.pings ?? -1 },
+  interrogaciones: { label: 'Más «?» a su equipo', v: e => e.q ?? -1 },
   larga: { label: 'Más largas', row: r => r.duration },
   corta: { label: 'Más cortas', row: r => -r.duration },
 };
@@ -241,7 +243,7 @@ function entryHtml(row, e, dim) {
   const gd = e.gd15 != null ? `<span class="${e.gd15 >= 0 ? 'up' : 'down'}">${e.gd15 >= 0 ? '+' : ''}${(e.gd15 / 1000).toFixed(1).replace('.', ',')}k al 15</span>` : '';
   const extra = e.kp != null || e.damage ? `<span class="ment-more">${e.kp != null ? `<span title="Participación en kills">${Math.round(e.kp * 100)}% KP${team != null ? ` de ${team}` : ''}</span>` : ''}
       <span title="Daño a campeones${e.share != null ? ` (${Math.round(e.share * 100)}% de su equipo)` : ''}">${(e.damage / 1000).toFixed(1).replace('.', ',')}k daño${e.share != null ? ` · ${Math.round(e.share * 100)}%` : ''}</span>
-      <span title="Oro ganado">${(e.gold / 1000).toFixed(1).replace('.', ',')}k oro</span>${gd}${e.vision != null ? `<span title="Puntuación de visión">${e.vision} visión</span>` : ''}</span>` : '';
+      <span title="Oro ganado">${(e.gold / 1000).toFixed(1).replace('.', ',')}k oro</span>${gd}${e.vision != null ? `<span title="Puntuación de visión">${e.vision} visión</span>` : ''}${e.pings != null ? `<span title="Pings que hizo en la partida; «?» = enemigo desaparecido">📣 ${e.pings} pings${e.q ? ` · ${e.q} «?»` : ''}</span>` : ''}</span>` : '';
   const score = e.score != null ? `<a class="score score-link" href="#/nota" title="Nota de la partida (0-10): cómo se calcula">${dec(e.score)}</a>` : '<span class="score muted">—</span>';
   return `<div class="ment ${cls}${dim ? ' dim' : ''}">
     <span class="game-stripe"></span>

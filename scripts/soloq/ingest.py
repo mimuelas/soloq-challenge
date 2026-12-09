@@ -105,6 +105,11 @@ def trim_participant(part: dict, puuids: dict, keys: set) -> dict:
     perks = trim_perks(part.get("perks"))
     if perks:
         out["perks"] = perks
+    # Pings by kind (allInPings, enemyMissingPings —the "?"—, retreatPings…): every *Pings counter Riot sends,
+    # so a new kind is kept without a code change. Older stored matches simply have no "pings".
+    pings = {k: v for k, v in part.items() if k.endswith("Pings") and isinstance(v, int) and not isinstance(v, bool)}
+    if pings:
+        out["pings"] = dict(sorted(pings.items()))
     challenges = part.get("challenges")
     if isinstance(challenges, dict):
         kept = {k: challenges[k] for k in CHALLENGE_FIELDS if isinstance(challenges.get(k), (int, float))}
