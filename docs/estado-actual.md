@@ -51,7 +51,7 @@ Detalle de cada pantalla y del catálogo de estadísticas: plan aprobado (`~/.cl
 
 Un solo PR con todo (decisión del usuario: Pablo aprueba uno). **Sin abrir**: lo abre el usuario.
 
-- **Rama**: `feat/web-v2` en el fork (`mimuelas/soloq-challenge`), sacada de `upstream/main` el 09/12 (`5a81d20`) con 3 commits: recolector v2 (`be1a837`), web v2 (`35b15e2`) y README (`e013cfc`). El 09/12 (u11) se rebasó sobre el `upstream/main` de ese día (solo datos nuevos de Pablo) y ganó un cuarto commit con la web de u11; el código vuelve a ser idéntico al de `main` del fork.
+- **Rama**: `feat/web-v2` en el fork (`mimuelas/soloq-challenge`), sacada de `upstream/main`. Tras u11 (09/12) va sobre `upstream/main` `3dcfa54` (solo datos nuevos de Pablo) con 4 commits: recolector v2 (`dcda291`), web v2 (`a3eead0`), README (`98abad6`) y la web de u11 (`fa6c01e`). El código es idéntico al de `main` del fork (`0de661e`).
 - **Abrir el PR**: https://github.com/pablotenorio6/soloq-challenge/compare/main...mimuelas:soloq-challenge:feat/web-v2?expand=1
 - **Qué lleva**: la web (`docs/index.html`, `app.js`, `style.css`, `docs/js/`), los archivos a mano (`docs/data/rules.json`, `pickem.json`, `demo-picks.json`), la demo con datos inventados (`docs/data/demo.json` y `docs/data/demo/`), `scripts/` (recolector v2, cálculos, nota, jugando ahora, importador del pickem, checks), `tests/` con sus fixtures, el workflow (`git add docs/data` y el interruptor `SOLOQ_CHAIN`, que en su repo no existe y no cambia nada) y el README.
 - **Qué no lleva**: `state.json`, `stats.json`, `picks.json`, `matches/`, `timelines/`, `derived/` (los genera su Action o los organizadores), ni `CLAUDE.md`, este archivo o `knowledge/`.
