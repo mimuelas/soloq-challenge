@@ -1,11 +1,11 @@
-// Home page (#/): race, standings, quick links to every player page, evolution chart, awards,
-// head to head and the last games. The race, standings and the chart are Pablo's original blocks; the full player cards live on #/jugador/<clave> (playerCard is still used there
+// Home page (#/): race, standings, «El parte» (headlines of the last 24 h), evolution chart, awards
+// and head to head. The race, standings and the chart are Pablo's original blocks; the full player cards live on #/jugador/<clave> (playerCard is still used there
 // while no match file has been downloaded).
 import {
   $, esc, pct, sign, dirOf, fmtDate, fmtDateTime, ago, playerHref, playerLink, champLink, roleLink, historyHref,
   TIERS, TIER_ES, TIER_SHORT, DIVS, MASTER_FLOOR, POS_ES, MULTI_ES, MIN_GAMES,
   tierIdx, rankName, rankFull, scoreName, tierAt, tierClass,
-  champName, champImg, avatar, champStats, store, dataFile, loadingHtml,
+  champName, champImg, avatar, champStats, store, dataFile, loadingHtml, DEMO,
 } from './shared.js';
 import {
   TZ, madridMidnight, perMinute, pentaCount, roleStats, lpSince,
@@ -13,6 +13,7 @@ import {
 } from './stats.js';
 import { loadStats } from './matches.js';
 import { liveLine, liveChip } from './live.js';
+import { headlines } from './news.js';
 
 const SKELETON = `
     <section class="block" aria-labelledby="race-h">
@@ -32,12 +33,13 @@ const SKELETON = `
       <p id="board-note" class="hint note" hidden></p>
     </section>
 
-    <section class="block" aria-labelledby="players-h">
+    <section class="block parte-block" aria-labelledby="news-h">
       <div class="block-head">
-        <h2 id="players-h">Fichas</h2>
-        <p class="hint">Todas las estadísticas de cada uno: campeones, roles, dónde muere, tendencias y su nota.</p>
+        <h2 id="news-h">El parte</h2>
+        <p class="hint">Lo que ha pasado en las últimas 24 horas. Toca un titular para ver la partida o al jugador.</p>
       </div>
-      <div id="players"></div>
+      <ol id="news" class="news"></ol>
+      <p class="more" id="news-more" hidden></p>
     </section>
 
     <section class="block" aria-labelledby="chart-h">
@@ -66,17 +68,8 @@ const SKELETON = `
       <div id="h2h" class="h2h"></div>
     </section>
 
-    <section class="block" aria-labelledby="recent-h">
-      <div class="block-head">
-        <h2 id="recent-h">Últimas partidas</h2>
-        <a class="award-link" href="#/partidas">Historial y partidas por día</a>
-      </div>
-      <ol id="recent" class="recent"></ol>
-      <p class="more"><a class="btn-link" href="#/partidas">Ver el historial completo</a></p>
-    </section>
 `;
 
-const RECENT = 5; // games on the home page; the rest are in #/partidas
 const AWARDS_SHOWN = 8;
 // The most eye-catching awards go first; the rest follow in their usual order.
 const AWARD_ORDER = ['Ascensor', 'En caída libre', 'Carnicero', 'Multikill', 'Imparable', 'Tilt máximo', 'Mejor nota media', 'El rey de la línea', 'Donante oficial', 'El más viciado'];
@@ -175,7 +168,7 @@ function renderBoard(v) {
     const rowCls = [p.pos === 1 ? 'leader' : '', isLast ? 'last-place' : ''].filter(Boolean).join(' ');
     const lastGame = p.all[p.all.length - 1];
     const games = p.games.length ? `<a class="quiet" href="${esc(historyHref({ jugador: p.key }))}" title="Ver sus partidas">${p.wins}V ${p.losses}D</a>` : '<span class="muted">0</span>';
-    return `<tr class="${rowCls}">
+    return `<tr class="${rowCls} row-link" data-href="${esc(playerHref(p))}">
       <td class="pos">${p.pos ?? '—'}</td>
       <td><div class="who">${playerLink(p, avatar(p), 'av-link')}<div><b>${playerLink(p, null, 'plain')}${lastTag}</b><small>${esc(p.riotId)}</small>${liveLine(p)}${p.error ? `<div class="err">${esc(p.error)}</div>` : ''}</div></div></td>
       <td>${rankCell}</td>
@@ -187,6 +180,12 @@ function renderBoard(v) {
       <td class="muted">${lastGame ? `<a class="quiet" href="${esc(matchHref(lastGame.id))}" title="Ver su última partida">${esc(ago(lastGame.end))}</a>` : '—'}</td>
     </tr>`;
   }).join('');
+  // The whole row opens the player page (the links inside keep their own target).
+  $('#board').onclick = e => {
+    if (e.target.closest('a, button')) return;
+    const tr = e.target.closest('tr[data-href]');
+    if (tr) location.hash = tr.dataset.href;
+  };
   $('#board').innerHTML = `<thead><tr><th>#</th><th>Jugador</th><th>Rango</th><th class="r">LP vs inicio</th><th class="r">Partidas</th><th class="r">Winrate</th><th class="r">KDA</th><th>Racha</th><th>Última</th></tr></thead><tbody>${rows}</tbody>`;
   const note = $('#board-note');
   note.hidden = !v.players.some(p => p.deltaEst);
@@ -471,39 +470,27 @@ function renderH2H(v) {
   }).join('');
 }
 
-/* ---------- últimas partidas ---------- */
-// Row of a game: the whole row opens the match (an overlay link); the player, champion, role and
-// the other challenge players in it are links of their own above it.
-export function gameRow(v, p, g) {
-  const cls = g.remake ? 'remake' : g.win ? 'win' : 'loss';
-  const res = g.remake ? 'Remake' : g.win ? 'Victoria' : 'Derrota';
-  const mates = (v.byMatch.get(g.id) || []).filter(x => x.p !== p)
-    .map(x => `<a class="tag" href="${playerHref(x.p)}">${x.team === g.team ? 'con' : 'contra'} ${esc(x.p.name)}</a>`).join('');
-  const kda = (g.kills + g.assists) / Math.max(1, g.deaths);
-  const csm = g.duration ? g.cs / (g.duration / 60) : 0;
-  return `<li class="game linked ${cls}">
-      <a class="cover" href="${esc(matchHref(g.id))}" aria-label="${esc(`Ver partida: ${p.name} con ${champName(g.champion)}, ${res.toLowerCase()}`)}"></a>
-      <span class="game-stripe"></span>
-      ${champImg(g.champion)}
-      <div class="game-main">
-        <span class="game-line">${playerLink(p, null, 'strong')} · ${champLink(g.champion, p.key)}${mates}</span>
-        <span class="game-sub"><span class="res">${res}</span> · ${roleLink(POS_ES[g.position] ? g.position : '', p.key)} · ${Math.round(g.duration / 60)} min<span class="show-sm"> · ${esc(ago(g.end))}</span></span>
-      </div>
-      <div class="game-stat">${g.kills}/${g.deaths}/${g.assists}<small>${kda.toFixed(1)} KDA</small></div>
-      <div class="game-stat hide-sm">${g.cs} CS<small>${csm.toFixed(1)}/min</small></div>
-      <div class="game-stat hide-sm">${esc(ago(g.end))}<small>${esc(fmtDateTime.format(g.end))}</small></div>
-    </li>`;
-}
-
-function renderRecent(v) {
-  const list = $('#recent');
-  const games = v.players.flatMap(p => p.all.map(g => ({ p, g }))).sort((a, b) => b.g.end - a.g.end);
-  if (!games.length) {
-    list.innerHTML = '<li><p class="empty">Aún no hay partidas de soloQ dentro del reto.</p></li>';
+/* ---------- el parte ---------- */
+const NEWS_SHOWN = 6;
+let newsOpen = false;
+function renderNews(v) {
+  const list = $('#news');
+  if (!list) return;
+  const all = headlines(v, statsData?.rows || null, Date.now(), DEMO ? store.demoShift : 0);
+  // At most two headlines of the same kind (face to face, multikills), so the list stays varied.
+  const seen = new Map();
+  const items = all.filter(h => { const n = (seen.get(h.kind) || 0) + 1; seen.set(h.kind, n); return n <= 2; });
+  if (!items.length) {
+    list.innerHTML = '<li class="news-empty"><p class="empty">Nada nuevo en las últimas 24 horas. Alguien tendrá que jugar.</p></li>';
+    $('#news-more').hidden = true;
     return;
   }
-  // Una partida compartida aparece una vez por jugador; se marca con "con" o "contra".
-  list.innerHTML = games.slice(0, RECENT).map(({ p, g }) => gameRow(v, p, g)).join('');
+  const shown = newsOpen ? items : items.slice(0, NEWS_SHOWN);
+  list.innerHTML = shown.map((h, i) => `<li class="news-item${i === 0 ? ' lead' : ''}"><a href="${esc(h.href)}"><span class="news-emoji" aria-hidden="true">${h.emoji}</span><span>${h.html}</span></a></li>`).join('');
+  const more = $('#news-more');
+  more.hidden = items.length <= NEWS_SHOWN;
+  more.innerHTML = `<button type="button" class="btn-link" id="news-toggle">${newsOpen ? 'Ver menos' : `Ver los ${items.length} titulares`}</button>`;
+  more.querySelector('#news-toggle').onclick = () => { newsOpen = !newsOpen; renderNews(v); };
 }
 
 /* ---------- fichas: accesos rápidos ---------- */
@@ -518,10 +505,6 @@ export function rosterHtml(v, current = '', compact = false) {
       <span class="roster-name">${p.pos ? `<small>${p.pos}.</small> ` : ''}${esc(p.name)}</span>${rank}
     </a></li>`;
   }).join('')}</ul>`;
-}
-
-function renderPlayers(v) {
-  $('#players').innerHTML = rosterHtml(v);
 }
 
 /* ---------- ficha completa (state.json) ---------- */
@@ -579,15 +562,14 @@ function update(root) {
   loadStats().then(s => {
     if (s === statsData) return;
     statsData = s;
-    if (store.view && document.getElementById('awards')) renderAwards(store.view);
+    if (store.view && document.getElementById('awards')) { renderAwards(store.view); renderNews(store.view); }
   }).catch(() => { /* the awards that need stats.json are left out */ });
   renderRace(v);
   renderBoard(v);
   renderChart(v);
   renderAwards(v);
   renderH2H(v);
-  renderRecent(v);
-  renderPlayers(v);
+  renderNews(v);
 }
 
 export const homePage = {
