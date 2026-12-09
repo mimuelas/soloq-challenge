@@ -445,12 +445,18 @@ class DemoRiot:
         if "/champion-masteries/by-puuid/" in url:
             row = self.people[puuid]
             champ, points, place = row[2], row[10], row[11]
-            pool = [c for c in (24, 11, 105, 238, 7, 55, 84, 157, 64, 99, 12, 40, 81, 202, 236) if c != champ]
-            # the champions above this one (more points), then this one, then a long tail
-            above = [{"championId": c, "championLevel": 30 - i * 3, "championPoints": 600000 - i * 90000,
-                      "lastPlayTime": 1} for i, c in enumerate(pool[:max(0, place - 1)])]
+            # 60 real champion ids, enough for any place in LIVE_PEOPLE
+            pool = [c for c in range(1, 160) if c != champ and c not in (47, 46, 49, 65, 66, 70, 71, 73, 87, 88, 93,
+                                                                       94, 95, 97, 100, 108, 109, 116, 118, 124, 125,
+                                                                       128, 129, 130, 132, 135, 137, 138, 139, 140,
+                                                                       142, 144, 146, 148, 149, 151, 152, 153, 155,
+                                                                       156, 158, 159)][:60]
+            place = min(place, len(pool))
             low = points if points is not None else 900
-            tail = [{"championId": c, "championLevel": 2, "championPoints": max(100, low // (i + 2)), "lastPlayTime": 1}
+            # the champions above this one (more points, falling but always positive), then a long tail below
+            above = [{"championId": c, "championLevel": max(1, 30 - i), "championPoints": int(low + 600000 * 0.8 ** i),
+                      "lastPlayTime": 1} for i, c in enumerate(pool[:max(0, place - 1)])]
+            tail = [{"championId": c, "championLevel": 1, "championPoints": max(1, low // (i + 2)), "lastPlayTime": 1}
                     for i, c in enumerate(pool[max(0, place - 1):])]
             if points is None:
                 return above + tail
