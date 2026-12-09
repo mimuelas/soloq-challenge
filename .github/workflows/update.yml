@@ -79,8 +79,12 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
-      # Se publica si la web no tiene los ultimos datos (aunque fallase una publicacion anterior)
-      # o si viene de un push (puede haber cambios en la web).
+      # Se publica si la web no tiene los ultimos datos (aunque fallase una publicacion anterior),
+      # si su codigo no es el de la rama o si viene de un push.
+      # The code check matters: a push run can be cancelled while it waits for its turn (the
+      # concurrency group keeps one pending run, and the chain keeps dispatching new ones), so
+      # the next pass must still publish new code even when the data did not change. The code
+      # fingerprint (every tracked file of docs/ outside docs/data/) is published as build.txt.
       - name: Comprobar si la web esta al dia
         id: check
         env:
@@ -89,7 +93,11 @@ jobs:
           digest() { python3 -c "import json,sys; print(json.load(sys.stdin)['meta']['digest'])" 2>/dev/null; }
           live=$(curl -fsSL "${BASE_URL}/data/state.json?t=$(date +%s)" | digest || true)
           here=$(digest < docs/data/state.json)
-          if [ "$live" != "$here" ] || [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+          code=$(git ls-files -z docs | grep -zv '^docs/data/' | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
+          echo "${code}" > docs/build.txt
+          live_code=$(curl -fsSL "${BASE_URL}/build.txt?t=$(date +%s)" 2>/dev/null | tr -d '[:space:]' || true)
+          echo "Codigo de la web: aqui ${code}, publicado ${live_code:-ninguno}"
+          if [ "$live" != "$here" ] || [ "$live_code" != "$code" ] || [ "${GITHUB_EVENT_NAME}" = "push" ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
