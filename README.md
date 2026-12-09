@@ -2,7 +2,7 @@
 
 Web para seguir nuestro reto de soloQ en League of Legends: clasificación, LP subidos desde el inicio, evolución del rango, premios, últimas partidas y una ficha por jugador. Gana quien esté más alto cuando acabe el reto.
 
-Los datos salen de la API de Riot cada 20 minutos con una GitHub Action, y la web se publica gratis en GitHub Pages. No hace falta tener ningún PC encendido.
+Los datos salen de la API de Riot con una GitHub Action (cada 20 minutos, y cada 2-3 mientras alguien juega soloQ), y la web se publica gratis en GitHub Pages. No hace falta tener ningún PC encendido.
 
 **Web:** https://pablotenorio6.github.io/soloq-challenge/ · **Demo con datos inventados:** https://pablotenorio6.github.io/soloq-challenge/?demo
 
@@ -11,7 +11,7 @@ config.json             quién juega y las fechas del reto
 scripts/update.py       consulta la API de Riot y escribe docs/data/state.json
 scripts/demo_data.py    genera docs/data/demo.json (datos inventados para la demo)
 docs/                   la web (HTML, CSS y JS sin dependencias)
-.github/workflows/      la Action que actualiza y publica cada 20 minutos
+.github/workflows/      la Action que actualiza y publica (cada 20 min, o cada 2-3 si alguien juega)
 ```
 
 Y lo que se añadió después (web v2):
@@ -41,7 +41,7 @@ Todo enlaza: cada nombre lleva a la ficha del jugador, cada partida a su página
 
 ## De dónde salen los datos
 
-En cada pasada (cada 20 minutos), `scripts/update.py`:
+En cada pasada (cada 20 minutos, o cada 2-3 mientras alguien juega), `scripts/update.py`:
 
 1. Lee el rango y las partidas de cada jugador, como siempre, y escribe `docs/data/state.json`.
 2. Descarga cada partida del reto entera y su línea de tiempo (hasta 20 por pasada, para no pasarse del límite de Riot) en `docs/data/matches/<id>.json` y `docs/data/timelines/<id>.json`. No se guarda el PUUID.
@@ -89,6 +89,8 @@ El cierre, los jugadores y las categorías están en `docs/data/pickem.json`. La
 ### Cómo se actualiza sola
 
 La programación de GitHub (cron) se retrasa o se salta muchas veces, sobre todo en repos nuevos, así que no se depende de ella. Cada ejecución lanzada a mano o por el cron acaba con un job `next` que usa el entorno `espera`: GitHub lo deja esperando 20 minutos (sin gastar máquina) y después ese job vuelve a lanzar el workflow. Así se encadenan solas. Si hay dos cadenas a la vez, solo sigue la más nueva.
+
+**Cadencia rápida**: si al acabar una pasada alguien está en una partida de soloQ, o acaba de terminar una que Riot aún no da en su historial (se espera hasta 30 min), `update.py` deja `cadence=fast` (también en `state.json` → `meta.cadence` y `meta.awaiting`) y en lugar de `next` corre `next-fast`: espera 90 s en la propia máquina de Actions (gratis en un repo público, sin entorno ni ajustes) y lanza la siguiente pasada. Una partida sale en la web unos 3-5 minutos después de acabar. Son ~30 peticiones a Riot por pasada: unas 20 cada 2 minutos, lejos del límite de 100 de la clave. La web abierta pide datos nuevos cada minuto mientras dura la cadencia rápida (cada 5 si no).
 
 Los push también actualizan la web, pero no abren cadena. Para forzar una actualización, o rearrancar la cadena si alguna vez se corta, usa **Actions → Actualizar reto → Run workflow**.
 

@@ -573,7 +573,7 @@ function update(root) {
   const empty = !v.players.length;
   root.querySelectorAll('.block').forEach((el, i) => { if (i > 0) el.hidden = empty; });
   if (empty) {
-    $('#race').innerHTML = '<p class="empty">Aún no hay datos. Añade los Riot ID en <code>config.json</code> y espera a la primera actualización (cada 20 minutos) o lánzala a mano desde la pestaña Actions de GitHub. <a href="?demo">Ver cómo queda con datos de ejemplo</a></p>';
+    $('#race').innerHTML = '<p class="empty">Aún no hay datos. Añade los Riot ID en <code>config.json</code> y espera a la primera actualización (cada 20 minutos, o cada pocos si alguien juega) o lánzala a mano desde la pestaña Actions de GitHub. <a href="?demo">Ver cómo queda con datos de ejemplo</a></p>';
     return;
   }
   loadStats().then(s => {
