@@ -478,7 +478,7 @@ function renderBeef(stats, key) {
   }).filter(Boolean).sort((a, b) => a.i - b.i || a.n - b.n);
   const placesHtml = places.length ? `<details class="lb-all"><summary>Su puesto en las ${places.length} etiquetas</summary>
       <ol class="pl-places">${places.map(x => `<li class="${x.own ? 'own' : ''}"><span class="lb-pos">${x.i + 1}.º<small>/${x.n}</small></span><span aria-hidden="true">${x.lb.emoji}</span>
-        <span><b>${esc(x.lb.name)}</b>${x.own ? ' 🏷️' : ''}<small>${esc((x.lb.rank || x.lb.why)(x.v))}</small></span></li>`).join('')}</ol>
+        <span><a class="pl-lb" href="#/comparar?etiqueta=${esc(x.lb.id)}"><b>${esc(x.lb.name)}</b></a>${x.own ? ' 🏷️' : ''}<small>${esc((x.lb.rank || x.lb.why)(x.v))}</small></span></li>`).join('')}</ol>
       <p class="hint">🏷️ = la lleva. Toda la clasificación de cada una, en <a href="#/comparar">Comparar</a>.</p></details>` : '';
   // Their best game in each record, marked when it is also the record of the challenge.
   const keys = Object.keys(stats.players || {});
@@ -493,7 +493,7 @@ function renderBeef(stats, key) {
       <span><small>${esc(rc.l)}${isTop ? ' · récord del reto' : ''}</small><b>${esc(rc.f(x.v))}</b> <small>${esc(champName(x.p.champion))} · ${esc(fmtRecDay.format(x.r.end + shift))}</small></span></a></li>`;
   }).join('');
   const recHtml = recItems ? `<h3 class="cmp-sub pl-sub">Sus récords</h3><ul class="pl-recs">${recItems}</ul>` : '';
-  box.innerHTML = `${labels.length ? `<ul class="beef-labels">${labels.map(g => `<li><span aria-hidden="true">${g.label.emoji}</span><span><b>${esc(g.label.name)}</b><small>${esc(g.label.why(g.value))}</small></span></li>`).join('')}</ul>` : ''}
+  box.innerHTML = `${labels.length ? `<ul class="beef-labels">${labels.map(g => `<li><span aria-hidden="true">${g.label.emoji}</span><span><a class="pl-lb" href="#/comparar?etiqueta=${esc(g.label.id)}"><b>${esc(g.label.name)}</b></a><small>${esc(g.label.why(g.value))}</small></span></li>`).join('')}</ul>` : ''}
     ${placesHtml}
     ${duels ? `<h3 class="cmp-sub pl-sub">Contra cada uno</h3><ul class="beef-duels">${duels}</ul><p class="hint">Estadísticas que gana y pierde contra cada uno, y cómo les va cuando coinciden (toca para ver el cara a cara completo).</p>` : ''}
     ${recHtml}`;

@@ -605,7 +605,7 @@ function renderLabels(v) {
     const mine = got.filter(g => g.key === k);
     if (!mine.length) return '';
     return `<div class="hl-row" style="--c:${p.color}">${playerLink(p, `${avatar(p)}<b>${esc(p.name)}</b>`, 'hl-who')}
-      <ul>${mine.map(g => `<li><a href="#/comparar" title="${esc(g.label.why(g.value))}"><span aria-hidden="true">${g.label.emoji}</span> ${esc(g.label.name)}</a></li>`).join('')}</ul></div>`;
+      <ul>${mine.map(g => `<li><a href="#/comparar?etiqueta=${esc(g.label.id)}" title="${esc(g.label.why(g.value))}"><span aria-hidden="true">${g.label.emoji}</span> ${esc(g.label.name)}</a></li>`).join('')}</ul></div>`;
   }).join('') + '<p class="more"><a class="btn-link" href="#/comparar">Ver todas las etiquetas y la clasificación de cada una</a></p>';
 }
 
