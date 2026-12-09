@@ -13,9 +13,9 @@
   "clips": 0,
   "cadence": "fast",
   "awaiting": [],
-  "digest": "b43cb955b6c90e6770f2837ffa6fa78f0f37fa3f3450b1cedad17186a0922a09",
-  "updatedAt": "2026-12-09T18:46:56Z",
-  "checkedAt": "2026-12-09T18:46:56Z"
+  "digest": "5fea05456e5d883477f1c11741c939a76b8a81f643734a11142da2fce08225b9",
+  "updatedAt": "2026-12-09T18:49:28Z",
+  "checkedAt": "2026-12-09T18:49:28Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -33,9 +33,9 @@
    "level": 33,
    "rank": {
     "tier": "GOLD",
-    "division": "IV",
-    "lp": 87,
-    "wins": 19,
+    "division": "III",
+    "lp": 17,
+    "wins": 20,
     "losses": 7,
     "hotStreak": false
    },
@@ -215,6 +215,14 @@
      "division": "IV",
      "lp": 87,
      "wins": 19,
+     "losses": 7
+    },
+    {
+     "t": "2026-12-09T18:49:28Z",
+     "tier": "GOLD",
+     "division": "III",
+     "lp": 17,
+     "wins": 20,
      "losses": 7
     }
    ],
@@ -2342,9 +2350,9 @@
    "rank": {
     "tier": "SILVER",
     "division": "III",
-    "lp": 97,
+    "lp": 87,
     "wins": 4,
-    "losses": 2,
+    "losses": 3,
     "hotStreak": false
    },
    "startRank": null,
@@ -2364,6 +2372,14 @@
      "lp": 97,
      "wins": 4,
      "losses": 2
+    },
+    {
+     "t": "2026-12-09T18:49:28Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 87,
+     "wins": 4,
+     "losses": 3
     }
    ],
    "frozenAt": null,
@@ -3449,8 +3465,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T18:28:40Z",
-   "gameLength": 982,
-   "seenAt": "2026-12-09T18:46:56Z"
+   "gameLength": 1132,
+   "seenAt": "2026-12-09T18:49:28Z"
   }
  ]
 }
