@@ -111,6 +111,54 @@ class BuildPlayersTest(unittest.TestCase):
         self.assertIsNone(player["error"])
 
 
+class NextCadenceTest(unittest.TestCase):
+    NOW = update.datetime(2026, 12, 9, 18, 0, tzinfo=update.timezone.utc)
+
+    @staticmethod
+    def players(n_a=3, n_b=5):
+        return [{"key": "a#1", "matches": [{}] * n_a}, {"key": "b#2", "matches": [{}] * n_b}]
+
+    @staticmethod
+    def live(*keys, solo=True):
+        return [{"key": k, "soloQ": solo} for k in keys]
+
+    def test_slow_when_nobody_plays(self):
+        self.assertEqual(update.next_cadence({}, self.players(), [], self.NOW, True), ("slow", []))
+
+    def test_fast_while_someone_is_in_soloq(self):
+        self.assertEqual(update.next_cadence({}, self.players(), self.live("a#1"), self.NOW, True)[0], "fast")
+
+    def test_flex_games_do_not_speed_up(self):
+        self.assertEqual(update.next_cadence({}, self.players(), self.live("a#1", solo=False), self.NOW, True)[0], "slow")
+
+    def test_outside_the_challenge_or_with_errors_is_slow(self):
+        self.assertEqual(update.next_cadence({}, self.players(), self.live("a#1"), self.NOW, False), ("slow", []))
+
+    def test_game_ended_but_match_not_there_yet_keeps_fast(self):
+        previous = {"live": self.live("a#1"), "players": self.players()}
+        cadence, awaiting = update.next_cadence(previous, self.players(), [], self.NOW, True)
+        self.assertEqual(cadence, "fast")
+        self.assertEqual(awaiting, [{"key": "a#1", "since": "2026-12-09T18:00:00Z", "games": 3}])
+        # next pass: still not there, still waiting (with the original time)
+        previous = {"live": [], "players": self.players(), "meta": {"awaiting": awaiting}}
+        later = self.NOW + update.timedelta(minutes=3)
+        self.assertEqual(update.next_cadence(previous, self.players(), [], later, True), ("fast", awaiting))
+        # the match arrives: back to slow
+        self.assertEqual(update.next_cadence(previous, self.players(n_a=4), [], later, True), ("slow", []))
+
+    def test_match_already_downloaded_in_the_same_pass(self):
+        previous = {"live": self.live("a#1"), "players": self.players()}
+        self.assertEqual(update.next_cadence(previous, self.players(n_a=4), [], self.NOW, True), ("slow", []))
+
+    def test_gives_up_after_the_limit(self):
+        previous = {"players": self.players(), "meta": {"awaiting": [{"key": "a#1", "since": "2026-12-09T17:00:00Z", "games": 3}]}}
+        self.assertEqual(update.next_cadence(previous, self.players(), [], self.NOW, True), ("slow", []))
+
+    def test_bad_awaiting_entries_are_ignored(self):
+        previous = {"players": self.players(), "meta": {"awaiting": [{"key": "a#1"}, "x", {"key": "zz#9", "since": "2026-12-09T17:59:00Z"}]}}
+        self.assertEqual(update.next_cadence(previous, self.players(), [], self.NOW, True), ("slow", []))
+
+
 class ClientReexportTest(unittest.TestCase):
     def test_update_still_exposes_the_client(self):
         from soloq import riot
