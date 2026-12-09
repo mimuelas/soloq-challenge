@@ -13,9 +13,9 @@
   "clips": 0,
   "cadence": "fast",
   "awaiting": [],
-  "digest": "a463b5cd3a02162fdc1755341e402b8b13136c7b3fa27e1dd3797cf3ee1671bb",
-  "updatedAt": "2026-12-09T18:05:57Z",
-  "checkedAt": "2026-12-09T18:05:57Z"
+  "digest": "d3442b73c840a9c2eafbf6c7232fcd52d8064234e0bc68d9a1e74b37bd31a8ae",
+  "updatedAt": "2026-12-09T18:08:34Z",
+  "checkedAt": "2026-12-09T18:08:34Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -2430,8 +2430,8 @@
    "rank": {
     "tier": "SILVER",
     "division": "II",
-    "lp": 65,
-    "wins": 18,
+    "lp": 95,
+    "wins": 19,
     "losses": 15,
     "hotStreak": false
    },
@@ -2675,6 +2675,14 @@
      "division": "II",
      "lp": 65,
      "wins": 18,
+     "losses": 15
+    },
+    {
+     "t": "2026-12-09T18:08:34Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 95,
+     "wins": 19,
      "losses": 15
     }
    ],
@@ -3338,8 +3346,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T17:53:01Z",
-   "gameLength": 661,
-   "seenAt": "2026-12-09T18:05:57Z"
+   "gameLength": 813,
+   "seenAt": "2026-12-09T18:08:34Z"
   },
   {
    "key": "hectras#euw",
@@ -3347,8 +3355,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T18:02:13Z",
-   "gameLength": 111,
-   "seenAt": "2026-12-09T18:05:57Z"
+   "gameLength": 263,
+   "seenAt": "2026-12-09T18:08:34Z"
   },
   {
    "key": "noahscissors#6673",
@@ -3356,8 +3364,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T17:54:43Z",
-   "gameLength": 562,
-   "seenAt": "2026-12-09T18:05:57Z"
+   "gameLength": 714,
+   "seenAt": "2026-12-09T18:08:34Z"
   },
   {
    "key": "joinjesus#4825",
@@ -3365,8 +3373,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T17:34:16Z",
-   "gameLength": 1791,
-   "seenAt": "2026-12-09T18:05:57Z"
+   "gameLength": 1943,
+   "seenAt": "2026-12-09T18:08:34Z"
   }
  ]
 }
