@@ -48,7 +48,16 @@
         "reveal": "nebulosa#demo",
         "flop": "garbanzo#demo"
       },
-      "quote": "Garbanzo último y le saco 2.000 LP"
+      "quote": "Garbanzo último y le saco 2.000 LP",
+      "spicy": {
+        "ghost": "nebulosa#demo",
+        "donor": "torpedo#demo",
+        "blackday": "pistacho#demo",
+        "shame": "kaiser#demo"
+      },
+      "tier": "GOLD",
+      "joker": "flop",
+      "quoteTo": "garbanzo#demo"
     },
     {
       "label": "Torpedo",
@@ -73,7 +82,15 @@
         "reveal": "kaiser#demo",
         "flop": "torpedo#demo"
       },
-      "quote": "Este reto lo gano con los ojos cerrados"
+      "quote": "Este reto lo gano con los ojos cerrados",
+      "spicy": {
+        "ghost": "kaiser#demo",
+        "donor": "nebulosa#demo",
+        "blackday": "garbanzo#demo",
+        "shame": "kaiser#demo"
+      },
+      "tier": "PLATINUM",
+      "joker": "lp"
     },
     {
       "label": "Nebulosa",
@@ -122,7 +139,16 @@
         "reveal": "torpedo#demo",
         "flop": "nebulosa#demo"
       },
-      "quote": "Kaiser es un KDA player"
+      "quote": "Kaiser es un KDA player",
+      "spicy": {
+        "ghost": "garbanzo#demo",
+        "donor": "pistacho#demo",
+        "blackday": "kaiser#demo",
+        "shame": "garbanzo#demo"
+      },
+      "tier": "GOLD",
+      "joker": "dpm",
+      "quoteTo": "kaiser#demo"
     },
     {
       "label": "Garbanzo",
@@ -146,7 +172,15 @@
         "tilt": "garbanzo#demo",
         "reveal": "torpedo#demo",
         "flop": "kaiser#demo"
-      }
+      },
+      "spicy": {
+        "ghost": "garbanzo#demo",
+        "donor": "kaiser#demo",
+        "blackday": "garbanzo#demo",
+        "shame": "garbanzo#demo"
+      },
+      "tier": "DIAMOND",
+      "joker": "lp"
     },
     {
       "label": "Lucía",
@@ -171,7 +205,15 @@
         "reveal": "garbanzo#demo",
         "flop": "kaiser#demo"
       },
-      "quote": "Garbanzo último y le saco 2.000 LP"
+      "quote": "Garbanzo último y le saco 2.000 LP",
+      "spicy": {
+        "ghost": "torpedo#demo",
+        "donor": "kaiser#demo",
+        "blackday": "garbanzo#demo",
+        "shame": "torpedo#demo"
+      },
+      "tier": "EMERALD",
+      "joker": "tilt"
     },
     {
       "label": "Dani",
@@ -236,6 +278,36 @@
       "metric": "fall",
       "label": "Decepción",
       "hint": "Quien más puestos baja desde el cierre del pickem"
+    }
+  ],
+  "spicy": [
+    {
+      "id": "ghost",
+      "metric": "fewGames",
+      "emoji": "👻",
+      "label": "El desaparecido",
+      "hint": "Quien menos partidas juega en todo el reto"
+    },
+    {
+      "id": "donor",
+      "metric": "maxDeaths",
+      "emoji": "💀",
+      "label": "Donante oficial",
+      "hint": "Más muertes en una sola partida"
+    },
+    {
+      "id": "blackday",
+      "metric": "lossDay",
+      "emoji": "🌑",
+      "label": "El día negro",
+      "hint": "Más derrotas en un mismo día"
+    },
+    {
+      "id": "shame",
+      "metric": "worstGame",
+      "emoji": "🤡",
+      "label": "La partida de la vergüenza",
+      "hint": "La peor nota de una partida en todo el reto"
     }
   ]
 }
