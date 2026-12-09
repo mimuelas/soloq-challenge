@@ -198,7 +198,8 @@ function shell(p) {
       <a class="award-link" href="#/nota">Cómo se calcula la nota</a></div>
       <div id="pl-score"></div></section>
     <section class="block" aria-labelledby="pl-games-h"><div class="block-head"><h2 id="pl-games-h">Sus partidas</h2>
-      <a class="award-link" href="#/partidas?jugador=${encodeURIComponent(String(p.key || '').toLowerCase())}">Con filtros, fechas y orden en el historial</a></div>
+      <a class="award-link" href="#/partidas?jugador=${encodeURIComponent(String(p.key || '').toLowerCase())}">Con filtros, fechas y orden en el historial</a>
+      <a class="award-link" href="#/clips?jugador=${encodeURIComponent(String(p.key || '').toLowerCase())}">Sus clips</a></div>
       <ol id="pl-games" class="recent"></ol><p class="more" id="pl-more"></p></section>`;
 }
 

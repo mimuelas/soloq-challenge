@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from soloq import derive, ingest, live as live_games, store  # noqa: E402
+from soloq import clips as clip_form, derive, ingest, live as live_games, store  # noqa: E402
 from soloq.riot import (MIN_INTERVAL, SERVERS, USER_AGENT, KeyProblem, RiotClient,  # noqa: E402,F401
                         log)
 
@@ -342,6 +342,19 @@ def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Pat
     except Exception as e:  # noqa: BLE001 - stats must not stop the state update
         log(f"Derived: error ({e})")
 
+    # Clips from the Google Form (config.json -> clipsCsv); never calls Riot.
+    clip_count = (previous.get("meta") or {}).get("clips")
+    try:
+        result = clip_form.run(config, players, data_dir)
+        files += result["files"]
+        clip_count = result["clips"]
+        for w in result["warnings"]:
+            log(w)
+        if clip_count is not None:
+            log(f"Clips: {clip_count}")
+    except Exception as e:  # noqa: BLE001 - the form must not stop the state update
+        log(f"Clips: error ({e})")
+
     prev_meta = previous.get("meta", {})
     state = {
         "meta": {
@@ -350,12 +363,14 @@ def run(config: dict, previous: dict, api_key: str, now: datetime, data_dir: Pat
             "ddragonVersion": (ddragon or ddragon_version)(prev_meta.get("ddragonVersion")),
             "demo": False,
             "matchFiles": match_files_summary(data_dir, challenge_match_ids(players)),
+            "clips": clip_count,
         },
         "challenge": {
             "name": config.get("name") or "SoloQ Challenge",
             "server": server,
             "start": iso(start),
             "end": iso(end),
+            "clipsForm": str(config.get("clipsForm") or "") or None,
         },
         "players": players,
         "live": live,

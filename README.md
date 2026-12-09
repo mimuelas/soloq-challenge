@@ -34,6 +34,7 @@ tests/                  tests del recolector, los cálculos y el pickem
 | `#/partida/<id>` | Una partida: resumen de los dos equipos, estadísticas, gráficas y reproductor de la partida en el minimapa. |
 | `#/jugador/<clave>` | Ficha de un jugador: todas sus estadísticas comparadas con el grupo, por campeón y por rol, mapa de dónde mata y dónde muere, tendencias y nota de cada partida. |
 | `#/comparar` | Los seis frente a frente: etiquetas graciosas sacadas de los números, medias por partida con el mejor y el peor de cada fila, y una estadística partida a partida para los seis (`?stat=dpm`, se puede compartir). |
+| `#/clips` | Clips del grupo: vídeos de Medal, YouTube, Twitch, TikTok o Streamable que cada uno da de alta con el formulario de Google (`config.json` → `clipsForm`); la respuesta se lee de la hoja publicada como CSV (`clipsCsv`) en cada pasada. Filtro por jugador (`?jugador=…`); en la ficha, «Sus clips». Para quitar uno: borrar su fila en la hoja o escribir algo en una columna «Oculto». |
 | `#/pickem` | Apuestas del reto: orden final, último, nueve categorías entre los seis, cuatro picantes (el desaparecido, donante oficial, el día negro, la partida de la vergüenza), la liga a la que llega el ganador, un comodín de doble o nada y una frase de beef dirigida a quien quieras (sale en el muro del beef). |
 | `#/normas` | Normas del reto (salen de `docs/data/rules.json`). |
 | `#/nota` | Cómo se calcula la nota de cada partida (0 a 10), el MVP y el ACE. |

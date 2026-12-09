@@ -20,8 +20,9 @@ function since(ms) {
   return `${d} ${d === 1 ? 'día' : 'días'}${r ? ` y ${r} h` : ''}`;
 }
 
-// rows: stats.json rows (newest first) or null; shift: demo date shift for those rows.
-export function headlines(view, rows = null, now = Date.now(), shift = 0) {
+// rows: stats.json rows (newest first) or null; shift: demo date shift for those rows and clips;
+// clips: clips.json entries or null.
+export function headlines(view, rows = null, now = Date.now(), shift = 0, clips = null) {
   const out = [];
   const add = (kind, emoji, html, href, weight) => out.push({ kind, emoji, html, href, weight });
   const players = view.players;
@@ -108,6 +109,15 @@ export function headlines(view, rows = null, now = Date.now(), shift = 0) {
     }
     const gone = now - p.last;
     if (gone > DAY && !p.live) add('ghost', '👻', `${name(p)} no juega desde hace <b>${since(gone)}</b>. ¿Sigue vivo?`, playerHref(p), 45 + Math.min(20, gone / DAY * 5));
+  }
+  // New clips of the last 24 hours.
+  for (const c of clips || []) {
+    const at = Date.parse(c.at) + shift;
+    if (!(at >= dayAgo)) continue;
+    const who = (c.players || []).map(k => byKey.get(k)).filter(Boolean);
+    const first = who[0];
+    add('clip', '🎬', `Clip nuevo${who.length ? ` de ${who.map(name).join(', ')}` : ''}: <b>«${esc(c.title || 'sin título')}»</b>${c.by ? ` (lo sube ${esc(c.by)})` : ''}.`,
+      first ? `#/clips?jugador=${encodeURIComponent(String(first.key).toLowerCase())}` : '#/clips', 63);
   }
   return out.sort((a, b) => b.weight - a.weight);
 }

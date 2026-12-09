@@ -14,6 +14,7 @@ import {
 import { loadStats } from './matches.js';
 import { liveLine, liveChip } from './live.js';
 import { headlines } from './news.js';
+import { fetchClips } from './clips.js';
 
 const SKELETON = `
     <section class="block" aria-labelledby="race-h">
@@ -76,6 +77,7 @@ const AWARD_ORDER = ['Ascensor', 'En caída libre', 'Carnicero', 'Multikill', 'I
 let awardsOpen = false; // kept while the tab is open, so «atrás» finds the list as it was
 const awardsDrawn = { box: null, sig: '' };
 let statsData = null; // stats.json, for the awards that need it (loaded after the first paint)
+let clipsData = null; // clips.json, for the headlines (only when there are clips)
 let chartWidth = 0;
 let resizeObs = null;
 
@@ -476,7 +478,7 @@ let newsOpen = false;
 function renderNews(v) {
   const list = $('#news');
   if (!list) return;
-  const all = headlines(v, statsData?.rows || null, Date.now(), DEMO ? store.demoShift : 0);
+  const all = headlines(v, statsData?.rows || null, Date.now(), DEMO ? store.demoShift : 0, clipsData);
   // At most two headlines of the same kind (face to face, multikills), so the list stays varied.
   const seen = new Map();
   const items = all.filter(h => { const n = (seen.get(h.kind) || 0) + 1; seen.set(h.kind, n); return n <= 2; });
@@ -564,6 +566,7 @@ function update(root) {
     statsData = s;
     if (store.view && document.getElementById('awards')) { renderAwards(store.view); renderNews(store.view); }
   }).catch(() => { /* the awards that need stats.json are left out */ });
+  fetchClips().then(c => { if (JSON.stringify(c) !== JSON.stringify(clipsData)) { clipsData = c; if (document.getElementById('news')) renderNews(store.view); } }).catch(() => {});
   renderRace(v);
   renderBoard(v);
   renderChart(v);
