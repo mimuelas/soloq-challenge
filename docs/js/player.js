@@ -10,7 +10,7 @@ import { TZ } from './stats.js';
 import { loadStats } from './matches.js';
 import { lineChart } from './charts.js';
 import { minimapSvg } from './minimap.js';
-import { assignLabels, duelOf, labelPlayers, labelRanking, LABELS, RECORDS, recordsOf } from './compare.js';
+import { assignLabels, duelOf, labelPlayers, labelRanking, LABELS, RECORDS, recordsOf, tablistHtml, showPanel, tabKey } from './compare.js';
 
 /* ---------- format ---------- */
 const dec = (x, n = 1) => (x == null ? '—' : Number(x).toFixed(n).replace('.', ','));
@@ -188,37 +188,67 @@ function trendRow(r, color) {
 }
 
 /* ---------- page state ---------- */
-const st = { key: null, drawn: null, stats: null, error: null, layer: 'deaths', sort: { champions: ['games', -1], roles: ['games', -1] }, chart: null, shown: 10 };
+const st = { key: null, panel: 'perfil', drawn: null, stats: null, error: null, layer: 'deaths', sort: { champions: ['games', -1], roles: ['games', -1] }, chart: null, scoreArgs: null, shown: 10 };
 const GAMES_PAGE = 10;
 
+// The page under the header: one tab at a time (the one shown goes in the link, ?seccion=<id>).
+export const PL_SECTIONS = [
+  { id: 'perfil', l: 'Perfil y beef' },
+  { id: 'estadisticas', l: 'Estadísticas' },
+  { id: 'campeones', l: 'Campeones y roles' },
+  { id: 'mapa', l: 'Mapa' },
+  { id: 'tendencias', l: 'Tendencias' },
+  { id: 'partidas', l: 'Nota y partidas' },
+];
+const plSection = q => { const id = q?.get('seccion'); return PL_SECTIONS.some(x => x.id === id) ? id : 'perfil'; };
+
 function shell(p) {
+  const key = encodeURIComponent(String(p.key || '').toLowerCase());
+  const panel = (id, html) => `<div class="cmp-panel pl-panel" role="tabpanel" id="pl-p-${id}" aria-labelledby="pl-t-${id}"${id === st.panel ? '' : ' hidden'}>${html}</div>`;
   return `<section class="block pl-head" aria-labelledby="player-h">
       <nav class="pl-nav" aria-label="Fichas de los jugadores"><a class="mh-back" href="#/">Volver a la portada</a><div id="pl-roster"></div></nav>
       <div id="pl-top"></div>
+      <div id="pl-wait">${loadingHtml('Cargando estadísticas…', 4)}</div>
     </section>
-    <section class="block" aria-labelledby="pl-beef-h" id="pl-beef-block" hidden><div class="block-head"><h2 id="pl-beef-h">Su perfil y su beef</h2>
-      <p class="hint">Sus etiquetas frente al grupo y cómo queda contra cada uno de los otros, estadística a estadística.</p></div>
-      <div id="pl-beef"></div></section>
-    <section class="block" aria-labelledby="pl-stats-h"><div class="block-head"><h2 id="pl-stats-h">Estadísticas</h2>
-      <p class="hint">Media por partida en el reto, sin remakes. Debajo, la del grupo: <span class="up">▲</span> mejor que el grupo, <span class="down">▼</span> peor.</p></div>
-      <div id="pl-stats" class="pl-groups">${loadingHtml('Cargando estadísticas…', 4)}</div></section>
-    <section class="block" aria-labelledby="pl-champs-h"><div class="block-head"><h2 id="pl-champs-h">Por campeón</h2><p class="hint">Toca una columna para ordenar.</p></div>
-      <div id="pl-champs"></div></section>
-    <section class="block" aria-labelledby="pl-roles-h"><div class="block-head"><h2 id="pl-roles-h">Por rol</h2></div>
-      <div id="pl-roles"></div></section>
-    <section class="block" aria-labelledby="pl-map-h"><div class="block-head"><h2 id="pl-map-h">Dónde mata y dónde muere</h2>
-      <p class="hint">Todas sus partidas del reto con línea de tiempo, en casillas de la Grieta: cuanto más intensa, más veces.</p></div>
-      <div id="pl-map"></div></section>
-    <section class="block" aria-labelledby="pl-trends-h"><div class="block-head"><h2 id="pl-trends-h">Tendencias</h2>
-      <p class="hint">Porcentaje de victorias. La marca fina de cada barra es el del grupo en lo mismo.</p></div>
-      <div id="pl-trends"></div></section>
-    <section class="block" aria-labelledby="pl-score-h"><div class="block-head"><h2 id="pl-score-h">Nota de partida</h2>
-      <a class="award-link" href="#/nota">Cómo se calcula la nota</a></div>
-      <div id="pl-score"></div></section>
-    <section class="block" aria-labelledby="pl-games-h"><div class="block-head"><h2 id="pl-games-h">Sus partidas</h2>
-      <a class="award-link" href="#/partidas?jugador=${encodeURIComponent(String(p.key || '').toLowerCase())}">Con filtros, fechas y orden en el historial</a>
-      <a class="award-link" href="#/clips?jugador=${encodeURIComponent(String(p.key || '').toLowerCase())}">Sus clips</a></div>
-      <ol id="pl-games" class="recent"></ol><p class="more" id="pl-more"></p></section>`;
+    <section class="block pl-body" id="pl-body" aria-label="${esc(`Ficha de ${p.name}`)}" hidden>
+      ${tablistHtml('pl', `Secciones de la ficha de ${p.name}`, PL_SECTIONS, st.panel)}
+      ${panel('perfil', `<p class="hint cmp-lead">Sus etiquetas frente al grupo y cómo queda contra cada uno de los otros, estadística a estadística.</p>
+        <div id="pl-beef"></div>`)}
+      ${panel('estadisticas', `<p class="hint cmp-lead">Media por partida en el reto, sin remakes. Debajo, la del grupo: <span class="up">▲</span> mejor que el grupo, <span class="down">▼</span> peor.</p>
+        <div id="pl-stats" class="pl-groups"></div>`)}
+      ${panel('campeones', `<div class="pl-part-head"><h3 class="cmp-sub">Por campeón</h3><p class="hint">Toca una columna para ordenar.</p></div>
+        <div id="pl-champs"></div>
+        <div class="pl-part-head"><h3 class="cmp-sub">Por rol</h3></div>
+        <div id="pl-roles"></div>`)}
+      ${panel('mapa', `<p class="hint cmp-lead">Dónde mata y dónde muere: todas sus partidas del reto con línea de tiempo, en casillas de la Grieta. Cuanto más intensa, más veces.</p>
+        <div id="pl-map"></div>`)}
+      ${panel('tendencias', `<p class="hint cmp-lead">Porcentaje de victorias. La marca fina de cada barra es el del grupo en lo mismo.</p>
+        <div id="pl-trends"></div>`)}
+      ${panel('partidas', `<div class="pl-part-head"><h3 class="cmp-sub">Nota de partida</h3><a class="award-link" href="#/nota">Cómo se calcula la nota</a></div>
+        <div id="pl-score"></div>
+        <div class="pl-part-head"><h3 class="cmp-sub">Sus partidas</h3>
+          <a class="award-link" href="#/partidas?jugador=${key}">Con filtros, fechas y orden en el historial</a>
+          <a class="award-link" href="#/clips?jugador=${key}">Sus clips</a></div>
+        <ol id="pl-games" class="recent"></ol><p class="more" id="pl-more"></p>`)}
+    </section>`;
+}
+
+function setPanel(root, id) {
+  if (!PL_SECTIONS.some(x => x.id === id)) return;
+  st.panel = id;
+  history.replaceState(history.state, '', `${location.hash.split('?')[0]}${id === 'perfil' ? '' : `?seccion=${id}`}`);
+  rosterPanel(root);
+  showPanel(root, 'pl', id);
+  // the score chart draws once its box has a width
+  if (id === 'partidas' && st.scoreArgs) renderScore(...st.scoreArgs);
+}
+
+// The other players' links keep the tab on screen: from someone's stats to the next one's.
+function rosterPanel(root) {
+  root.querySelectorAll('#pl-roster a[href^="#/jugador/"]').forEach(a => {
+    const href = a.getAttribute('href').split('?')[0];
+    a.setAttribute('href', st.panel === 'perfil' ? href : `${href}?seccion=${st.panel}`);
+  });
 }
 
 /* ---------- header ---------- */
@@ -385,6 +415,9 @@ function renderScore(games, p, s) {
   const box = document.getElementById('pl-score');
   if (!box) return;
   if (st.chart) { st.chart.destroy(); st.chart = null; }
+  st.scoreArgs = [games, p, s];
+  // drawn when its tab is shown (a hidden box has no width to draw to)
+  if (box.closest('[role="tabpanel"]')?.hidden) return;
   const { scored, pts, avg } = scoreSeries(games);
   if (!pts.length) { box.innerHTML = '<p class="empty">La nota aparece con la primera partida guardada.</p>'; return; }
   const g = s.global || {};
@@ -453,13 +486,11 @@ const fmtRecDay = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'sho
 
 /* ---------- su perfil y su beef (labels and duels from the compare page) ---------- */
 function renderBeef(stats, key) {
-  const block = document.getElementById('pl-beef-block');
   const box = document.getElementById('pl-beef');
-  if (!block || !box) return;
+  if (!box) return;
   const labels = assignLabels(labelPlayers(stats)).filter(x => x.key === key);
   const others = (store.view?.order || []).filter(o => String(o.key || '').toLowerCase() !== key && stats.players?.[String(o.key || '').toLowerCase()]);
-  if (!labels.length && !others.length) { block.hidden = true; return; }
-  block.hidden = false;
+  if (!labels.length && !others.length) { box.innerHTML = '<p class="empty">Las etiquetas y el cara a cara salen cuando haya partidas guardadas de al menos dos del reto.</p>'; return; }
   const duels = others.map(o => {
     const ok = String(o.key || '').toLowerCase();
     const d = duelOf(stats, key, ok);
@@ -531,24 +562,26 @@ function render(root, params, full = true) {
   const shift = DEMO ? store.demoShift : 0;
   const roster = root.querySelector('#pl-roster');
   const rosterNow = rosterHtml(v, key, true);
-  if (st.rosterEl !== roster || st.roster !== rosterNow) { roster.innerHTML = rosterNow; st.rosterEl = roster; st.roster = rosterNow; }
+  if (st.rosterEl !== roster || st.roster !== rosterNow) { roster.innerHTML = rosterNow; st.rosterEl = roster; st.roster = rosterNow; rosterPanel(root); }
   const top = root.querySelector('#pl-top');
+  const body = root.querySelector('#pl-body'), wait = root.querySelector('#pl-wait');
+  // Until stats.json is here (or when it has nothing of this player) the tabs wait hidden and
+  // the header says why.
+  const waiting = html => { body.hidden = true; paint(wait, html); };
   if (!stats && st.error?.code === NO_MATCH_DATA) {
     // nothing downloaded yet: the header and the card from state.json, plus the notice
-    root.querySelectorAll('.block:not(.pl-head)').forEach(el => { el.hidden = true; });
-    paint(top, `${topHtml(p, s, shift)}${playerCard(p)}<p class="empty">${esc(st.error.message)} Entonces salen aquí sus estadísticas a fondo.</p>`);
+    paint(top, `${topHtml(p, s, shift)}${playerCard(p)}`);
+    waiting(`<p class="empty">${esc(st.error.message)} Entonces salen aquí sus estadísticas a fondo.</p>`);
     return;
   }
   if (stats && !s) {
-    root.querySelectorAll('.block:not(.pl-head)').forEach(el => { el.hidden = true; });
-    paint(top, `${topHtml(p, s, shift)}<p class="empty">Aún no hay partidas guardadas de este jugador: sus estadísticas aparecen con la primera.</p>`);
+    paint(top, topHtml(p, s, shift));
+    waiting('<p class="empty">Aún no hay partidas guardadas de este jugador: sus estadísticas aparecen con la primera.</p>');
     return;
   }
   paint(top, topHtml(p, s, shift));
   if (!stats) {
-    // loading or failed: the stats block says so; the sections that need stats.json wait hidden
-    root.querySelectorAll('.block:not(.pl-head)').forEach(el => { el.hidden = !el.querySelector('#pl-stats'); });
-    paint(root.querySelector('#pl-stats'), st.error ? `<p class="empty">No se pudo leer stats.json (${esc(st.error.message)}).</p>` : loadingHtml('Cargando estadísticas…', 4));
+    waiting(st.error ? `<p class="empty">No se pudo leer stats.json (${esc(st.error.message)}).</p>` : loadingHtml('Cargando estadísticas…', 4));
     return;
   }
   if (!full && st.drawn === stats) {
@@ -560,7 +593,8 @@ function render(root, params, full = true) {
     return;
   }
   st.drawn = stats;
-  root.querySelectorAll('.block').forEach(el => { el.hidden = false; });
+  paint(wait, '');
+  body.hidden = false;
   rowIndex = new Map((stats.rows || []).map(r => [r.id, r]));
   const group = stats.group || {};
   paint(root.querySelector('#pl-stats'), groupsHtml(s.global || {}, group.global));
@@ -574,7 +608,15 @@ function render(root, params, full = true) {
 }
 
 let lastRoot = null, lastParams = null;
+function onKey(e) {
+  if (lastRoot && e.target.closest?.('.pl-body > [role="tablist"]')) tabKey(e, id => setPanel(lastRoot, id));
+}
 function onClick(e) {
+  const tab = e.target.closest('.pl-body > [role="tablist"] [role="tab"]');
+  if (tab && lastRoot) {
+    if (tab.dataset.panel !== st.panel) setPanel(lastRoot, tab.dataset.panel);
+    return;
+  }
   const layer = e.target.closest('[data-layer]');
   if (layer && LAYERS[layer.dataset.layer]) {
     st.layer = layer.dataset.layer;
@@ -599,7 +641,9 @@ export const playerPage = {
   mount(root, params) {
     lastRoot = root; lastParams = params;
     st.key = null;
+    st.panel = plSection(params.query);
     root.addEventListener('click', onClick);
+    root.addEventListener('keydown', onKey);
     render(root, params);
     loadStats().then(s => { st.stats = s; st.error = null; }).catch(e => { st.error = e; })
       .finally(() => { if (lastRoot === root && lastParams === params) render(root, params); });
@@ -619,7 +663,7 @@ export const playerPage = {
     render(root, params, false);
   },
   unmount() {
-    if (lastRoot) lastRoot.removeEventListener('click', onClick);
+    if (lastRoot) { lastRoot.removeEventListener('click', onClick); lastRoot.removeEventListener('keydown', onKey); }
     if (st.chart) { st.chart.destroy(); st.chart = null; }
     lastRoot = null; lastParams = null; st.key = null;
   },

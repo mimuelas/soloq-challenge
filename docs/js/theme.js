@@ -26,5 +26,8 @@ export function initTheme() {
     try { localStorage.setItem(KEY, next); } catch { /* private mode: the choice lasts this visit */ }
     paint(btn);
   });
-  system.addEventListener('change', () => paint(btn));
+  // Safari < 14 only has the old addListener on MediaQueryList: without it this call threw and took the page down.
+  const repaint = () => paint(btn);
+  if (system.addEventListener) system.addEventListener('change', repaint);
+  else system.addListener?.(repaint);
 }

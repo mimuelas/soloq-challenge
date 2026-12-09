@@ -23,10 +23,17 @@ function decorate() {
 }
 
 /* ---------- numbers that count up to their own text ---------- */
-// Spanish formats: 8,1 · +420 · −10 · 27.687 · 74% · 16,6 k · +480 LP. Anything else is left alone.
-const NUM = /^([+\-−]?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(\s?%|\s?k|\s[a-zA-ZáéíóúñÁÉÍÓÚÑ ]{1,12})?$/;
-function countUp(el, delay = 0, dur = 900) {
-  if (el.children.length) return;
+// Spanish formats: 8,1 · +420 · −10 · 27.687 · 74% · 16,6 k · +480 LP · 12 kills. Only a figure (with at most
+// a short unit after it) counts; any other text («Pentakill», «Top 3», a name) is left alone.
+// A count lasts at most COUNT_MS and runs once per element: two steps that reach the same figure
+// (the awards) used to start a second count from the first one's half-written number and end on it.
+const NUM = /^([+\-−]?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(\s?%|\s?k|\s(?:LP|[a-záéíóúñ]{1,10}(?: [a-záéíóúñ]{1,10})?))?$/;
+const COUNT_MS = 500;
+const counted = new WeakSet();
+function countUp(el, delay = 0, dur = COUNT_MS) {
+  dur = Math.min(dur, COUNT_MS);
+  if (el.children.length || counted.has(el)) return;
+  counted.add(el);
   const text = el.textContent;
   const m = text.trim().match(NUM);
   if (!m) return;
@@ -146,8 +153,8 @@ const STEPS = [
         { duration: 1300, delay: i * 70, easing: 'cubic-bezier(.4, 0, .2, 1)' });
     }));
   }],
-  // award values and other big figures count up when seen
-  ['awards', () => main.querySelectorAll('.award-value, .pl-tiles .stat b, .pl-swing b, .mm-total b, .pk-total'), els => countWhenSeen([...els])],
+  // big figures count up when seen (the home awards count in their own step, p-awards)
+  ['awards', () => main.querySelectorAll('.pl-tiles .stat b, .pl-swing b, .mm-total b, .pk-total'), els => countWhenSeen([...els])],
   // history: the results ticker deals its rows in (partidas group, below)
   ['mrows', () => main.querySelectorAll('.mlist > li, .recent > li'), rows => {
     if (rows[0].closest('.mlist')) historyIn(rows);
@@ -174,7 +181,8 @@ const STEPS = [
   ['clips', () => main.querySelectorAll('.clips > .clip'), cards => clipsIn(cards)],
   // player page: trend bars grow
   ['trends', () => main.querySelectorAll('.tr-bar > span, .role i span'), bars => {
-    const host = bars[0].closest('.block') || bars[0];
+    // on the player page the bars sit in a tab: they grow when that tab is first shown
+    const host = bars[0].closest('[role="tabpanel"], .block') || bars[0];
     whenSeen(host, () => bars.forEach((b, i) => grow(b, i * 20, 650)));
   }],
   // home live games, awards and head to head; the player header; the rules (portada group, below)
@@ -185,17 +193,17 @@ const STEPS = [
 const fadeIn = (el, delay, dur = 420) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, delay, easing: 'ease-out', fill: 'backwards' });
 
 // History: each day strip wipes in like a lower third, then its games deal in under it; the result
-// stripe drops down the row and the score ticks up to its value. `quick` answers a filter change.
+// plate drops into place and the score ticks up to its value. `quick` answers a filter change.
 function historyIn(items, quick = false) {
   let t = quick ? 0 : 80;
   items.slice(0, quick ? 8 : 12).forEach(li => {
     if (li.classList.contains('mday')) { wipe(li, t, quick ? 360 : 520); t += quick ? 60 : 140; return; }
     slideIn(li, t, quick ? -14 : -26, quick ? 320 : 460);
-    li.querySelectorAll('.game-stripe').forEach(s => {
+    li.querySelectorAll('.ment-res').forEach(s => {
       s.style.transformOrigin = 'center top';
-      s.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 420, delay: t + 120, easing: OUT, fill: 'backwards' });
+      s.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 380, delay: t + 120, easing: OUT, fill: 'backwards' });
     });
-    li.querySelectorAll('.ment-score .score').forEach(el => countUp(el, t + 160, quick ? 500 : 700));
+    li.querySelectorAll('.ment-score .score').forEach(el => countUp(el, t + 160, quick ? 400 : 500));
     t += quick ? 35 : 55;
   });
 }
@@ -211,7 +219,7 @@ function matchHeadIn() {
   const meta = main.querySelector('.mh-meta');
   if (meta) fadeIn(meta, 380);
   main.querySelectorAll('.mh-card').forEach((c, i) => wipe(c, 300 + i * 110, 620));
-  main.querySelectorAll('.mh-card .score').forEach((el, i) => countUp(el, 620 + i * 110, 900));
+  main.querySelectorAll('.mh-card .score').forEach((el, i) => countUp(el, 620 + i * 110, 500));
   const stars = main.querySelector('.mh-stars');
   if (stars) fadeIn(stars, 700);
   const panel = main.querySelector('#m-panel');
@@ -229,7 +237,7 @@ function sheetsIn(panel, delay = 0) {
       team.querySelectorAll('.prow:not(.prow-h)').forEach((r, i) => {
         slideIn(r, d0 + 120 + i * 60, from, 480);
         r.querySelectorAll('.hbar span').forEach(b => grow(b, d0 + 320 + i * 60, 700));
-        r.querySelectorAll('.c-score .score').forEach(el => countUp(el, d0 + 300 + i * 60, 800));
+        r.querySelectorAll('.c-score .score').forEach(el => countUp(el, d0 + 300 + i * 60, 500));
       });
     });
   });
@@ -269,8 +277,8 @@ function liveGameIn() {
   if (us) slideIn(us, 420, -24, 480);
   const b = main.querySelector('.lg-pred-bar .b');
   if (b && b.style.width) {
-    b.animate([{ width: '50%' }, { width: b.style.width }], { duration: 1200, delay: 550, easing: 'cubic-bezier(.6, 0, .2, 1)', fill: 'backwards' });
-    main.querySelectorAll('.lg-pred-bar span').forEach(s => countUp(s, 550, 1200));
+    b.animate([{ width: '50%' }, { width: b.style.width }], { duration: 700, delay: 550, easing: 'cubic-bezier(.6, 0, .2, 1)', fill: 'backwards' });
+    main.querySelectorAll('.lg-pred-bar span').forEach(s => countUp(s, 550, 500));
   }
   main.querySelectorAll('.lg-team').forEach(team => whenSeen(team, () => {
     const from = team.classList.contains('red') ? 30 : -30;
@@ -337,8 +345,13 @@ window.addEventListener('hashchange', () => {
   done = new Set();
   schedule();
 });
+// Capture phase: it runs before the page's own handler switches the tab, so a click on the tab that is
+// already open (nothing will repaint) does not leave the window open for an unrelated repaint to replay.
 main.addEventListener('click', e => {
-  if (e.target.closest('.mtabs [role="tab"]')) tabClick = performance.now();
+  const tab = e.target.closest('.mtabs [role="tab"]');
+  if (tab) tabClick = tab.getAttribute('aria-selected') === 'true' ? 0 : performance.now();
+}, true);
+main.addEventListener('click', e => {
   if (e.target.closest('#fbox .rchip, #f-clear, #f-clear2')) filterAt = performance.now();
 });
 main.addEventListener('change', e => { if (e.target.closest('#fbox')) filterAt = performance.now(); });
@@ -360,10 +373,10 @@ function labelsIn(cards) {
   });
 }
 
-// Compare tables: the best value of each row flashes purple, the «fastest lap» of a timing screen.
+// Compare tables: the best value of each row flashes in the «best» yellow, the «fastest lap» of a timing screen.
 function flashBest(t) {
   t.querySelectorAll('tbody tr').forEach((tr, i) => tr.querySelectorAll('td.best').forEach(td => td.animate([
-    { boxShadow: 'inset 0 0 0 80px var(--best)', color: '#fff' },
+    { boxShadow: 'inset 0 0 0 80px var(--best)', color: 'var(--on-best)' },
     { boxShadow: 'inset 3px 0 0 var(--best)' },
   ], { duration: 900, delay: 120 + i * 45, easing: 'ease-out', fill: 'backwards' })));
 }
@@ -444,28 +457,20 @@ main.addEventListener('click', e => {
   }
 });
 
-// Compare's segment rail lights up the section on screen (not motion: it also runs with reduced motion).
-let spyQueued = false;
-function railSpy() {
-  spyQueued = false;
-  const nav = main.querySelector('.cmp-nav');
-  if (!nav) return;
-  const links = [...nav.querySelectorAll('a[data-jump]')];
-  let cur = links[0];
-  for (const a of links) {
-    const h = main.querySelector(`#${a.dataset.jump}`);
-    if (h && h.getBoundingClientRect().top < 170) cur = a;
-  }
-  if (cur?.classList.contains('on')) return;
-  links.forEach(a => a.classList.toggle('on', a === cur));
-  if (cur && nav.scrollWidth > nav.clientWidth) {
-    const l = cur.offsetLeft - nav.offsetLeft, r = l + cur.offsetWidth;
-    if (l < nav.scrollLeft || r > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = l - 24;
-  }
+// A section tab of Compare or the player page: the new panel slides in from the side of the tab
+// picked (right when moving right along the rail) and the chart tab draws its lines. Its tables,
+// duel and heat map still light up the first time they are seen (the whenSeen steps above).
+function panelSwitchIn(panel, dir = 1) {
+  done.add('lines'); // the lines of a chart drawn by the tab are drawn here, not again by the visit's step
+  panel.animate([{ opacity: 0, transform: `translateX(${dir * 22}px)` }, { opacity: 1, transform: 'none' }],
+    { duration: 300, easing: OUT });
+  panel.querySelectorAll('.g-line').forEach((l, i) => {
+    const len = l.getAnimations().length ? 0 : l.getTotalLength?.() || 0;
+    if (len) l.animate([{ strokeDasharray: `${len} ${len}`, strokeDashoffset: len }, { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 }],
+      { duration: 800, delay: 120 + i * 50, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+  });
 }
-const spySoon = () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(railSpy); } };
-addEventListener('scroll', spySoon, { passive: true });
-new MutationObserver(spySoon).observe(main, { childList: true });
+main.addEventListener('soloq:panel', e => { const p = e.target; later(() => { if (p.isConnected && !p.hidden) panelSwitchIn(p, e.detail?.dir || 1); }); });
 
 /* ---------- portada group: home, player page, rules ---------- */
 // An intro that survives a repaint. The home page is painted once with what state.json says and again
@@ -545,7 +550,7 @@ function portadaSteps() {
       main.querySelectorAll('.form-all a').forEach((a, i) => a.animate([{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'none', opacity: 1 }],
         { duration: 260, delay: 820 + i * 22, easing: OUT, fill: 'backwards' }));
     }],
-    // player: the records light up in order when they scroll in; the challenge records last, in purple
+    // player: the records light up in order when they scroll in; the challenge records last, in the «best» yellow
     ['p-recs', () => main.querySelectorAll('.pl-recs'), ([list]) => whenSeen(list, () => {
       list.querySelectorAll('li').forEach((li, i) => wipe(li, i * 35, 420));
       list.querySelectorAll('li.rec-top a').forEach((a, i) => a.animate([{ boxShadow: 'inset 0 0 0 80px var(--best)' }, { boxShadow: 'inset 0 0 0 0 var(--best)' }],

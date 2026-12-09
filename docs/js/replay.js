@@ -336,11 +336,12 @@ export function mountReplay(box, opts) {
   const vals = {};
   box.querySelectorAll('[data-v]').forEach(el => { vals[el.dataset.v] = { el, v: el.textContent }; });
   const setText = (k, v) => { const o = vals[k]; if (o && o.v !== v) { o.v = v; o.el.textContent = v; } };
-  // A token never leaves the map: in the fountain (a corner) half of it, and the name under a
-  // challenge player's face, would be cut by the edge of the picture.
+  // A token never touches the edge of the map: in the fountain (a corner) half of it, and the name
+  // under a challenge player's face, would be cut. Edge = the outer ring (halo 23 + its stroke for a
+  // challenge player, ring 16.5 otherwise) plus a few units of air; below a challenge player, the name.
   const toks = [...box.querySelectorAll('.rp-tok')].map(el => {
-    const me = el.classList.contains('me'), edge = me ? 23 : 17;
-    return { el, tr: R.tracks.get(Number(el.dataset.pid)), dead: null, lo: edge, hiX: MAP_SIZE - edge, hiY: MAP_SIZE - (me ? 36 : edge) };
+    const me = el.classList.contains('me'), edge = me ? 30 : 22;
+    return { el, tr: R.tracks.get(Number(el.dataset.pid)), dead: null, lo: edge, hiX: MAP_SIZE - edge, hiY: MAP_SIZE - (me ? 44 : edge) };
   });
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const mkEls = new Map([...box.querySelectorAll('.rp-mk')].map(el => [Number(el.dataset.i), el]));
@@ -355,8 +356,9 @@ export function mountReplay(box, opts) {
   const gd = R.fT.map((t, i) => [t / 60, R.gold[team][i] - R.gold[opp][i]]);
   const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${fmtK(Math.abs(n))}`;
   const chart = gd.length ? lineChart(q('#rp-gold'), {
-    series: [{ id: 'gd', name: 'Ventaja', color: SIDE[team].color, points: gd }],
-    diverging: { pos: SIDE[team].color, neg: SIDE[opp].color, posLabel: `${SIDE[team].short} por delante`, negLabel: `${SIDE[opp].short} por delante` },
+    // the team total in neutral ink (the player colours stay for the players)
+    series: [{ id: 'gd', name: 'Ventaja', color: 'var(--fg)', points: gd }],
+    diverging: { pos: 'var(--fg)', neg: 'var(--muted)', posLabel: `${SIDE[team].short} por delante`, negLabel: `${SIDE[opp].short} por delante` },
     x: { fmt: v => `${Math.round(v)}′` },
     y: { fmt: v => signed(v), zero: true },
     height: { wide: 220, narrow: 190 },

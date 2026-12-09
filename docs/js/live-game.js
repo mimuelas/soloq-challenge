@@ -10,6 +10,7 @@ import {
 } from './shared.js';
 import { loadSets, champImg, champByKey, champName, spellIcon, runeIcon, skinTileUrl, skinSplashUrl } from './ddragon.js';
 import { buildGame, fmtPoints, fmtPct, fmtDec, scoreLabel, CLASS_ES } from './live-model.js';
+import { DD_WAIT_MS } from './matches.js';
 
 const ROUTE = 'directo';
 const SIDE = { 100: { name: 'Equipo azul', cls: 'blue' }, 200: { name: 'Equipo rojo', cls: 'red' } };
@@ -215,7 +216,7 @@ function compareTeams(g) {
     const ad = Math.round(t.physical * 100);
     const classes = Object.entries(t.classes).sort((x, y) => y[1] - x[1]).map(([c, n]) => `${n} ${CLASS_ES[c] || c}`).join(' · ');
     return `<div class="lg-comp"><span class="lg-dmg" title="Reparto aproximado del daño según los campeones (Data Dragon)"><i style="width:${ad}%"></i></span>
-      <span class="lg-sub">${ad}% físico · ${100 - ad}% mágico${ad >= 75 ? ' · <b class="down">casi todo físico</b>' : ad <= 25 ? ' · <b class="down">casi todo mágico</b>' : ''}</span><span class="lg-sub">${esc(classes)}</span></div>`;
+      <span class="lg-sub"><i class="lg-sw ad" aria-hidden="true"></i>${ad}% físico <i class="lg-sw ap" aria-hidden="true"></i>${100 - ad}% mágico${ad >= 75 ? ' · <b class="down">casi todo físico</b>' : ad <= 25 ? ' · <b class="down">casi todo mágico</b>' : ''}</span><span class="lg-sub">${esc(classes)}</span></div>`;
   };
   return `<div class="lg-vsteams">
     <table class="lg-cmp wide"><thead><tr><th class="blue"><span class="side-dot"></span>${esc(sideOf(a.id).name)}</th><th></th><th class="red"><span class="side-dot"></span>${esc(sideOf(b.id).name)}</th></tr></thead><tbody>
@@ -329,7 +330,7 @@ function paint(root) {
   let html;
   if (st.error) html = `<section class="block"><div class="block-head"><h2>Partida en directo</h2></div><p class="empty">${st.error} <a href="#/">Volver a la portada</a></p></section>`;
   else if (st.gone) html = goneHtml(id);
-  else if (!st.doc || !st.dd) html = `<section class="block">${loadingHtml('Cargando la partida en directo…', 5)}</section>`;
+  else if (!st.doc || (!st.dd && !st.ddWaited)) html = `<section class="block">${loadingHtml('Cargando la partida en directo…', 5)}</section>`;
   else {
     const live = (store.state?.live || []).find(e => String(e.gameId) === id);
     const g = buildGame(st.doc, { at: Date.parse(st.doc.seenAt) || Date.now(), playerByKey });
@@ -357,9 +358,12 @@ export const liveGamePage = {
   get title() { return st.title || 'Partida en directo'; },
   mount(root, params) {
     const id = String(params.id || '');
-    Object.assign(st, { id, doc: null, error: null, gone: false, checked: null, loading: false, sig: '', title: null });
+    Object.assign(st, { id, doc: null, error: null, gone: false, checked: null, loading: false, sig: '', title: null, ddWaited: false });
     if (!/^\d{1,20}$/.test(id)) { st.error = `«${esc(id)}» no es una partida válida.`; paint(root); return; }
     if (!st.dd) stateReady().then(() => loadSets('champion', 'summoner', 'runesReforged')).then(() => { st.dd = true; if (st.id === id) paint(root); });
+    // Data Dragon slow or hung: paint without names and icons after DD_WAIT_MS (they repaint when they arrive)
+    clearTimeout(st.ddTimer);
+    if (!st.dd) st.ddTimer = setTimeout(() => { if (st.id !== id) return; st.ddWaited = true; if (root.dataset.route === ROUTE) paint(root); }, DD_WAIT_MS);
     st.checked = store.state?.meta?.checkedAt || null;
     fetchDoc(root, id);
     paint(root);
