@@ -12,15 +12,17 @@
   },
   "cadence": "fast",
   "awaiting": [],
-  "digest": "ee00946639f5aa06ef2d7d24a624e29a4aa96cebf723dd06bf036c1f5911cb27",
-  "updatedAt": "2026-12-09T16:29:59Z",
-  "checkedAt": "2026-12-09T16:29:59Z"
+  "clips": 0,
+  "digest": "cc0edcfb27542a783af8d81dbc919cb06ce7bcaf01d010a01c38631e3a4b0f67",
+  "updatedAt": "2026-12-09T16:31:59Z",
+  "checkedAt": "2026-12-09T16:31:59Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
   "server": "EUW",
   "start": "2026-12-07T16:00:00Z",
-  "end": "2027-01-08T22:59:59Z"
+  "end": "2027-01-08T22:59:59Z",
+  "clipsForm": "https://docs.google.com/forms/d/e/1FAIpQLSfcKoRhhtJ4TM96MnlRjEjeSLNCn_siSD5GyGmVHfnMzoIs-w/viewform"
  },
  "players": [
   {
@@ -2917,8 +2919,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T15:53:00Z",
-   "gameLength": 2102,
-   "seenAt": "2026-12-09T16:29:59Z"
+   "gameLength": 2222,
+   "seenAt": "2026-12-09T16:31:59Z"
   }
  ]
 }
