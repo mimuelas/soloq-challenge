@@ -7,15 +7,15 @@
   "matchFiles": {
    "matchSchema": 1,
    "timelineSchema": 1,
-   "stored": 116,
+   "stored": 117,
    "pending": 0
   },
-  "cadence": "fast",
+  "cadence": "slow",
   "awaiting": [],
   "clips": 0,
-  "digest": "ca7849e53a692a363d9c7d759211ca734ad990d00a4bfdfc774c0a418b80dcab",
-  "updatedAt": "2026-12-09T16:32:49Z",
-  "checkedAt": "2026-12-09T16:32:49Z"
+  "digest": "31c477c54360b5c8a4fb4da3eb7eae72c4e53b73d3cd8668d2f2127677e49576",
+  "updatedAt": "2026-12-09T16:35:18Z",
+  "checkedAt": "2026-12-09T16:35:18Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -1479,10 +1479,10 @@
    "level": 33,
    "rank": {
     "tier": "SILVER",
-    "division": "II",
-    "lp": 7,
+    "division": "III",
+    "lp": 97,
     "wins": 15,
-    "losses": 3,
+    "losses": 4,
     "hotStreak": false
    },
    "startRank": null,
@@ -1582,11 +1582,38 @@
      "lp": 7,
      "wins": 15,
      "losses": 3
+    },
+    {
+     "t": "2026-12-09T16:35:18Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 97,
+     "wins": 15,
+     "losses": 4
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
+    {
+     "id": "EUW1_8071033549",
+     "end": 1796834051305,
+     "duration": 2440,
+     "champion": "Ekko",
+     "position": "MIDDLE",
+     "win": false,
+     "remake": false,
+     "kills": 20,
+     "deaths": 10,
+     "assists": 11,
+     "cs": 259,
+     "vision": 21,
+     "damage": 51076,
+     "gold": 21131,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8070986830",
      "end": 1796831218757,
@@ -2912,15 +2939,5 @@
    "error": null
   }
  ],
- "live": [
-  {
-   "key": "noahscissors#6673",
-   "championId": 245,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-09T15:53:00Z",
-   "gameLength": 2222,
-   "seenAt": "2026-12-09T16:32:49Z"
-  }
- ]
+ "live": []
 }
