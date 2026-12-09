@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SoloQ Challenge</title>
+  <meta name="description" content="Clasificación, progreso y estadísticas de nuestro reto de soloQ.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 26h7v-7h7v-7h7V5h3v24H4z' fill='%23ff7a45'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&display=swap">
+  <script src="muestras/theme.js"></script>
+  <link rel="stylesheet" href="muestras/d.css">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="muestras/d.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26h7v-7h7v-7h7V5h3v24H4z"/></svg>
+        <div>
+          <h1><a id="title" class="brand-link" href="#/">SoloQ Challenge</a></h1>
+          <p id="subtitle" class="sub">Cargando datos…</p>
+        </div>
+      </div>
+      <div class="clock" id="clock" aria-live="polite"></div>
+    </div>
+    <div class="wrap"><div class="timeline" id="timeline"></div></div>
+  </header>
+
+  <nav class="tabs" aria-label="Secciones">
+    <div class="wrap tabs-inner">
+      <a href="#/" data-nav="home">Portada</a>
+      <a href="#/partidas" data-nav="partidas">Partidas</a>
+      <a href="#/comparar" data-nav="comparar">Comparar</a>
+      <a href="#/clips" data-nav="clips">Clips</a>
+      <a href="#/pickem" data-nav="pickem">Pickem</a>
+      <a href="#/normas" data-nav="normas">Normas</a>
+    </div>
+  </nav>
+
+  <div class="wrap"><div id="banner" class="banner" hidden></div></div>
+
+  <main class="wrap" id="main" tabindex="-1"></main>
+
+  <footer class="wrap foot">
+    <p id="foot-meta"></p>
+    <p>Datos de la API de Riot Games. Este proyecto no está respaldado por Riot Games ni refleja las opiniones de Riot Games o de nadie implicado oficialmente en la producción o gestión de League of Legends. League of Legends y Riot Games son marcas comerciales o registradas de Riot Games, Inc.</p>
+  </footer>
+</body>
+</html>
