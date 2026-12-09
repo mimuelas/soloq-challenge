@@ -267,7 +267,7 @@ def demo_match(match_id: str, end_ms: int, duration: int, entries: list, r: rand
         # Pings from their own seed so adding them leaves every other demo number as it was.
         pr = random.Random(f"{match_id}-pings-{p['pid']}")
         mood = 3 if p["slot"] and p["slot"]["key"].startswith(("garbanzo", "kaiser")) else 1
-        part.update({kind: pr.randint(0, top * mood) for kind, top in PING_TOPS})
+        part["pings"] = {kind: pr.randint(0, top * mood) for kind, top in PING_TOPS}  # stored shape (see ingest)
         if p["slot"]:
             part["key"] = p["slot"]["key"]
             s = p["slot"]["s"]

@@ -176,6 +176,7 @@ function summaryHtml(M) {
 
 /* ---------- Estadísticas ---------- */
 const chal = k => p => p.challenges?.[k];
+const ping = k => p => (p.pings ? p.pings[k] || 0 : null);
 const COLS = [
   { g: 'General', l: 'Nota', v: p => p.d.score, f: v => dec(v) },
   { g: 'General', l: 'K/D/A', v: p => p.kills, f: (v, p) => `${p.kills}/${p.deaths}/${p.assists}` },
@@ -217,6 +218,15 @@ const COLS = [
   { g: 'Combate', l: 'Tiempo muerto', v: p => p.totalTimeSpentDead, f: v => fmtDur(v) },
   { g: 'Mecánica', l: 'Habilidades acertadas', v: chal('skillshotsHit'), f: v => v },
   { g: 'Mecánica', l: 'Esquivadas', v: chal('skillshotsDodged'), f: v => v, t: 'Habilidades esquivadas' },
+  { g: 'Pings', l: 'Total', v: p => (p.pings ? Object.values(p.pings).reduce((a, b) => a + b, 0) : null), f: v => v, t: 'Todos los pings que hizo' },
+  { g: 'Pings', l: '«?»', v: ping('enemyMissingPings'), f: v => v, t: 'Enemigo desaparecido: el «?» que se echa a los compañeros' },
+  { g: 'Pings', l: 'Ayuda', v: ping('assistMePings'), f: v => v, t: 'Pidiendo ayuda' },
+  { g: 'Pings', l: 'Atrás', v: p => (p.pings ? (p.pings.retreatPings || 0) + (p.pings.getBackPings || 0) : null), f: v => v, t: 'Retirada y «vuelve atrás»' },
+  { g: 'Pings', l: 'Peligro', v: ping('dangerPings'), f: v => v },
+  { g: 'Pings', l: 'All in', v: ping('allInPings'), f: v => v, t: 'A por todas' },
+  { g: 'Pings', l: 'En camino', v: ping('onMyWayPings'), f: v => v },
+  { g: 'Pings', l: 'Mando', v: ping('commandPings'), f: v => v, t: 'Pings de mando (el de alt + clic sobre algo)' },
+  { g: 'Pings', l: 'Visión', v: p => (p.pings ? (p.pings.enemyVisionPings || 0) + (p.pings.needVisionPings || 0) + (p.pings.visionClearedPings || 0) : null), f: v => v, t: 'Ward enemigo, falta visión y zona limpia' },
 ];
 
 function statsHtml(M) {

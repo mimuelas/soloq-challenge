@@ -26,6 +26,8 @@ export const MIN_TREND = 1; // a bucket with fewer games is not drawn
 // kind: 'avg' compares the value with the group's; 'total' shows the player's total and compares
 // per game; 'max' only shows the value. better: 1 higher is better, -1 lower is better, 0 neutral.
 const obj = k => s => s.objectives?.[k];
+// Pings by kind per game (only over the games stored with pings).
+const pk = (...kinds) => s => (s?.pingGames ? kinds.reduce((t, k) => t + (s.pingKinds?.[k] || 0), 0) : null);
 export const GROUPS = [
   { id: 'combate', title: 'Combate', items: [
     { k: 'kda', l: 'KDA', f: v => dec(v, 2), better: 1, t: '(kills + asistencias) / muertes' },
@@ -75,6 +77,18 @@ export const GROUPS = [
     { k: 'towers', l: 'Torres', f: v => dec(v), better: 1, t: 'Torres en las que participa, por partida' },
     { k: 'buildingDamage', l: 'Daño a torres', f: int, better: 1, t: 'Por partida' },
     { k: 'objectiveDamage', l: 'Daño a objetivos', f: int, better: 1, t: 'Por partida' },
+  ] },
+  { id: 'pings', title: 'Pings', hint: 'Por partida, solo de las partidas guardadas con pings. Riot no da el chat.', items: [
+    { k: 'pings', l: 'Pings', get: s => (s?.pingGames ? s.pings : null), f: v => dec(v), better: 0, t: 'Todos los pings por partida' },
+    { k: 'q', l: '«?» a su equipo', get: pk('enemyMissingPings'), f: v => dec(v), better: -1, t: 'Enemigo desaparecido' },
+    { k: 'help', l: 'Pide ayuda', get: pk('assistMePings'), f: v => dec(v), better: 0 },
+    { k: 'back', l: 'Retirada', get: pk('retreatPings', 'getBackPings'), f: v => dec(v), better: 0, t: 'Retirada y «vuelve atrás»' },
+    { k: 'danger', l: 'Peligro', get: pk('dangerPings'), f: v => dec(v), better: 0 },
+    { k: 'allin', l: 'All in', get: pk('allInPings'), f: v => dec(v), better: 0 },
+    { k: 'omw', l: 'En camino', get: pk('onMyWayPings'), f: v => dec(v), better: 0 },
+    { k: 'command', l: 'Mando', get: pk('commandPings'), f: v => dec(v), better: 0 },
+    { k: 'visionp', l: 'De visión', get: pk('enemyVisionPings', 'needVisionPings', 'visionClearedPings'), f: v => dec(v), better: 0, t: 'Ward enemigo, falta visión y zona limpia' },
+    { k: 'pingGames', l: 'Partidas con pings', get: s => s?.pingGames || null, f: v => String(v), better: 0, kind: 'max' },
   ] },
   { id: 'mecanica', title: 'Mecánica', hint: 'Lo que mide Riot de las habilidades.', items: [
     { k: 'skillshotsHit', l: 'Habilidades acertadas', f: v => dec(v), better: 1, t: 'Por partida' },

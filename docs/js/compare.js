@@ -17,6 +17,11 @@ const pct = x => (x == null ? '—' : `${Math.round(x * 100)}%`);
 const int = x => (x == null ? '—' : fmtInt.format(Math.round(x)));
 const signed = x => (x == null ? '—' : `${x > 0 ? '+' : x < 0 ? '−' : '±'}${int(Math.abs(x))}`);
 const perGame = k => g => (g[k] == null || !g.games ? null : g[k] / g.games);
+// Pings: only from games stored with them (stats.json → global.pingGames), and only for players with
+// at least PING_MIN such games, so one noisy game does not make a label.
+export const PING_MIN = 3;
+const pingKind = (...kinds) => g => (g.pingGames >= PING_MIN ? kinds.reduce((s, k) => s + (g.pingKinds?.[k] || 0), 0) : null);
+const pingTotal = g => (g.pingGames >= PING_MIN ? g.pings : null);
 const mmss = s => { if (s == null) return '—'; const t = Math.round(s); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 const fmtShort = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' });
 
@@ -42,10 +47,22 @@ export const ROWS = [
   { k: 'objectiveShare', l: 'Objetivos épicos', f: pct, better: 1 },
   { k: 'score', l: 'Nota media', f: v => dec(v), better: 1 },
   { k: 'mvp', l: 'MVPs', f: int, better: 1 },
+  { k: 'pings', l: 'Pings', get: g => (g.pingGames ? g.pings : null), f: v => dec(v), better: 0 },
+  { k: 'q', l: '«?» a su equipo', get: g => (g.pingGames ? g.pingKinds?.enemyMissingPings ?? 0 : null), f: v => dec(v), better: -1 },
 ];
+// Spanish names of the ping kinds of match-v5 (a kind Riot adds later shows its raw name).
+export const PING_KINDS = [
+  ['enemyMissingPings', '«?» Enemigo desaparecido'], ['assistMePings', 'Ayuda'], ['retreatPings', 'Retirada'],
+  ['getBackPings', 'Vuelve atrás'], ['dangerPings', 'Peligro'], ['allInPings', 'All in'], ['onMyWayPings', 'En camino'],
+  ['commandPings', 'Mando'], ['pushPings', 'Empuja'], ['holdPings', 'Espera'], ['enemyVisionPings', 'Ward enemigo'],
+  ['needVisionPings', 'Falta visión'], ['visionClearedPings', 'Zona limpia'], ['baitPings', 'Cebo'], ['basicPings', 'Básico'],
+];
+const fmtSince = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+export const pingsSinceText = (stats, shift = 0) => (stats?.pingsSince ? `desde el ${fmtSince.format(stats.pingsSince + shift)}` : '');
+
 // Every cell of the table opens that player's games in the history, sorted by the stat when the
 // history can sort by it (the rest open the list newest first).
-const ROW_SORT = { kda: 'kda', kills: 'kills', deaths: 'muertes', dpm: 'dano', goldDiff15: 'oro15', score: 'nota', mvp: 'nota', wr: '', games: '' };
+const ROW_SORT = { pings: 'pings', q: 'interrogaciones', kda: 'kda', kills: 'kills', deaths: 'muertes', dpm: 'dano', goldDiff15: 'oro15', score: 'nota', mvp: 'nota', wr: '', games: '' };
 const cellHref = (row, key) => `#/partidas?jugador=${encodeURIComponent(key)}${ROW_SORT[row.k] ? `&orden=${ROW_SORT[row.k]}` : ''}`;
 const valueOf = (row, g) => (g ? (row.get ? row.get(g) : g[row.k]) ?? null : null);
 
@@ -53,6 +70,8 @@ const valueOf = (row, g) => (g ? (row.get ? row.get(g) : g[row.k]) ?? null : nul
 // One label per stat: who leads it (dir 1) or trails it (dir -1), among players with MIN_GAMES.
 // why(v) explains the number in plain words.
 export const LABELS = [
+  { id: 'rude', emoji: '🤬', name: 'El maleducado', get: pingKind('enemyMissingPings'), dir: 1, why: v => `echa ${dec(v)} «?» a su equipo por partida`, rank: v => `${dec(v)} «?» por partida` },
+  { id: 'noisy', emoji: '📣', name: 'El pesado de los pings', get: pingTotal, dir: 1, why: v => `${dec(v)} pings por partida`, rank: v => `${dec(v)} pings por partida` },
   { id: 'farmer', emoji: '🌾', name: 'El granjero', k: 'cspm', dir: 1, why: v => `${dec(v)} CS por minuto` },
   { id: 'blender', emoji: '💥', name: 'La picadora', k: 'dpm', dir: 1, why: v => `${int(v)} de daño por minuto a campeones` },
   { id: 'kdaPlayer', emoji: '🧮', name: 'KDA player', k: 'kda', dir: 1, why: v => `KDA de ${dec(v, 2)}: no se muere ni queriendo`, rank: v => `KDA de ${dec(v, 2)}` },
@@ -104,6 +123,17 @@ export const LABELS = [
   { id: 'chameleon', emoji: '🦎', name: 'El camaleón', k: 'champCount', dir: 1, why: v => `${int(v)} campeones distintos en el reto` },
   { id: 'otp', emoji: '💍', name: 'El OTP', k: 'otpShare', dir: 1, why: v => `juega el ${pct(v)} de sus partidas con el mismo campeón` },
   { id: 'owl', emoji: '🦉', name: 'El trasnochador', k: 'nightShare', dir: 1, why: v => `juega el ${pct(v)} de sus partidas entre las 0 y las 7` },
+  { id: 'mute', emoji: '🤐', name: 'El mudo', get: pingTotal, dir: -1, why: v => `solo ${dec(v)} pings por partida` },
+  { id: 'polite', emoji: '😇', name: 'El educado', get: pingKind('enemyMissingPings'), dir: -1, why: v => `solo ${dec(v)} «?» por partida` },
+  { id: 'help', emoji: '🆘', name: 'El que pide ayuda', get: pingKind('assistMePings'), dir: 1, why: v => `pide ayuda ${dec(v)} veces por partida` },
+  { id: 'coward', emoji: '🐔', name: 'El cobarde', get: pingKind('retreatPings', 'getBackPings'), dir: 1, why: v => `pide retirada ${dec(v)} veces por partida` },
+  { id: 'allin', emoji: '🫡', name: 'El que va a todas', get: pingKind('allInPings'), dir: 1, why: v => `pide all in ${dec(v)} veces por partida` },
+  { id: 'paranoid', emoji: '⚠️', name: 'El paranoico', get: pingKind('dangerPings'), dir: 1, why: v => `avisa de peligro ${dec(v)} veces por partida` },
+  { id: 'omw', emoji: '🏃', name: 'El que ya va', get: pingKind('onMyWayPings'), dir: 1, why: v => `«voy de camino» ${dec(v)} veces por partida` },
+  { id: 'general', emoji: '🎖️', name: 'El general', get: pingKind('commandPings'), dir: 1, why: v => `${dec(v)} pings de mando por partida` },
+  { id: 'lookout', emoji: '👁️', name: 'El vigía', get: pingKind('enemyVisionPings', 'needVisionPings', 'visionClearedPings'), dir: 1, why: v => `${dec(v)} pings de visión por partida` },
+  { id: 'pusher', emoji: '⏩', name: 'El de «empuja»', get: pingKind('pushPings'), dir: 1, why: v => `pide empujar ${dec(v)} veces por partida` },
+  { id: 'holder', emoji: '✋', name: 'El de «espera»', get: pingKind('holdPings'), dir: 1, why: v => `pide esperar ${dec(v)} veces por partida` },
 ];
 
 // Extra per-player numbers the labels need and stats.json does not carry in `global`: average game
@@ -198,6 +228,8 @@ export const SERIES = [
   { id: 'deaths', l: 'Muertes', get: p => p.d, f: v => dec(v) },
   { id: 'kills', l: 'Kills', get: p => p.k, f: v => dec(v) },
   { id: 'score', l: 'Nota', get: p => p.score, f: v => dec(v) },
+  { id: 'pings', l: 'Pings', get: p => p.pings, f: v => dec(v) },
+  { id: 'q', l: '«?»', get: p => p.q, f: v => dec(v) },
 ];
 // How each point is smoothed: the game itself, the mean of the last N, or the mean of all so far.
 export const WINDOWS = [
@@ -500,6 +532,34 @@ function pairsHtml(stats) {
     <p class="hint">Cada casilla, desde el jugador de la fila: 🤝 victorias y derrotas en el mismo equipo, ⚔️ cuántas le gana y cuántas le pierde al de la columna cuando van en contra. Tócala para abrir su cara a cara.</p>`;
 }
 
+/* ---------- pings: per game, by kind ---------- */
+function pingsHtml(stats) {
+  const keys = keysOf(stats).filter(k => stats.players[k]?.global?.pingGames);
+  if (!keys.length) return '<p class="empty">Aún no hay partidas guardadas con pings: salen en las que se descarguen a partir de ahora (y las viejas se vuelven a bajar poco a poco).</p>';
+  const known = new Set(keys.flatMap(k => Object.keys(stats.players[k].global.pingKinds || {})));
+  const kinds = [...PING_KINDS.filter(([k]) => known.has(k)), ...[...known].filter(k => !PING_KINDS.some(([x]) => x === k)).map(k => [k, k])];
+  const g = k => stats.players[k].global;
+  const row = (label, get, better = 0, sort = '') => {
+    const vals = keys.map(k => get(g(k)));
+    const ok = vals.filter((v, i) => v != null && g(keys[i]).pingGames >= PING_MIN);
+    const hi = ok.length > 1 ? Math.max(...ok) : null, lo = ok.length > 1 ? Math.min(...ok) : null;
+    return `<tr><th scope="row">${esc(label)}</th>${vals.map((v, i) => {
+      const cls = hi === lo || v == null || g(keys[i]).pingGames < PING_MIN ? '' : v === hi ? (better < 0 ? ' worst' : ' hot') : '';
+      const href = sort ? `#/partidas?jugador=${encodeURIComponent(keys[i])}&orden=${sort}` : '';
+      return `<td class="r num${cls}">${v == null ? '—' : href ? `<a class="cmp-cell" href="${esc(href)}">${esc(dec(v))}</a>` : esc(dec(v))}</td>`;
+    }).join('')}</tr>`;
+  };
+  const since = pingsSinceText(stats, DEMO ? store.demoShift : 0);
+  return `<div class="table-scroll"><table class="board cmp-table ping-table">
+      <thead><tr><th scope="col"><span class="sr-only">Ping</span></th>${keys.map(k => `<th class="r" scope="col" style="--c:${viewOf(k)?.color || 'var(--muted)'}"><span class="cmp-th">${who(stats, k)}</span></th>`).join('')}</tr></thead>
+      <tbody>
+        <tr><th scope="row">Partidas con pings</th>${keys.map(k => `<td class="r num">${g(k).pingGames}</td>`).join('')}</tr>
+        ${row('Pings por partida', x => x.pings, 0, 'pings')}
+        ${kinds.map(([k, l]) => row(l, x => x.pingKinds?.[k] ?? 0, k === 'enemyMissingPings' ? -1 : 0, k === 'enemyMissingPings' ? 'interrogaciones' : '')).join('')}
+      </tbody></table></div>
+    <p class="hint">Media por partida de cada tipo de ping${since ? `, con las partidas guardadas ${esc(since)}` : ''}. Resaltado, el que más hace de cada uno (en rojo los «?»). Las etiquetas de pings piden ${PING_MIN} partidas con pings. Riot no da el chat, solo los pings.</p>`;
+}
+
 /* ---------- records: each player's best (or worst) single game in each stat ---------- */
 export const RECORDS = [
   { id: 'kills', l: 'Más kills', get: p => p.k, f: int },
@@ -515,6 +575,8 @@ export const RECORDS = [
   { id: 'kp', l: 'Más participación en kills', get: p => p.kp, f: pct },
   { id: 'score', l: 'Mejor nota', get: p => p.score, f: v => dec(v) },
   { id: 'worst', l: 'Peor nota', get: p => p.score, f: v => dec(v), dir: -1, shame: true },
+  { id: 'pings', l: 'Más pings', get: p => p.pings, f: int, shame: true },
+  { id: 'q', l: 'Más «?» a su equipo', get: p => p.q, f: int, shame: true },
   { id: 'long', l: 'Partida más larga', get: (p, r) => r.duration, f: mmss },
   { id: 'short', l: 'Partida más corta', get: (p, r) => r.duration, f: mmss, dir: -1 },
 ];
@@ -657,7 +719,7 @@ function render(root, full = true) {
   if (!full && st.drawn === st.stats && st.names === names && root.querySelector('#cmp-chart')) return;
   st.drawn = st.stats;
   st.names = names;
-  const nav = [['cmp-h', 'Etiquetas'], ['cmp-d-h', 'Cara a cara'], ['cmp-p-h', 'Dúos y rivales'], ['cmp-rec-h', 'Récords'], ['cmp-t-h', 'Medias'], ['cmp-c-h', 'Partida a partida'], ['cmp-r-h', 'Roles'], ['cmp-ch-h', 'Campeones'], ['cmp-hr-h', 'Horarios'], ['cmp-s-h', 'Rachas']];
+  const nav = [['cmp-h', 'Etiquetas'], ['cmp-d-h', 'Cara a cara'], ['cmp-p-h', 'Dúos y rivales'], ['cmp-rec-h', 'Récords'], ['cmp-pg-h', 'Pings'], ['cmp-t-h', 'Medias'], ['cmp-c-h', 'Partida a partida'], ['cmp-r-h', 'Roles'], ['cmp-ch-h', 'Campeones'], ['cmp-hr-h', 'Horarios'], ['cmp-s-h', 'Rachas']];
   root.innerHTML = `<nav class="cmp-nav" aria-label="Secciones de Comparar">${nav.map(([id, l]) => `<a href="#/comparar" data-jump="${id}">${esc(l)}</a>`).join('')}</nav>
     <section class="block" aria-labelledby="cmp-h">
       <div class="block-head"><h2 id="cmp-h">Comparar</h2>
@@ -676,6 +738,10 @@ function render(root, full = true) {
     <section class="block" aria-labelledby="cmp-rec-h">
       <div class="block-head"><h2 id="cmp-rec-h">Récords</h2></div>
       ${recordsHtml(st.stats)}
+    </section>
+    <section class="block" aria-labelledby="cmp-pg-h">
+      <div class="block-head"><h2 id="cmp-pg-h">Pings</h2><p class="hint">Quién echa más «?», quién pide ayuda y quién no abre la boca.</p></div>
+      ${pingsHtml(st.stats)}
     </section>
     <section class="block" aria-labelledby="cmp-t-h">
       <div class="block-head"><h2 id="cmp-t-h">Medias por partida</h2></div>

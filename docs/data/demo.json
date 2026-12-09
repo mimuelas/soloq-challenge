@@ -4,8 +4,8 @@
   "message": "",
   "ddragonVersion": "16.24.1",
   "demo": true,
-  "updatedAt": "2026-12-09T16:49:00Z",
-  "checkedAt": "2026-12-09T16:49:00Z"
+  "updatedAt": "2026-12-09T16:52:00Z",
+  "checkedAt": "2026-12-09T16:52:00Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -4073,18 +4073,18 @@
    "championId": 103,
    "queueId": 420,
    "soloQ": true,
-   "gameStart": "2026-12-09T16:32:30Z",
+   "gameStart": "2026-12-09T16:35:30Z",
    "gameLength": 840,
-   "seenAt": "2026-12-09T16:49:00Z"
+   "seenAt": "2026-12-09T16:52:00Z"
   },
   {
    "key": "garbanzo#demo",
    "championId": 122,
    "queueId": 440,
    "soloQ": false,
-   "gameStart": "2026-12-09T16:24:30Z",
+   "gameStart": "2026-12-09T16:27:30Z",
    "gameLength": 1320,
-   "seenAt": "2026-12-09T16:49:00Z"
+   "seenAt": "2026-12-09T16:52:00Z"
   }
  ]
 }

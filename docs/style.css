@@ -1621,3 +1621,4 @@ details.lb > summary:hover b { color: var(--accent); }
 .win-t { color: var(--win); font-weight: 700; }
 .loss-t { color: var(--loss); font-weight: 700; }
 .rec-table td.worst .rec-cell b { color: var(--loss); }
+.cmp-table td.hot { color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 10%, transparent); }
