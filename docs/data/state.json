@@ -7,12 +7,12 @@
   "matchFiles": {
    "matchSchema": 1,
    "timelineSchema": 1,
-   "stored": 79,
+   "stored": 87,
    "pending": 0
   },
-  "digest": "5c12d1b46deb15c727a1d4deeb9818b8b4d89bdb77b36fcfa6e653c1d8fe124c",
-  "updatedAt": "2026-12-08T23:28:08Z",
-  "checkedAt": "2026-12-08T23:28:08Z"
+  "digest": "d92da6a91e57fb7399b67cd5853f60d3cfd182c06e385b97062e5a1251e13398",
+  "updatedAt": "2026-12-09T02:45:02Z",
+  "checkedAt": "2026-12-09T02:45:02Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -30,8 +30,8 @@
    "rank": {
     "tier": "GOLD",
     "division": "IV",
-    "lp": 17,
-    "wins": 15,
+    "lp": 47,
+    "wins": 16,
     "losses": 2,
     "hotStreak": true
    },
@@ -140,11 +140,38 @@
      "lp": 17,
      "wins": 15,
      "losses": 2
+    },
+    {
+     "t": "2026-12-09T02:45:02Z",
+     "tier": "GOLD",
+     "division": "IV",
+     "lp": 47,
+     "wins": 16,
+     "losses": 2
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8070587448",
+     "end": 1796773861467,
+     "duration": 1753,
+     "champion": "Aurora",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 11,
+     "deaths": 7,
+     "assists": 9,
+     "cs": 182,
+     "vision": 28,
+     "damage": 36174,
+     "gold": 13048,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070545171",
      "end": 1796771753529,
@@ -479,11 +506,11 @@
    "level": 32,
    "rank": {
     "tier": "SILVER",
-    "division": "III",
-    "lp": 45,
-    "wins": 10,
+    "division": "II",
+    "lp": 65,
+    "wins": 14,
     "losses": 4,
-    "hotStreak": false
+    "hotStreak": true
    },
    "startRank": null,
    "history": [
@@ -566,11 +593,114 @@
      "lp": 45,
      "wins": 10,
      "losses": 4
+    },
+    {
+     "t": "2026-12-09T02:45:02Z",
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 65,
+     "wins": 14,
+     "losses": 4
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8070665217",
+     "end": 1796781148140,
+     "duration": 2197,
+     "champion": "Khazix",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 10,
+     "deaths": 6,
+     "assists": 9,
+     "cs": 212,
+     "vision": 20,
+     "damage": 35469,
+     "gold": 16633,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
+    {
+     "id": "EUW1_8070642438",
+     "end": 1796778571924,
+     "duration": 1772,
+     "champion": "Khazix",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 7,
+     "deaths": 4,
+     "assists": 10,
+     "cs": 230,
+     "vision": 18,
+     "damage": 20223,
+     "gold": 13929,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
+    {
+     "id": "EUW1_8070639598",
+     "end": 1796776451324,
+     "duration": 1458,
+     "champion": "Jayce",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 5,
+     "deaths": 5,
+     "assists": 2,
+     "cs": 219,
+     "vision": 11,
+     "damage": 18980,
+     "gold": 11349,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
+    {
+     "id": "EUW1_8070604015",
+     "end": 1796774315877,
+     "duration": 1496,
+     "champion": "Jayce",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 15,
+     "deaths": 1,
+     "assists": 6,
+     "cs": 230,
+     "vision": 17,
+     "damage": 33990,
+     "gold": 14358,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
+    {
+     "id": "EUW1_8070571631",
+     "end": 1796772489471,
+     "duration": 2002,
+     "champion": "Khazix",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 12,
+     "deaths": 4,
+     "assists": 8,
+     "cs": 252,
+     "vision": 28,
+     "damage": 33745,
+     "gold": 16424,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8070517773",
      "end": 1796770233778,
@@ -1432,13 +1562,51 @@
    "name": "Miguelo",
    "riotId": "JoinJesus#4825",
    "profileIconId": 29,
-   "level": 30,
+   "level": 31,
    "rank": null,
    "startRank": null,
    "history": [],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:41:48Z",
    "matches": [
+    {
+     "id": "EUW1_8070637049",
+     "end": 1796777145799,
+     "duration": 1626,
+     "champion": "Irelia",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 18,
+     "deaths": 5,
+     "assists": 5,
+     "cs": 236,
+     "vision": 20,
+     "damage": 34046,
+     "gold": 18418,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
+    {
+     "id": "EUW1_8070613965",
+     "end": 1796775034332,
+     "duration": 1463,
+     "champion": "Ekko",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 7,
+     "deaths": 4,
+     "assists": 7,
+     "cs": 184,
+     "vision": 18,
+     "damage": 17618,
+     "gold": 12554,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
     {
      "id": "EUW1_8068996753",
      "end": 1796664878775,
@@ -2101,24 +2269,5 @@
    "error": null
   }
  ],
- "live": [
-  {
-   "key": "sportmild#3294",
-   "championId": 893,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-08T23:21:17Z",
-   "gameLength": 242,
-   "seenAt": "2026-12-08T23:28:08Z"
-  },
-  {
-   "key": "bodyunity#5693",
-   "championId": 121,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-08T22:54:17Z",
-   "gameLength": 1864,
-   "seenAt": "2026-12-08T23:28:08Z"
-  }
- ]
+ "live": []
 }
