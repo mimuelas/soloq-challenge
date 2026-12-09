@@ -17,6 +17,7 @@ const pct = x => (x == null ? '—' : `${Math.round(x * 100)}%`);
 const int = x => (x == null ? '—' : fmtInt.format(Math.round(x)));
 const signed = x => (x == null ? '—' : `${x > 0 ? '+' : x < 0 ? '−' : '±'}${int(Math.abs(x))}`);
 const perGame = k => g => (g[k] == null || !g.games ? null : g[k] / g.games);
+const mmss = s => { if (s == null) return '—'; const t = Math.round(s); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 const fmtShort = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' });
 
 /* ---------- the table: stats.json → players[key].global (averages per game unless noted) ---------- */
@@ -54,7 +55,7 @@ const valueOf = (row, g) => (g ? (row.get ? row.get(g) : g[row.k]) ?? null : nul
 export const LABELS = [
   { id: 'farmer', emoji: '🌾', name: 'El granjero', k: 'cspm', dir: 1, why: v => `${dec(v)} CS por minuto` },
   { id: 'blender', emoji: '💥', name: 'La picadora', k: 'dpm', dir: 1, why: v => `${int(v)} de daño por minuto a campeones` },
-  { id: 'kdaPlayer', emoji: '🧮', name: 'KDA player', k: 'kda', dir: 1, why: v => `KDA de ${dec(v, 2)}: no se muere ni queriendo` },
+  { id: 'kdaPlayer', emoji: '🧮', name: 'KDA player', k: 'kda', dir: 1, why: v => `KDA de ${dec(v, 2)}: no se muere ni queriendo`, rank: v => `KDA de ${dec(v, 2)}` },
   { id: 'kamikaze', emoji: '💀', name: 'El kamikaze', k: 'deaths', dir: 1, why: v => `${dec(v)} muertes por partida` },
   { id: 'blind', emoji: '🙈', name: 'El ciego', k: 'vpm', dir: -1, why: v => `${dec(v, 2)} de visión por minuto` },
   { id: 'duelist', emoji: '⚔️', name: 'El duelista', get: perGame('soloKills'), dir: 1, why: v => `${dec(v, 2)} kills en solitario por partida` },
@@ -89,7 +90,61 @@ export const LABELS = [
   { id: 'waves', emoji: '🌱', name: 'El de la oleada', k: 'csAt10', dir: 1, why: v => `${dec(v)} CS al minuto 10` },
   { id: 'spree', emoji: '🌪️', name: 'El imparable', k: 'largestSpree', dir: 1, why: v => `su mejor racha: ${int(v)} kills sin morir` },
   { id: 'monster', emoji: '🐲', name: 'El cazador de bichos', k: 'objectiveDamage', dir: 1, why: v => `${int(v)} de daño a objetivos por partida` },
+  { id: 'banker', emoji: '💰', name: 'El banquero', k: 'gpm', dir: 1, why: v => `${int(v)} de oro por minuto` },
+  { id: 'plates', emoji: '🪙', name: 'El de las placas', k: 'plates', dir: 1, why: v => `${dec(v)} placas de torre por partida` },
+  { id: 'decorator', emoji: '🕯️', name: 'El decorador', k: 'wardsPlaced', dir: 1, why: v => `${dec(v)} wards puestos por partida` },
+  { id: 'vacuum', emoji: '🧹', name: 'La aspiradora', k: 'maxCsLead', dir: 1, why: v => `llega a sacarle ${int(v)} CS a su rival de media` },
+  { id: 'laneking', emoji: '🏁', name: 'El que gana la línea', k: 'laneAhead15', dir: 1, why: v => `va por delante de su rival al 15 en el ${pct(v)} de sus partidas` },
+  { id: 'lanelost', emoji: '🫠', name: 'El que pierde la línea', k: 'laneAhead15', dir: -1, need: v => v < 0.5, why: v => `solo va por delante de su rival al 15 en el ${pct(v)} de sus partidas` },
+  { id: 'penta', emoji: '🖐️', name: 'El pentakiller', k: 'pentas', dir: 1, why: v => `${int(v)} ${v === 1 ? 'pentakill' : 'pentakills'} en el reto` },
+  { id: 'quadra', emoji: '🎇', name: 'El del cuádruple', k: 'quadras', dir: 1, why: v => `${int(v)} ${v === 1 ? 'cuádruple' : 'cuádruples'} en el reto` },
+  { id: 'collector', emoji: '📉', name: 'El coleccionista de derrotas', k: 'losses', dir: 1, why: v => `${int(v)} derrotas en el reto` },
+  { id: 'eternal', emoji: '⏳', name: 'El de las partidas eternas', k: 'avgDuration', dir: 1, why: v => `sus partidas duran ${mmss(v)} de media` },
+  { id: 'speedrun', emoji: '⚡', name: 'El speedrunner', k: 'avgDuration', dir: -1, why: v => `sus partidas duran solo ${mmss(v)} de media` },
+  { id: 'chameleon', emoji: '🦎', name: 'El camaleón', k: 'champCount', dir: 1, why: v => `${int(v)} campeones distintos en el reto` },
+  { id: 'otp', emoji: '💍', name: 'El OTP', k: 'otpShare', dir: 1, why: v => `juega el ${pct(v)} de sus partidas con el mismo campeón` },
+  { id: 'owl', emoji: '🦉', name: 'El trasnochador', k: 'nightShare', dir: 1, why: v => `juega el ${pct(v)} de sus partidas entre las 0 y las 7` },
 ];
+
+// Extra per-player numbers the labels need and stats.json does not carry in `global`: average game
+// length, how many champions, the share of games on the most played one and the share of night games
+// (0-7 h, Spain). Pure apart from the cache; `shift` is the demo date shift.
+const extrasCache = new WeakMap();
+export function labelPlayers(stats, shift = DEMO ? store.demoShift : 0) {
+  if (!stats) return {};
+  if (extrasCache.has(stats)) return extrasCache.get(stats);
+  const acc = new Map();
+  for (const r of stats.rows || []) {
+    if (r.remake || !(r.duration > 0)) continue;
+    const h = Number(fmtHourOnly.format(r.start + shift)) % 24;
+    for (const e of r.players || []) {
+      let a = acc.get(e.key);
+      if (!a) acc.set(e.key, (a = { n: 0, dur: 0, night: 0 }));
+      a.n++; a.dur += r.duration; if (h < 7) a.night++;
+    }
+  }
+  const out = {};
+  for (const [k, s] of Object.entries(stats.players || {})) {
+    const champs = Object.values(s.champions || {}).map(c => c.games || 0);
+    const total = champs.reduce((x, y) => x + y, 0);
+    const a = acc.get(k);
+    out[k] = { ...s, global: { ...s.global,
+      avgDuration: a?.n ? a.dur / a.n : null,
+      champCount: champs.length || null,
+      otpShare: total ? Math.max(...champs) / total : null,
+      nightShare: a?.n ? a.night / a.n : null } };
+  }
+  extrasCache.set(stats, out);
+  return out;
+}
+
+// Pure: every player with at least `min` games ranked on one label, the leader first (ties: more games).
+export function labelRanking(players, lb, min = MIN_GAMES) {
+  return Object.entries(players || {}).filter(([, s]) => (s.global?.games || 0) >= min)
+    .map(([key, s]) => ({ key, games: s.global.games, v: lb.get ? lb.get(s.global) : s.global[lb.k] }))
+    .filter(x => x.v != null && Number.isFinite(x.v))
+    .sort((a, b) => (b.v - a.v) * lb.dir || b.games - a.games);
+}
 
 // Pure: labels for the given stats → [{ label, key, value }] (ties: more games, then the first in
 // stats order). Only players with at least `min` games; a label needs at least two of them and a
@@ -104,10 +159,8 @@ export function assignLabels(players, min = MIN_GAMES) {
   const count = new Map();
   const ranked = [];
   for (const lb of LABELS) {
-    const vals = eligible.map(([key, s]) => ({ key, games: s.global.games, v: lb.get ? lb.get(s.global) : s.global[lb.k] }))
-      .filter(x => x.v != null && Number.isFinite(x.v));
+    const vals = labelRanking(players, lb, min);
     if (vals.length < 2) continue;
-    vals.sort((a, b) => (b.v - a.v) * lb.dir || b.games - a.games);
     if (vals[0].v === vals[1].v) continue;
     // stats that are mostly zero (throws, comebacks) only label someone who has some
     const ok = x => (lb.need ? lb.need(x.v) : true) && !(lb.dir === 1 && !(x.v > 0));
@@ -221,7 +274,7 @@ function duelHtml(stats) {
   const vs = d.shared.filter(x => !x.same), together = d.shared.filter(x => x.same);
   const aBeat = vs.filter(x => x.ea.win).length;
   const togetherW = together.filter(x => x.ea.win).length;
-  const games = d.shared.slice(0, 12).map(x => `<li><a href="#/partida/${encodeURIComponent(x.r.id)}">
+  const games = d.shared.slice(0, st.sharedShown).map(x => `<li><a href="#/partida/${encodeURIComponent(x.r.id)}">
       ${champImg(x.ea.champion, 'champ sm', 28)} <b>${esc(champName(x.ea.champion))}</b> ${x.same ? 'con' : 'contra'} ${champImg(x.eb.champion, 'champ sm', 28)} <b>${esc(champName(x.eb.champion))}</b>
       <small>${esc(fmtShort.format(x.r.end + (DEMO ? store.demoShift : 0)))} · ${x.same ? (x.ea.win ? 'ganan juntos' : 'pierden juntos') : `gana ${esc(nameOf(stats, x.ea.win ? st.a : st.b))}`}</small></a></li>`).join('');
   const lead = d.aWins === d.bWins ? 'Empate técnico' : `Gana ${esc(nameOf(stats, d.aWins > d.bWins ? st.a : st.b))}`;
@@ -235,7 +288,7 @@ function duelHtml(stats) {
       <div class="duel-shared">
         <h3 class="cmp-sub">Cuando coinciden</h3>
         ${d.shared.length ? `<p>${vs.length ? `En contra: <b>${aBeat}–${vs.length - aBeat}</b> para ${who(stats, aBeat >= vs.length - aBeat ? st.a : st.b)}` : 'Nunca se han enfrentado'}${together.length ? ` · Juntos: <b>${togetherW}V ${together.length - togetherW}D</b>` : ''}</p>
-          <ul class="duel-games">${games}</ul>${d.shared.length > 12 ? `<p class="hint">Y ${d.shared.length - 12} más en el historial.</p>` : ''}`
+          <ul class="duel-games">${games}</ul>${d.shared.length > st.sharedShown ? `<p class="more"><button type="button" class="btn-link" data-shared="more">Ver ${Math.min(SHARED_STEP, d.shared.length - st.sharedShown)} más</button> <button type="button" class="btn-link ghost" data-shared="all">Ver las ${d.shared.length}</button></p>` : ''}`
         : '<p class="hint">Aún no han coincidido en ninguna partida.</p>'}
       </div>
     </div>`;
@@ -321,7 +374,8 @@ function streaksHtml() {
 }
 
 /* ---------- page ---------- */
-const st = { stats: null, error: null, chart: null, drawn: null, stat: 'dpm', win: '5', range: 'todo', a: null, b: null };
+const SHARED_STEP = 12;
+const st = { sharedShown: SHARED_STEP, picked: null, stats: null, error: null, chart: null, drawn: null, stat: 'dpm', win: '5', range: 'todo', a: null, b: null };
 // Date range of the chart (Spanish days): [id, label, days back from today or null for all].
 const RANGES = [['todo', 'Todo el reto', null], ['hoy', 'Hoy', 0], ['ayer', 'Ayer', 1], ['3d', '3 días', 2], ['7d', '7 días', 6]];
 function inRange(row, shift) {
@@ -339,22 +393,165 @@ function viewOf(key) {
   return store.view?.players.find(p => String(p.key || '').toLowerCase() === key) || null;
 }
 
+// The whole field on one label: everyone with MIN_GAMES ranked, the holder marked, and whoever has
+// fewer games listed apart (they do not count yet).
+function rankHtml(stats, players, lb, holder) {
+  const ranked = labelRanking(players, lb);
+  const out = Object.entries(players || {}).filter(([, s]) => (s.global?.games || 0) > 0 && s.global.games < MIN_GAMES);
+  return `<ol class="lb-rank">${ranked.map((x, i) => `<li class="${x.key === holder ? 'holder' : ''}"><span class="lb-pos">${i + 1}</span>${who(stats, x.key)}<small>${esc((x.key === holder || !lb.rank ? lb.why : lb.rank)(x.v))}</small></li>`).join('')}</ol>
+    ${out.length ? `<p class="hint lb-out">No cuentan aún (menos de ${MIN_GAMES} partidas): ${out.map(([k, s]) => `${who(stats, k)} (${s.global.games})`).join(', ')}</p>` : ''}`;
+}
+
 function labelsHtml(stats) {
-  const got = assignLabels(stats.players);
+  const players = labelPlayers(stats);
+  const got = assignLabels(players);
   if (!got.length) return `<p class="empty">Las etiquetas salen cuando al menos dos tengan ${MIN_GAMES} partidas guardadas.</p>`;
   const byKey = new Map();
   for (const g of got) { if (!byKey.has(g.key)) byKey.set(g.key, []); byKey.get(g.key).push(g); }
-  const order = (store.view?.order || []).map(p => String(p.key || '').toLowerCase()).filter(k => byKey.has(k));
-  for (const k of byKey.keys()) if (!order.includes(k)) order.push(k);
+  const order = keysOf(stats).filter(k => byKey.has(k));
+  const holderOf = new Map(got.map(g => [g.label.id, g.key]));
+  const all = LABELS.filter(lb => labelRanking(players, lb).length);
   return `<div class="cmp-labels">${order.map(k => {
     const p = viewOf(k);
     const name = p ? playerLink(p) : esc(stats.players[k]?.name || k);
     return `<article class="cmp-card" style="--c:${p?.color || 'var(--muted)'}">
         <h3>${name}</h3>
-        <ul>${byKey.get(k).map(g => `<li><span class="cmp-emoji" aria-hidden="true">${g.label.emoji}</span>
-          <span><b>${esc(g.label.name)}</b><small>${esc(g.label.why(g.value))}</small></span></li>`).join('')}</ul>
+        <ul>${byKey.get(k).map(g => `<li><details class="lb"><summary><span class="cmp-emoji" aria-hidden="true">${g.label.emoji}</span>
+          <span><b>${esc(g.label.name)}</b><small>${esc(g.label.why(g.value))}</small></span></summary>
+          ${rankHtml(stats, players, g.label, k)}</details></li>`).join('')}</ul>
       </article>`;
-  }).join('')}</div>`;
+  }).join('')}</div>
+    <p class="hint">Toca una etiqueta para ver cómo van los seis en ella. Cada uno lleva como mucho 5.</p>
+    <details class="lb-all"><summary>Ver las ${all.length} etiquetas y la clasificación de cada una</summary>
+      <div class="cmp-labels lb-grid">${all.map(lb => {
+        const h = holderOf.get(lb.id);
+        return `<article class="cmp-card lb-card" style="--c:${h ? viewOf(h)?.color || 'var(--muted)' : 'var(--line)'}">
+          <h3><span aria-hidden="true">${lb.emoji}</span> ${esc(lb.name)}${h ? '' : ' <small class="muted">sin dueño</small>'}</h3>
+          ${rankHtml(stats, players, lb, h)}</article>`;
+      }).join('')}</div>
+      <p class="hint">«Sin dueño»: el primero ya tiene 5 etiquetas, hay empate arriba o nadie llega al mínimo.</p>
+    </details>`;
+}
+
+/* ---------- duos and rivalries: every pair of the six, together and against ---------- */
+// Pure: one entry per pair (keys in alphabetical order) with games together and against.
+export function pairsOf(rows, keys) {
+  const m = new Map();
+  for (const r of rows || []) {
+    if (r.remake) continue;
+    const ps = (r.players || []).filter(p => keys.includes(p.key)).sort((x, y) => (x.key < y.key ? -1 : 1));
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+      const x = ps[i], y = ps[j], id = `${x.key}|${y.key}`;
+      let e = m.get(id);
+      if (!e) m.set(id, (e = { a: x.key, b: y.key, with: 0, withW: 0, vs: 0, aBeat: 0, ids: [] }));
+      e.ids.push(r.id);
+      if (x.team === y.team) { e.with++; if (x.win) e.withW++; } else { e.vs++; if (x.win) e.aBeat++; }
+    }
+  }
+  return m;
+}
+const pairOf = (pairs, a, b) => {
+  const e = pairs.get(a < b ? `${a}|${b}` : `${b}|${a}`);
+  if (!e) return null;
+  return e.a === a ? e : { ...e, a: e.b, b: e.a, aBeat: e.vs - e.aBeat };
+};
+
+// Pure: the funny pair titles, each with the pair and the reason.
+export function pairLabels(pairs) {
+  const list = [...pairs.values()];
+  const out = [];
+  const best = (xs, score) => xs.map(x => ({ x, s: score(x) })).filter(y => y.s != null).sort((p, q) => q.s - p.s)[0]?.x;
+  const two = list.filter(e => e.with >= 2);
+  const gold = best(two.filter(e => e.withW / e.with > 0.5), e => e.withW / e.with + e.with / 1000);
+  if (gold) out.push({ emoji: '💞', name: 'La pareja de oro', a: gold.a, b: gold.b, why: `juntos ganan ${gold.withW} de ${gold.with}` });
+  const cursed = best(two.filter(e => e.withW / e.with < 0.5), e => 1 - e.withW / e.with + e.with / 1000);
+  if (cursed) out.push({ emoji: '💔', name: 'La pareja maldita', a: cursed.a, b: cursed.b, why: `juntos pierden ${cursed.with - cursed.withW} de ${cursed.with}` });
+  const glued = best(list.filter(e => e.with), e => e.with);
+  if (glued && glued !== gold && glued !== cursed) out.push({ emoji: '🫂', name: 'Los inseparables', a: glued.a, b: glued.b, why: `${glued.with} partidas en el mismo equipo` });
+  const rivals = best(list.filter(e => e.vs), e => e.vs);
+  if (rivals) out.push({ emoji: '😈', name: 'Enemigos íntimos', a: rivals.a, b: rivals.b, why: `${rivals.vs} ${rivals.vs === 1 ? 'partida' : 'partidas'} uno contra otro` });
+  const exec = best(list.filter(e => e.vs >= 2 && e.aBeat !== e.vs - e.aBeat), e => Math.abs(2 * e.aBeat - e.vs) + e.vs / 1000);
+  if (exec) {
+    const aWon = exec.aBeat > exec.vs - exec.aBeat;
+    const w = aWon ? exec.a : exec.b, l = aWon ? exec.b : exec.a, n = Math.max(exec.aBeat, exec.vs - exec.aBeat);
+    out.push({ emoji: '👊', name: 'El verdugo', a: w, b: l, why: `le gana ${n}-${exec.vs - n} cuando se cruzan`, verb: 'de' });
+  }
+  return out;
+}
+
+function pairsHtml(stats) {
+  const keys = keysOf(stats);
+  const pairs = pairsOf(stats.rows, keys);
+  if (!pairs.size) return '<p class="empty">Aún no han coincidido dos del reto en la misma partida.</p>';
+  const titles = pairLabels(pairs);
+  const cell = (r, c) => {
+    if (r === c) return '<td class="pair-self" aria-hidden="true"></td>';
+    const e = pairOf(pairs, r, c);
+    if (!e) return '<td class="muted">—</td>';
+    const tog = e.with ? `<span title="Juntos">🤝 ${e.withW}-${e.with - e.withW}</span>` : '';
+    const vs = e.vs ? `<span title="En contra: victorias de ${esc(nameOf(stats, r))} y de ${esc(nameOf(stats, c))}">⚔️ ${e.aBeat}-${e.vs - e.aBeat}</span>` : '';
+    return `<td><button type="button" class="pair-cell" data-duel="${esc(r)}|${esc(c)}" aria-label="${esc(`${nameOf(stats, r)} y ${nameOf(stats, c)}: abrir el cara a cara`)}">${tog}${vs}</button></td>`;
+  };
+  return `${titles.length ? `<ul class="pair-titles">${titles.map(t => `<li><span class="cmp-emoji" aria-hidden="true">${t.emoji}</span>
+      <span><b>${esc(t.name)}</b> ${who(stats, t.a)} ${t.verb ? esc(t.verb) : 'y'} ${who(stats, t.b)}<small>${esc(t.why)}</small></span>
+      <button type="button" class="linkish" data-duel="${esc(t.a)}|${esc(t.b)}">Cara a cara</button></li>`).join('')}</ul>` : ''}
+    <div class="table-scroll"><table class="board cmp-table pair-table"><thead><tr><th scope="col"><span class="sr-only">Jugador</span></th>${keys.map(k => `<th scope="col" class="r">${who(stats, k)}</th>`).join('')}</tr></thead>
+      <tbody>${keys.map(r => `<tr><th scope="row">${who(stats, r)}</th>${keys.map(c => cell(r, c)).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="hint">Cada casilla, desde el jugador de la fila: 🤝 victorias y derrotas en el mismo equipo, ⚔️ cuántas le gana y cuántas le pierde al de la columna cuando van en contra. Tócala para abrir su cara a cara.</p>`;
+}
+
+/* ---------- records: each player's best (or worst) single game in each stat ---------- */
+export const RECORDS = [
+  { id: 'kills', l: 'Más kills', get: p => p.k, f: int },
+  { id: 'deaths', l: 'Más muertes', get: p => p.d, f: int, shame: true },
+  { id: 'assists', l: 'Más asistencias', get: p => p.a, f: int },
+  { id: 'kda', l: 'Mejor KDA', get: p => (p.k + p.a) / Math.max(1, p.d), f: v => dec(v, 2) },
+  { id: 'damage', l: 'Más daño', get: p => p.damage, f: int },
+  { id: 'dpm', l: 'Más daño/min', get: (p, r) => p.damage / (r.duration / 60), f: int },
+  { id: 'cspm', l: 'Más CS/min', get: (p, r) => p.cs / (r.duration / 60), f: v => dec(v) },
+  { id: 'gold', l: 'Más oro', get: p => p.gold, f: int },
+  { id: 'gd15', l: 'Más oro a su rival al 15', get: p => p.gd15, f: signed },
+  { id: 'vision', l: 'Más visión', get: p => p.vision, f: int },
+  { id: 'kp', l: 'Más participación en kills', get: p => p.kp, f: pct },
+  { id: 'score', l: 'Mejor nota', get: p => p.score, f: v => dec(v) },
+  { id: 'worst', l: 'Peor nota', get: p => p.score, f: v => dec(v), dir: -1, shame: true },
+  { id: 'long', l: 'Partida más larga', get: (p, r) => r.duration, f: mmss },
+  { id: 'short', l: 'Partida más corta', get: (p, r) => r.duration, f: mmss, dir: -1 },
+];
+// Pure: record id → player key → { v, r, p } (their best game for it; ties keep the oldest).
+export function recordsOf(rows, keys) {
+  const out = new Map(RECORDS.map(rc => [rc.id, new Map()]));
+  const sorted = [...(rows || [])].filter(r => !r.remake && r.duration > 0).sort((a, b) => a.start - b.start);
+  for (const r of sorted) for (const p of r.players || []) {
+    if (!keys.includes(p.key)) continue;
+    for (const rc of RECORDS) {
+      const v = rc.get(p, r);
+      if (v == null || !Number.isFinite(v)) continue;
+      const m = out.get(rc.id), cur = m.get(p.key);
+      if (!cur || (v - cur.v) * (rc.dir || 1) > 0) m.set(p.key, { v, r, p });
+    }
+  }
+  return out;
+}
+
+function recordsHtml(stats) {
+  const keys = keysOf(stats);
+  const recs = recordsOf(stats.rows, keys);
+  const shift = DEMO ? store.demoShift : 0;
+  const head = keys.map(k => `<th class="r" scope="col" style="--c:${viewOf(k)?.color || 'var(--muted)'}"><span class="cmp-th">${who(stats, k)}</span></th>`).join('');
+  const body = RECORDS.map(rc => {
+    const m = recs.get(rc.id);
+    if (!m.size) return '';
+    const top = [...m.values()].reduce((b, x) => (!b || (x.v - b.v) * (rc.dir || 1) > 0 ? x : b), null);
+    return `<tr><th scope="row">${esc(rc.l)}</th>${keys.map(k => {
+      const x = m.get(k);
+      if (!x) return '<td class="r muted">—</td>';
+      return `<td class="r${x.v === top.v ? (rc.shame ? ' worst' : ' best') : ''}"><a class="rec-cell" href="#/partida/${encodeURIComponent(x.r.id)}" title="${esc(`${champName(x.p.champion)}, ${fmtShort.format(x.r.end + shift)}`)}">
+        ${champImg(x.p.champion, 'champ xs', 20)}<b>${esc(rc.f(x.v))}</b></a></td>`;
+    }).join('')}</tr>`;
+  }).join('');
+  return `<div class="table-scroll"><table class="board cmp-table rec-table"><thead><tr><th scope="col"><span class="sr-only">Récord</span></th>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    <p class="hint">La mejor partida de cada uno en cada estadística (con el campeón); en verde, el récord del reto (en rojo si es para avergonzarse). Toca una para abrirla.</p>`;
 }
 
 function tableHtml(stats) {
@@ -395,7 +592,8 @@ function chartShell() {
     `<button type="button" class="seg${w.id === st.win ? ' on' : ''}" data-win="${w.id}" aria-pressed="${w.id === st.win}">${esc(w.l)}</button>`).join('')}</div>
     <div class="ch-legend legend" id="cmp-legend"></div>
     <div id="cmp-chart" class="chart"></div>
-    <p class="hint note" id="cmp-note">${esc(winOf().hint)}, con todas sus partidas del reto; en el eje, su partida número N.</p>`;
+    <p class="hint note" id="cmp-note">${esc(winOf().hint)}, con todas sus partidas del reto; en el eje, su partida número N.</p>
+    <div id="cmp-pick" class="cmp-pick" aria-live="polite"></div>`;
 }
 
 function renderChart(root) {
@@ -409,7 +607,7 @@ function renderChart(root) {
   const note = root.querySelector('#cmp-note');
   const rl = RANGES.find(x => x[0] === st.range);
   const scope = rl && rl[2] != null ? `con sus partidas de ${rl[1].toLowerCase() === 'hoy' || rl[1] === 'Ayer' ? rl[1].toLowerCase() : `los últimos ${rl[1]}`}` : 'con todas sus partidas del reto';
-  if (note) note.textContent = `${winOf().hint}, ${scope}; en el eje, su partida número N.`;
+  if (note) note.textContent = `${winOf().hint}, ${scope}; en el eje, su partida número N. Toca la gráfica para ver y abrir esas partidas.`;
   if (![...data.values()].some(d => d.points.length)) { box.innerHTML = '<p class="empty">Nadie jugó en esas fechas.</p>'; root.querySelector('#cmp-legend').innerHTML = ''; return; }
   const shift = DEMO ? store.demoShift : 0;
   const series = keys.filter(k => data.get(k).points.length).map(k => {
@@ -424,12 +622,27 @@ function renderChart(root) {
     y: { fmt: v => stat.f(v), zero: stat.id !== 'score' },
     height: { wide: 320, narrow: 260 },
     label: `${stat.l} de los seis partida a partida (${winOf().l.toLowerCase()})`,
+    onPick: x => { st.picked = Math.round(x); pickHtml(root, data, series, stat); },
     tip: (x, rows) => `<div class="tip-date">${x}.ª partida de cada uno</div>` + rows.map(rw => {
       const g = data.get(rw.s.id)?.games[x - 1];
       const extra = g ? ` · ${esc(champName(g.p.champion))} ${esc(fmtShort.format(g.r.end + shift))}` : '';
       return `<div class="tip-row"><span class="dot" style="--c:${rw.s.color}"></span><span>${esc(rw.s.name)}${extra}</span><span>${esc(stat.f(rw.y))}</span></div>`;
     }).join(''),
   });
+}
+
+// The games under a tap on the chart: the Nth game of each player, each one a link to the match.
+function pickHtml(root, data, series, stat) {
+  const box = root.querySelector('#cmp-pick');
+  if (!box) return;
+  const n = st.picked;
+  const shift = DEMO ? store.demoShift : 0;
+  const items = series.map(s => ({ s, g: data.get(s.id)?.games[n - 1], y: s.points[n - 1]?.[1] })).filter(x => x.g);
+  if (!n || !items.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<h3 class="cmp-sub">${n}.ª partida de cada uno</h3><ul class="duel-games">${items.map(({ s, g, y }) =>
+    `<li><a href="#/partida/${encodeURIComponent(g.r.id)}" style="border-left:4px solid ${s.color}">${champImg(g.p.champion, 'champ sm', 28)}
+      <b>${esc(s.name)}</b> ${esc(champName(g.p.champion))} · <span class="${g.p.win ? 'win-t' : 'loss-t'}">${g.p.win ? 'Victoria' : 'Derrota'}</span>
+      <small>${esc(fmtShort.format(g.r.end + shift))} · ${esc(stat.l)} ${esc(stat.f(g.v))}${winOf().n > 1 ? ` (en la gráfica ${esc(stat.f(y))})` : ''} · ${g.p.k}/${g.p.d}/${g.p.a}</small></a></li>`).join('')}</ul>`;
 }
 
 function render(root, full = true) {
@@ -444,7 +657,7 @@ function render(root, full = true) {
   if (!full && st.drawn === st.stats && st.names === names && root.querySelector('#cmp-chart')) return;
   st.drawn = st.stats;
   st.names = names;
-  const nav = [['cmp-h', 'Etiquetas'], ['cmp-d-h', 'Cara a cara'], ['cmp-t-h', 'Medias'], ['cmp-c-h', 'Partida a partida'], ['cmp-r-h', 'Roles'], ['cmp-ch-h', 'Campeones'], ['cmp-hr-h', 'Horarios'], ['cmp-s-h', 'Rachas']];
+  const nav = [['cmp-h', 'Etiquetas'], ['cmp-d-h', 'Cara a cara'], ['cmp-p-h', 'Dúos y rivales'], ['cmp-rec-h', 'Récords'], ['cmp-t-h', 'Medias'], ['cmp-c-h', 'Partida a partida'], ['cmp-r-h', 'Roles'], ['cmp-ch-h', 'Campeones'], ['cmp-hr-h', 'Horarios'], ['cmp-s-h', 'Rachas']];
   root.innerHTML = `<nav class="cmp-nav" aria-label="Secciones de Comparar">${nav.map(([id, l]) => `<a href="#/comparar" data-jump="${id}">${esc(l)}</a>`).join('')}</nav>
     <section class="block" aria-labelledby="cmp-h">
       <div class="block-head"><h2 id="cmp-h">Comparar</h2>
@@ -455,6 +668,14 @@ function render(root, full = true) {
     <section class="block" aria-labelledby="cmp-d-h">
       <div class="block-head"><h2 id="cmp-d-h">Cara a cara</h2><p class="hint">Elige a dos: todas las estadísticas una contra otra y las partidas en las que coincidieron.</p></div>
       <div id="cmp-duel">${duelHtml(st.stats)}</div>
+    </section>
+    <section class="block" aria-labelledby="cmp-p-h">
+      <div class="block-head"><h2 id="cmp-p-h">Dúos y rivales</h2><p class="hint">Cómo les va a cada pareja cuando caen en el mismo equipo y cuando caen en contra.</p></div>
+      ${pairsHtml(st.stats)}
+    </section>
+    <section class="block" aria-labelledby="cmp-rec-h">
+      <div class="block-head"><h2 id="cmp-rec-h">Récords</h2></div>
+      ${recordsHtml(st.stats)}
     </section>
     <section class="block" aria-labelledby="cmp-t-h">
       <div class="block-head"><h2 id="cmp-t-h">Medias por partida</h2></div>
@@ -490,11 +711,17 @@ function onDuel(e) {
   if (!lastRoot) return;
   if (e.target.id === 'duel-a') st.a = e.target.value; else st.b = e.target.value;
   if (st.a === st.b) st.b = keysOf(st.stats).find(k => k !== st.a);
+  st.sharedShown = SHARED_STEP;
   writeQuery();
-  const box = lastRoot.querySelector('#cmp-duel');
+  redrawDuel()?.querySelector(`#${e.target.id}`)?.focus();
+}
+
+function redrawDuel() {
+  const box = lastRoot?.querySelector('#cmp-duel');
+  if (!box) return null;
   box.innerHTML = duelHtml(st.stats);
   box.querySelectorAll('.duel-sel').forEach(el => el.addEventListener('change', onDuel));
-  box.querySelector(`#${e.target.id}`)?.focus();
+  return box;
 }
 
 function pick(root, id, scroll) {
@@ -512,6 +739,21 @@ function onClick(e) {
   if (jump && lastRoot) {
     e.preventDefault();
     lastRoot.querySelector(`#${jump.dataset.jump}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const du = e.target.closest('[data-duel]');
+  if (du && lastRoot) {
+    [st.a, st.b] = du.dataset.duel.split('|');
+    st.sharedShown = SHARED_STEP;
+    writeQuery();
+    redrawDuel();
+    lastRoot.querySelector('#cmp-d-h')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const sh = e.target.closest('[data-shared]');
+  if (sh && lastRoot) {
+    st.sharedShown = sh.dataset.shared === 'all' ? Infinity : st.sharedShown + SHARED_STEP;
+    redrawDuel();
     return;
   }
   const rg = e.target.closest('[data-range]');

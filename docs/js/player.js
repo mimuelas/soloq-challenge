@@ -10,7 +10,7 @@ import { TZ } from './stats.js';
 import { loadStats } from './matches.js';
 import { lineChart } from './charts.js';
 import { minimapSvg } from './minimap.js';
-import { assignLabels, duelOf } from './compare.js';
+import { assignLabels, duelOf, labelPlayers } from './compare.js';
 
 /* ---------- format ---------- */
 const dec = (x, n = 1) => (x == null ? '—' : Number(x).toFixed(n).replace('.', ','));
@@ -436,7 +436,7 @@ function renderBeef(stats, key) {
   const block = document.getElementById('pl-beef-block');
   const box = document.getElementById('pl-beef');
   if (!block || !box) return;
-  const labels = assignLabels(stats.players).filter(x => x.key === key);
+  const labels = assignLabels(labelPlayers(stats)).filter(x => x.key === key);
   const others = (store.view?.order || []).filter(o => String(o.key || '').toLowerCase() !== key && stats.players?.[String(o.key || '').toLowerCase()]);
   if (!labels.length && !others.length) { block.hidden = true; return; }
   block.hidden = false;
