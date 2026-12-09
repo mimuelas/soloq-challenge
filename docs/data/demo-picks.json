@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "note": "Demo data for ?demo (invented bets, same shape as picks.json). Dates are shifted by the page.",
+  "closesAt": "2026-12-13T22:59:59Z",
+  "players": [
+    {
+      "key": "kaiser#demo",
+      "name": "Kaiser"
+    },
+    {
+      "key": "torpedo#demo",
+      "name": "Torpedo"
+    },
+    {
+      "key": "nebulosa#demo",
+      "name": "Nebulosa"
+    },
+    {
+      "key": "pistacho#demo",
+      "name": "Pistacho"
+    },
+    {
+      "key": "garbanzo#demo",
+      "name": "Garbanzo"
+    }
+  ],
+  "duels": [
+    {
+      "id": "kaiser-torpedo",
+      "a": "kaiser#demo",
+      "b": "torpedo#demo",
+      "metric": "lp",
+      "label": "Más LP ganados en el reto"
+    },
+    {
+      "id": "nebulosa-pistacho",
+      "a": "nebulosa#demo",
+      "b": "pistacho#demo",
+      "metric": "games",
+      "label": "Más partidas jugadas"
+    },
+    {
+      "id": "garbanzo-kaiser",
+      "a": "garbanzo#demo",
+      "b": "kaiser#demo",
+      "metric": "kda",
+      "label": "Mejor KDA"
+    }
+  ],
+  "bets": [
+    {
+      "label": "Kaiser",
+      "ranking": [
+        "garbanzo#demo",
+        "kaiser#demo",
+        "pistacho#demo",
+        "torpedo#demo",
+        "nebulosa#demo"
+      ],
+      "last": "pistacho#demo",
+      "duels": {
+        "kaiser-torpedo": "kaiser#demo",
+        "nebulosa-pistacho": "pistacho#demo",
+        "garbanzo-kaiser": "garbanzo#demo"
+      },
+      "votedAt": "2026-12-08T10:00:00Z"
+    },
+    {
+      "label": "Torpedo",
+      "ranking": [
+        "pistacho#demo",
+        "nebulosa#demo",
+        "kaiser#demo",
+        "torpedo#demo",
+        "garbanzo#demo"
+      ],
+      "last": "garbanzo#demo",
+      "duels": {
+        "kaiser-torpedo": "torpedo#demo",
+        "nebulosa-pistacho": "pistacho#demo",
+        "garbanzo-kaiser": "garbanzo#demo"
+      },
+      "votedAt": "2026-12-08T11:13:00Z"
+    },
+    {
+      "label": "Nebulosa",
+      "ranking": [
+        "pistacho#demo",
+        "garbanzo#demo",
+        "nebulosa#demo",
+        "kaiser#demo",
+        "torpedo#demo"
+      ],
+      "last": "torpedo#demo",
+      "duels": {
+        "kaiser-torpedo": "kaiser#demo",
+        "nebulosa-pistacho": "nebulosa#demo",
+        "garbanzo-kaiser": "garbanzo#demo"
+      },
+      "votedAt": "2026-12-08T12:26:00Z"
+    },
+    {
+      "label": "Pistacho",
+      "ranking": [
+        "pistacho#demo",
+        "torpedo#demo",
+        "nebulosa#demo",
+        "kaiser#demo",
+        "garbanzo#demo"
+      ],
+      "last": "kaiser#demo",
+      "duels": {
+        "kaiser-torpedo": "kaiser#demo",
+        "nebulosa-pistacho": "nebulosa#demo",
+        "garbanzo-kaiser": "garbanzo#demo"
+      },
+      "votedAt": "2026-12-09T13:39:00Z"
+    },
+    {
+      "label": "Garbanzo",
+      "ranking": [
+        "torpedo#demo",
+        "garbanzo#demo",
+        "kaiser#demo",
+        "pistacho#demo",
+        "nebulosa#demo"
+      ],
+      "last": "nebulosa#demo",
+      "duels": {
+        "kaiser-torpedo": "torpedo#demo",
+        "nebulosa-pistacho": "nebulosa#demo",
+        "garbanzo-kaiser": "garbanzo#demo"
+      },
+      "votedAt": "2026-12-09T14:52:00Z"
+    },
+    {
+      "label": "Lucía",
+      "ranking": [
+        "nebulosa#demo",
+        "kaiser#demo",
+        "pistacho#demo",
+        "torpedo#demo",
+        "garbanzo#demo"
+      ],
+      "last": "pistacho#demo",
+      "duels": {
+        "kaiser-torpedo": "kaiser#demo",
+        "nebulosa-pistacho": "nebulosa#demo",
+        "garbanzo-kaiser": "garbanzo#demo"
+      },
+      "votedAt": "2026-12-09T15:05:00Z"
+    },
+    {
+      "label": "Dani",
+      "ranking": [
+        "kaiser#demo",
+        "nebulosa#demo",
+        "torpedo#demo",
+        "garbanzo#demo",
+        "pistacho#demo"
+      ],
+      "last": "garbanzo#demo",
+      "duels": {
+        "kaiser-torpedo": "torpedo#demo",
+        "nebulosa-pistacho": "pistacho#demo",
+        "garbanzo-kaiser": "kaiser#demo"
+      },
+      "votedAt": "2026-12-10T16:18:00Z"
+    }
+  ]
+}

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <header class="masthead">
@@ -19,7 +19,7 @@
       <div class="brand">
         <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26h7v-7h7v-7h7V5h3v24H4z"/></svg>
         <div>
-          <h1 id="title">SoloQ Challenge</h1>
+          <h1><a id="title" class="brand-link" href="#/">SoloQ Challenge</a></h1>
           <p id="subtitle" class="sub">Cargando datos…</p>
         </div>
       </div>
@@ -28,57 +28,18 @@
     <div class="wrap"><div class="timeline" id="timeline"></div></div>
   </header>
 
+  <nav class="tabs" aria-label="Secciones">
+    <div class="wrap tabs-inner">
+      <a href="#/" data-nav="home">Portada</a>
+      <a href="#/partidas" data-nav="partidas">Partidas</a>
+      <a href="#/pickem" data-nav="pickem">Pickem</a>
+      <a href="#/normas" data-nav="normas">Normas</a>
+    </div>
+  </nav>
+
   <div class="wrap"><div id="banner" class="banner" hidden></div></div>
 
-  <main class="wrap" id="main">
-    <section class="block" aria-labelledby="race-h">
-      <div class="block-head">
-        <h2 id="race-h">La escalada</h2>
-        <p class="hint">Cada carril va del rango con el que empezó (marca fina) al rango actual.</p>
-      </div>
-      <div id="race" class="race"><p class="empty">Cargando…</p></div>
-    </section>
-
-    <section class="block" aria-labelledby="board-h">
-      <div class="block-head">
-        <h2 id="board-h">Clasificación</h2>
-        <p class="hint">Gana quien esté más alto cuando acabe el reto. Las partidas cuentan solo dentro de las fechas del reto.</p>
-      </div>
-      <div class="table-scroll"><table class="board" id="board"></table></div>
-      <p id="board-note" class="hint note" hidden></p>
-    </section>
-
-    <section class="block" aria-labelledby="chart-h">
-      <div class="block-head">
-        <h2 id="chart-h">Evolución</h2>
-        <div id="legend" class="legend"></div>
-      </div>
-      <div id="chart" class="chart"></div>
-      <p id="chart-note" class="hint note" hidden></p>
-    </section>
-
-    <section class="block" aria-labelledby="awards-h">
-      <div class="block-head">
-        <h2 id="awards-h">Premios del reto</h2>
-        <p class="hint">Se recalculan con cada partida.</p>
-      </div>
-      <div id="awards" class="awards"></div>
-    </section>
-
-    <section class="block" aria-labelledby="recent-h">
-      <div class="block-head">
-        <h2 id="recent-h">Últimas partidas</h2>
-      </div>
-      <ol id="recent" class="recent"></ol>
-    </section>
-
-    <section class="block" aria-labelledby="players-h">
-      <div class="block-head">
-        <h2 id="players-h">Fichas</h2>
-      </div>
-      <div id="players" class="players"></div>
-    </section>
-  </main>
+  <main class="wrap" id="main" tabindex="-1"></main>
 
   <footer class="wrap foot">
     <p id="foot-meta"></p>
