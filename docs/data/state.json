@@ -7,15 +7,15 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 128,
+   "stored": 129,
    "pending": 0
   },
   "clips": 0,
   "cadence": "fast",
   "awaiting": [],
-  "digest": "40fe88a8c7f4b3a9e7a716a7a7fb93567908ead5ba7d73595239cda4ebcfc6fd",
-  "updatedAt": "2026-12-09T18:39:21Z",
-  "checkedAt": "2026-12-09T18:39:21Z"
+  "digest": "dd6fa8b42a909f99822172a5ec4595d6e2654987afc2250fb272b4ed37f03c06",
+  "updatedAt": "2026-12-09T18:41:48Z",
+  "checkedAt": "2026-12-09T18:41:48Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -1479,6 +1479,25 @@
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:06:40Z",
    "matches": [
+    {
+     "id": "EUW1_8071177507",
+     "end": 1796841648408,
+     "duration": 2285,
+     "champion": "Nautilus",
+     "position": "UTILITY",
+     "win": false,
+     "remake": false,
+     "kills": 3,
+     "deaths": 9,
+     "assists": 12,
+     "cs": 53,
+     "vision": 116,
+     "damage": 9235,
+     "gold": 11124,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100
+    },
     {
      "id": "EUW1_8071110106",
      "end": 1796838799857,
@@ -3398,22 +3417,13 @@
  ],
  "live": [
   {
-   "key": "hectras#euw",
-   "championId": 111,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-09T18:02:13Z",
-   "gameLength": 2056,
-   "seenAt": "2026-12-09T18:39:21Z"
-  },
-  {
    "key": "noahscissors#6673",
    "championId": 245,
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T18:28:40Z",
-   "gameLength": 472,
-   "seenAt": "2026-12-09T18:39:21Z"
+   "gameLength": 674,
+   "seenAt": "2026-12-09T18:41:48Z"
   },
   {
    "key": "colorgina#1270",
@@ -3421,8 +3431,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-09T18:12:14Z",
-   "gameLength": 1463,
-   "seenAt": "2026-12-09T18:39:21Z"
+   "gameLength": 1663,
+   "seenAt": "2026-12-09T18:41:48Z"
   }
  ]
 }
