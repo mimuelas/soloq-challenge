@@ -3,8 +3,9 @@
 // (players[key]: global, champions, roles, map, trends; rows for the score chart and last games).
 import {
   esc, store, DEMO, POS_ES, avatar, champImg, champName, rankName, tierClass, matchHref,
-  fmtInt, fmtDur, ago, NO_MATCH_DATA,
+  fmtInt, fmtDur, ago, NO_MATCH_DATA, champHref, roleHref, champLink, roleLink, loadingHtml,
 } from './shared.js';
+import { rosterHtml, playerCard } from './home.js';
 import { TZ } from './stats.js';
 import { loadStats } from './matches.js';
 import { lineChart } from './charts.js';
@@ -176,12 +177,12 @@ const st = { key: null, drawn: null, stats: null, error: null, layer: 'deaths', 
 
 function shell(p) {
   return `<section class="block pl-head" aria-labelledby="player-h">
-      <p class="mh-back"><a href="#/">Volver a la portada</a></p>
+      <nav class="pl-nav" aria-label="Fichas de los jugadores"><a class="mh-back" href="#/">Volver a la portada</a><div id="pl-roster"></div></nav>
       <div id="pl-top"></div>
     </section>
     <section class="block" aria-labelledby="pl-stats-h"><div class="block-head"><h2 id="pl-stats-h">Estadísticas</h2>
       <p class="hint">Media por partida en el reto, sin remakes. Debajo, la del grupo: <span class="up">▲</span> mejor que el grupo, <span class="down">▼</span> peor.</p></div>
-      <div id="pl-stats" class="pl-groups"><p class="empty">Cargando…</p></div></section>
+      <div id="pl-stats" class="pl-groups">${loadingHtml('Cargando estadísticas…', 4)}</div></section>
     <section class="block" aria-labelledby="pl-champs-h"><div class="block-head"><h2 id="pl-champs-h">Por campeón</h2><p class="hint">Toca una columna para ordenar.</p></div>
       <div id="pl-champs"></div></section>
     <section class="block" aria-labelledby="pl-roles-h"><div class="block-head"><h2 id="pl-roles-h">Por rol</h2></div>
@@ -259,14 +260,14 @@ export function sortRows(rows, k, dir) {
   });
 }
 
-function tableHtml(id, rows, firstLabel, icon) {
+function tableHtml(id, rows, firstLabel, icon, link) {
   const [k, dir] = st.sort[id];
   const th = (key, label, cls = '', t = '') => {
     const on = k === key;
     return `<th class="${cls}"${on ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" class="th-sort${on ? ' on' : ''}" data-table="${id}" data-k="${key}"${t ? ` title="${esc(t)}"` : ''}>${esc(label)}${on ? `<i aria-hidden="true">${dir > 0 ? '▲' : '▼'}</i>` : ''}</button></th>`;
   };
   const body = sortRows(rows, k, dir).map(r => `<tr>
-      <th scope="row"><span class="st-who">${icon(r)}<span>${esc(r.label)}</span></span></th>
+      <th scope="row"><a class="st-who clink" href="${esc(link(r))}" title="${esc(`Ver sus partidas: ${r.label}`)}">${icon(r)}<span>${esc(r.label)}</span></a></th>
       ${TCOLS.map(c => {
         const v = r[c.k];
         const cls = (c.hide ? ' hide-sm' : '') + (c.diff && v != null ? (v > 0 ? ' up' : v < 0 ? ' down' : '') : '');
@@ -280,8 +281,8 @@ function renderTables(s) {
   const champs = Object.entries(s.champions || {}).map(([name, c]) => ({ ...c, label: champName(name), champion: name }));
   const roles = Object.entries(s.roles || {}).map(([role, c]) => ({ ...c, label: POS_ES[role] || 'Sin rol', role }));
   const ch = document.getElementById('pl-champs'), ro = document.getElementById('pl-roles');
-  if (ch) ch.innerHTML = champs.length ? tableHtml('champions', champs, 'Campeón', r => champImg(r.champion, 'champ', 28)) : '<p class="empty">Sin partidas todavía.</p>';
-  if (ro) ro.innerHTML = roles.length ? tableHtml('roles', roles, 'Rol', r => `<span class="role-ico" aria-hidden="true">${esc((POS_ES[r.role] || '?').slice(0, 1))}</span>`) : '<p class="empty">Sin partidas todavía.</p>';
+  if (ch) ch.innerHTML = champs.length ? tableHtml('champions', champs, 'Campeón', r => champImg(r.champion, 'champ', 28), r => champHref(r.champion, st.key)) : '<p class="empty">Sin partidas todavía.</p>';
+  if (ro) ro.innerHTML = roles.length ? tableHtml('roles', roles, 'Rol', r => `<span class="role-ico" aria-hidden="true">${esc((POS_ES[r.role] || '?').slice(0, 1))}</span>`, r => roleHref(POS_ES[r.role] ? r.role : '', st.key)) : '<p class="empty">Sin partidas todavía.</p>';
 }
 
 /* ---------- map ---------- */
@@ -387,17 +388,18 @@ function renderGames(games, p) {
     const res = g.remake ? 'Remake' : g.win ? 'Victoria' : 'Derrota';
     const kda = (g.k + g.a) / Math.max(1, g.d);
     const star = g.tag === 'MVP' ? '<span class="badge mvp">MVP</span>' : g.tag === 'ACE' ? '<span class="badge ace">ACE</span>' : '';
-    return `<li><a class="game pl-game ${cls}" href="${esc(matchHref(g.id))}">
+    return `<li class="game pl-game linked ${cls}">
+      <a class="cover" href="${esc(matchHref(g.id))}" aria-label="${esc(`Ver partida: ${champName(g.champion)}, ${res.toLowerCase()}, ${ago(g.end)}`)}"></a>
       <span class="game-stripe"></span>
       ${champImg(g.champion)}
       <div class="game-main">
-        <span class="game-line"><b style="--c:${p.color}">${esc(champName(g.champion))}</b></span>
-        <span class="game-sub"><span class="res">${res}</span> · ${esc(POS_ES[g.role] || 'Sin rol')} · ${Math.round((g.duration || 0) / 60)} min · ${esc(ago(g.end))}</span>
+        <span class="game-line"><b>${champLink(g.champion, p.key)}</b></span>
+        <span class="game-sub"><span class="res">${res}</span> · ${roleLink(g.role, p.key)} · ${Math.round((g.duration || 0) / 60)} min · ${esc(ago(g.end))}</span>
       </div>
       <div class="game-stat">${g.k}/${g.d}/${g.a}<small>${dec(kda)} KDA</small></div>
       <div class="game-stat hide-sm">${g.cs} CS<small>${fmtInt.format(g.damage || 0)} daño</small></div>
-      <div class="game-stat pl-game-score">${g.score != null ? `<span class="score">${dec(g.score)}</span>` : '<span class="score muted">—</span>'}${star}</div>
-    </a></li>`;
+      <div class="game-stat pl-game-score">${g.score != null ? `<a class="score score-link" href="#/nota" title="Nota de la partida (0-10): cómo se calcula">${dec(g.score)}</a>` : '<span class="score muted">—</span>'}${star}</div>
+    </li>`;
   }).join('');
 }
 
@@ -406,7 +408,7 @@ function render(root, params, full = true) {
   const v = store.view;
   const key = String(params.key || '').toLowerCase();
   if (!v) {
-    root.innerHTML = `<section class="block"><p class="empty">${store.error ? 'No se pudieron cargar los datos.' : 'Cargando…'}</p></section>`;
+    root.innerHTML = `<section class="block">${store.error ? '<p class="empty">No se pudieron cargar los datos.</p>' : loadingHtml('Cargando…', 4)}</section>`;
     st.key = null;
     return;
   }
@@ -426,15 +428,18 @@ function render(root, params, full = true) {
   const stats = st.stats;
   const s = stats?.players?.[key] || null;
   const shift = DEMO ? store.demoShift : 0;
+  const roster = root.querySelector('#pl-roster');
+  const rosterNow = rosterHtml(v, key, true);
+  if (st.rosterEl !== roster || st.roster !== rosterNow) { roster.innerHTML = rosterNow; st.rosterEl = roster; st.roster = rosterNow; }
   root.querySelector('#pl-top').innerHTML = topHtml(p, s, shift);
   if (!stats && st.error?.code === NO_MATCH_DATA) {
-    // nothing downloaded yet: only the header, plus the notice, instead of empty sections
+    // nothing downloaded yet: the header and the card from state.json, plus the notice
     root.querySelectorAll('.block:not(.pl-head)').forEach(el => { el.hidden = true; });
-    root.querySelector('#pl-top').insertAdjacentHTML('beforeend', `<p class="empty">${esc(st.error.message)} Entonces salen aquí sus estadísticas a fondo.</p>`);
+    root.querySelector('#pl-top').insertAdjacentHTML('beforeend', `${playerCard(p)}<p class="empty">${esc(st.error.message)} Entonces salen aquí sus estadísticas a fondo.</p>`);
     return;
   }
   if (!stats) {
-    root.querySelector('#pl-stats').innerHTML = `<p class="empty">${st.error ? `No se pudo leer stats.json (${esc(st.error.message)}).` : 'Cargando…'}</p>`;
+    root.querySelector('#pl-stats').innerHTML = st.error ? `<p class="empty">No se pudo leer stats.json (${esc(st.error.message)}).</p>` : loadingHtml('Cargando estadísticas…', 4);
     return;
   }
   if (!s) {

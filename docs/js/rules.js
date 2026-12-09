@@ -1,5 +1,5 @@
 // Rules page (#/normas), read from data/rules.json.
-import { esc, loadJson } from './shared.js';
+import { esc, loadJson, loadingHtml } from './shared.js';
 
 const fmtMadrid = new Intl.DateTimeFormat('es-ES', {
   weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid',
@@ -37,7 +37,7 @@ function render(root, r) {
 export const rulesPage = {
   title: 'Normas',
   mount(root) {
-    root.innerHTML = '<section class="block"><p class="empty">Cargando…</p></section>';
+    root.innerHTML = `<section class="block">${loadingHtml('Cargando normas…', 3)}</section>`;
     loadJson('rules')
       .then(r => { if (root.dataset.route === 'normas') render(root, r); })
       .catch(e => {

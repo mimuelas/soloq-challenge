@@ -65,15 +65,66 @@ function markNav(nav) {
   });
 }
 
+/* ---------- scroll memory ---------- */
+// Every history entry gets an id in history.state; its scroll position is kept in sessionStorage.
+// A new page starts at the top; going back or forward (or reloading) returns to where it was,
+// waiting for content that loads late (stats.json, a match) for a few seconds at most.
+const SCROLL_KEY = 'soloq-scroll';
+let positions = {};
+try { positions = JSON.parse(sessionStorage.getItem(SCROLL_KEY) || '{}') || {}; } catch { positions = {}; }
+let entry = null; // id of the entry on screen
+let restoring = null; // { y, until, raf } while a back/forward position is being restored
+
+const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+function persist() {
+  const ids = Object.keys(positions);
+  if (ids.length > 200) ids.slice(0, ids.length - 200).forEach(id => { delete positions[id]; });
+  try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify(positions)); } catch { /* private mode */ }
+}
+function remember() {
+  if (entry && !restoring) positions[entry] = Math.round(window.scrollY);
+}
+function stopRestoring() {
+  if (restoring) cancelAnimationFrame(restoring.raf);
+  restoring = null;
+}
+function restore(y) {
+  stopRestoring();
+  const job = { y, until: performance.now() + 4000, raf: 0 };
+  restoring = job;
+  const step = () => {
+    if (restoring !== job) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo(0, Math.min(y, Math.max(0, max)));
+    if (max >= y - 1 || performance.now() > job.until) { restoring = null; remember(); return; }
+    job.raf = requestAnimationFrame(step);
+  };
+  step();
+}
+
 function go() {
+  remember(); // the page being left keeps the position it had
+  stopRestoring();
   const next = resolve();
   if (current?.route.page.unmount) current.route.page.unmount();
   current = next;
+  let id = history.state?.nav;
+  const back = id && positions[id] != null;
+  if (!id) {
+    id = newId();
+    history.replaceState({ ...(history.state || {}), nav: id }, '');
+  }
+  entry = id;
   root.dataset.route = next.route.name;
   markNav(next.route.nav);
   next.route.page.mount(root, next.params);
   setTitle();
-  window.scrollTo(0, 0);
+  root.classList.remove('enter');
+  void root.offsetWidth; // restart the short fade-in
+  root.classList.add('enter');
+  if (back) restore(positions[id]);
+  else window.scrollTo(0, 0);
+  root.focus({ preventScroll: true });
 }
 
 // Repaints the current page with fresh data (called after every load or recompute).
@@ -85,6 +136,16 @@ export function refresh() {
 
 export function startRouter(el) {
   root = el;
-  window.addEventListener('hashchange', go);
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  let pending = 0;
+  window.addEventListener('scroll', () => {
+    if (pending) return;
+    pending = setTimeout(() => { pending = 0; remember(); }, 120);
+  }, { passive: true });
+  // the user takes over: stop pulling the page to the remembered position
+  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, stopRestoring, { passive: true });
+  window.addEventListener('pagehide', () => { remember(); persist(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { remember(); persist(); } });
+  window.addEventListener('hashchange', () => { go(); persist(); });
   go();
 }

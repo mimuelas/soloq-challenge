@@ -42,7 +42,44 @@ export function ago(ms) {
 }
 
 // Link to a player's page; the key is the lowercase Riot ID, which contains '#'.
-export const playerHref = p => `#/jugador/${encodeURIComponent(p.key || '')}`;
+export const playerHref = p => `#/jugador/${encodeURIComponent(String(p.key || '').toLowerCase())}`;
+
+/* ---------- links between pages ---------- */
+// Every player name, champion and role on the site links somewhere: a player to their page, a
+// champion or role to the history filtered by it (and by the player when there is one in context).
+export function historyHref(f = {}) {
+  const q = new URLSearchParams();
+  if (f.jugador) q.set('jugador', String(f.jugador).toLowerCase());
+  if (f.campeon) q.set('campeon', f.campeon);
+  if (f.rol) q.set('rol', f.rol);
+  if (f.resultado) q.set('resultado', f.resultado);
+  const qs = q.toString();
+  return `#/partidas${qs ? `?${qs}` : ''}`;
+}
+export const champHref = (champion, key = '') => historyHref({ jugador: key, campeon: champion });
+export const roleHref = (role, key = '') => historyHref({ jugador: key, rol: role || 'NONE' });
+// <a> to a player's page, in their colour; inner is already-escaped HTML (defaults to the name).
+export function playerLink(p, inner = null, cls = '') {
+  if (!p) return inner ?? '';
+  return `<a class="plink${cls ? ` ${cls}` : ''}" href="${playerHref(p)}" style="--c:${p.color}">${inner ?? esc(p.name)}</a>`;
+}
+export function champLink(champion, key = '', text = null) {
+  if (!champion) return esc(text ?? '');
+  const name = text ?? champName(champion);
+  return `<a class="clink" href="${esc(champHref(champion, key))}" title="${esc(`Partidas con ${name}`)}">${esc(name)}</a>`;
+}
+export function roleLink(role, key = '') {
+  const label = POS_ES[role] || 'Sin rol';
+  return `<a class="clink" href="${esc(roleHref(role, key))}" title="${esc(`Partidas de ${label}`)}">${esc(label)}</a>`;
+}
+// Replaces the current URL without a new history entry, keeping the router's state (scroll memory).
+export function replaceHash(hash) {
+  history.replaceState(history.state, '', hash);
+}
+// Quiet loading placeholder: a short text and a few shimmering bars (static with reduced motion).
+export function loadingHtml(text = 'Cargando…', bars = 3) {
+  return `<div class="loading" role="status"><p>${esc(text)}</p>${'<span class="skel"></span>'.repeat(bars)}</div>`;
+}
 
 /* ---------- rangos ---------- */
 export function tierIdx(t) { return TIERS.indexOf(String(t || '').toUpperCase()); }
