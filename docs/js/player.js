@@ -10,7 +10,7 @@ import { TZ } from './stats.js';
 import { loadStats } from './matches.js';
 import { lineChart } from './charts.js';
 import { minimapSvg } from './minimap.js';
-import { assignLabels, duelOf, labelPlayers } from './compare.js';
+import { assignLabels, duelOf, labelPlayers, labelRanking, LABELS, RECORDS, recordsOf } from './compare.js';
 
 /* ---------- format ---------- */
 const dec = (x, n = 1) => (x == null ? '—' : Number(x).toFixed(n).replace('.', ','));
@@ -445,6 +445,8 @@ function renderGames(games, p) {
   }).join('');
 }
 
+const fmtRecDay = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' });
+
 /* ---------- su perfil y su beef (labels and duels from the compare page) ---------- */
 function renderBeef(stats, key) {
   const block = document.getElementById('pl-beef-block');
@@ -457,16 +459,44 @@ function renderBeef(stats, key) {
   const duels = others.map(o => {
     const ok = String(o.key || '').toLowerCase();
     const d = duelOf(stats, key, ok);
-    const vs = d.shared.filter(x => !x.same);
-    const beat = vs.filter(x => x.ea.win).length;
+    const vs = d.shared.filter(x => !x.same), together = d.shared.filter(x => x.same);
+    const beat = vs.filter(x => x.ea.win).length, tw = together.filter(x => x.ea.win).length;
     const res = d.aWins > d.bWins ? 'up' : d.aWins < d.bWins ? 'down' : '';
+    const games = [vs.length ? `⚔️ ${beat}–${vs.length - beat} en contra` : '', together.length ? `🤝 ${tw}V ${together.length - tw}D juntos` : ''].filter(Boolean).join(' · ');
     return `<li><a href="#/comparar?a=${encodeURIComponent(key)}&b=${encodeURIComponent(ok)}" style="--c:${o.color}">
       <span class="beef-vs">contra <b>${esc(o.name)}</b></span>
       <span class="beef-score ${res}">${d.aWins}–${d.bWins}</span>
-      <small>${vs.length ? `cara a cara ${beat}–${vs.length - beat}` : 'estadísticas'}</small></a></li>`;
+      <small>${games || 'en estadísticas; nunca han coincidido'}</small></a></li>`;
   }).join('');
-  box.innerHTML = `${labels.length ? `<ul class="beef-labels">${labels.map(g => `<li><span aria-hidden="true">${g.label.emoji}</span><span><b>${esc(g.label.name)}</b><small>${esc(g.label.why(g.value))}</small></span></li>`).join('')}</ul>` : ''}
-    ${duels ? `<ul class="beef-duels">${duels}</ul><p class="hint">Estadísticas que gana y pierde contra cada uno (toca para ver el cara a cara completo).</p>` : ''}`;
+  // Where they stand in every label (1.º of N), best places first.
+  const lp = labelPlayers(stats);
+  const holders = new Map(assignLabels(lp).map(g => [g.label.id, g.key]));
+  const places = LABELS.map(lb => {
+    const r = labelRanking(lp, lb);
+    const i = r.findIndex(x => x.key === key);
+    return i < 0 ? null : { lb, i, n: r.length, v: r[i].v, own: holders.get(lb.id) === key };
+  }).filter(Boolean).sort((a, b) => a.i - b.i || a.n - b.n);
+  const placesHtml = places.length ? `<details class="lb-all"><summary>Su puesto en las ${places.length} etiquetas</summary>
+      <ol class="pl-places">${places.map(x => `<li class="${x.own ? 'own' : ''}"><span class="lb-pos">${x.i + 1}.º<small>/${x.n}</small></span><span aria-hidden="true">${x.lb.emoji}</span>
+        <span><a class="pl-lb" href="#/comparar?etiqueta=${esc(x.lb.id)}"><b>${esc(x.lb.name)}</b></a>${x.own ? ' 🏷️' : ''}<small>${esc((x.lb.rank || x.lb.why)(x.v))}</small></span></li>`).join('')}</ol>
+      <p class="hint">🏷️ = la lleva. Toda la clasificación de cada una, en <a href="#/comparar">Comparar</a>.</p></details>` : '';
+  // Their best game in each record, marked when it is also the record of the challenge.
+  const keys = Object.keys(stats.players || {});
+  const recs = recordsOf(stats.rows, keys);
+  const shift = DEMO ? store.demoShift : 0;
+  const recItems = RECORDS.map(rc => {
+    const m = recs.get(rc.id), x = m?.get(key);
+    if (!x) return '';
+    const top = [...m.values()].reduce((b, y) => (!b || (y.v - b.v) * (rc.dir || 1) > 0 ? y : b), null);
+    const isTop = top && top.v === x.v;
+    return `<li class="${isTop ? (rc.shame ? 'rec-shame' : 'rec-top') : ''}"><a href="#/partida/${encodeURIComponent(x.r.id)}">${champImg(x.p.champion, 'champ sm', 28)}
+      <span><small>${esc(rc.l)}${isTop ? ' · récord del reto' : ''}</small><b>${esc(rc.f(x.v))}</b> <small>${esc(champName(x.p.champion))} · ${esc(fmtRecDay.format(x.r.end + shift))}</small></span></a></li>`;
+  }).join('');
+  const recHtml = recItems ? `<h3 class="cmp-sub pl-sub">Sus récords</h3><ul class="pl-recs">${recItems}</ul>` : '';
+  box.innerHTML = `${labels.length ? `<ul class="beef-labels">${labels.map(g => `<li><span aria-hidden="true">${g.label.emoji}</span><span><a class="pl-lb" href="#/comparar?etiqueta=${esc(g.label.id)}"><b>${esc(g.label.name)}</b></a><small>${esc(g.label.why(g.value))}</small></span></li>`).join('')}</ul>` : ''}
+    ${placesHtml}
+    ${duels ? `<h3 class="cmp-sub pl-sub">Contra cada uno</h3><ul class="beef-duels">${duels}</ul><p class="hint">Estadísticas que gana y pierde contra cada uno, y cómo les va cuando coinciden (toca para ver el cara a cara completo).</p>` : ''}
+    ${recHtml}`;
 }
 
 /* ---------- page ---------- */

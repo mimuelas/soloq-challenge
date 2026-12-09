@@ -168,9 +168,37 @@ function playerRow(M, p) {
   </div>`;
 }
 
+// The game's own awards among the ten: who did the most of each thing (ties: the first in Riot order).
+const pingSum = p => (p.pings ? Object.values(p.pings).reduce((a, b) => a + b, 0) : null);
+const AWARDS = [
+  { emoji: '💥', l: 'Más daño', v: p => p.totalDamageDealtToChampions, f: v => fmtInt.format(v) },
+  { emoji: '💰', l: 'Más oro', v: p => p.goldEarned, f: v => fmtInt.format(v) },
+  { emoji: '🌾', l: 'Más CS', v: p => (p.totalMinionsKilled || 0) + (p.neutralMinionsKilled || 0), f: v => v },
+  { emoji: '🔦', l: 'Más visión', v: p => p.visionScore, f: v => v },
+  { emoji: '🛡️', l: 'Más daño recibido', v: p => p.totalDamageTaken, f: v => fmtInt.format(v) },
+  { emoji: '⛓️', l: 'Más control', v: p => p.timeCCingOthers, f: v => `${v} s` },
+  { emoji: '🍼', l: 'Más cura y escudo a aliados', v: p => (p.totalHealsOnTeammates || 0) + (p.totalDamageShieldedOnTeammates || 0), f: v => fmtInt.format(v) },
+  { emoji: '💀', l: 'Más muertes', v: p => p.deaths, f: v => v },
+  { emoji: '👻', l: 'Más tiempo muerto', v: p => p.totalTimeSpentDead, f: v => fmtDur(v) },
+  { emoji: '📣', l: 'Más pings', v: pingSum, f: v => v },
+  { emoji: '🤬', l: 'Más «?» a su equipo', v: p => (p.pings ? p.pings.enemyMissingPings || 0 : null), f: v => v },
+];
+function awardsHtml(M) {
+  const items = AWARDS.map(a => {
+    const vals = M.parts.map(p => ({ p, v: a.v(p) })).filter(x => x.v != null && Number.isFinite(x.v) && x.v > 0);
+    if (!vals.length) return '';
+    const top = vals.reduce((b, x) => (x.v > b.v ? x : b));
+    const side = SIDE[top.p.teamId] || SIDE[100];
+    return `<li class="${top.p.me ? 'is-me' : ''}"${top.p.me ? ` style="--c:${top.p.me.color}"` : ''}><span aria-hidden="true">${a.emoji}</span>
+      <span><small>${esc(a.l)}</small>${champImg(top.p.championName, 'champ sm', 22)}${nameHtml(top.p)} <b>${esc(String(a.f(top.v)))}</b> <i class="side-dot" style="--side:${side.color}" title="${esc(side.name)}"></i></span></li>`;
+  }).join('');
+  return items ? `<h3 class="cmp-sub mt-awards">Premios de la partida</h3><ul class="mt-awards-list">${items}</ul>` : '';
+}
+
 function summaryHtml(M) {
   const order = [...M.teams].sort((a, b) => a.teamId - b.teamId);
   return `<div class="teams">${order.map(t => teamHtml(M, t)).join('')}</div>
+    ${awardsHtml(M)}
     <p class="hint note">Nota de 0 a 10: compara a cada jugador con los otros nueve en lo que más pesa para su rol. MVP es la mejor nota del equipo ganador y ACE la del perdedor. <a href="#/nota">Cómo se calcula la nota</a></p>`;
 }
 

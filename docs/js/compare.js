@@ -63,7 +63,15 @@ export const pingsSinceText = (stats, shift = 0) => (stats?.pingsSince ? `desde 
 // Every cell of the table opens that player's games in the history, sorted by the stat when the
 // history can sort by it (the rest open the list newest first).
 const ROW_SORT = { pings: 'pings', q: 'interrogaciones', kda: 'kda', kills: 'kills', deaths: 'muertes', dpm: 'dano', goldDiff15: 'oro15', score: 'nota', mvp: 'nota', wr: '', games: '' };
-const cellHref = (row, key) => `#/partidas?jugador=${encodeURIComponent(key)}${ROW_SORT[row.k] ? `&orden=${ROW_SORT[row.k]}` : ''}`;
+const cellHref = (row, key, dates = '') => `#/partidas?jugador=${encodeURIComponent(key)}${ROW_SORT[row.k] ? `&orden=${ROW_SORT[row.k]}` : ''}${dates}`;
+// The history's date filter for a range of the table (Spanish days).
+function rangeQuery(range) {
+  const r = RANGES.find(x => x[0] === range);
+  if (!r || r[2] == null) return '';
+  const today = madridDay(Date.now());
+  const from = madridDay(Date.parse(`${today}T12:00:00Z`) - r[2] * 864e5);
+  return `&desde=${from}&hasta=${range === 'ayer' ? from : today}`;
+}
 const valueOf = (row, g) => (g ? (row.get ? row.get(g) : g[row.k]) ?? null : null);
 
 /* ---------- the labels ---------- */
@@ -407,16 +415,16 @@ function streaksHtml() {
 
 /* ---------- page ---------- */
 const SHARED_STEP = 12;
-const st = { sharedShown: SHARED_STEP, picked: null, stats: null, error: null, chart: null, drawn: null, stat: 'dpm', win: '5', range: 'todo', a: null, b: null };
+const st = { trange: 'todo', sharedShown: SHARED_STEP, picked: null, stats: null, error: null, chart: null, drawn: null, stat: 'dpm', win: '5', range: 'todo', a: null, b: null };
 // Date range of the chart (Spanish days): [id, label, days back from today or null for all].
 const RANGES = [['todo', 'Todo el reto', null], ['hoy', 'Hoy', 0], ['ayer', 'Ayer', 1], ['3d', '3 días', 2], ['7d', '7 días', 6]];
-function inRange(row, shift) {
-  const r = RANGES.find(x => x[0] === st.range);
+function inRange(row, shift, range = st.range) {
+  const r = RANGES.find(x => x[0] === range);
   if (!r || r[2] == null) return true;
   const today = madridDay(Date.now());
   const day = madridDay(row.end + shift);
   const from = madridDay(Date.parse(`${today}T12:00:00Z`) - r[2] * 864e5);
-  return st.range === 'ayer' ? day === from : day >= from && day <= today;
+  return range === 'ayer' ? day === from : day >= from && day <= today;
 }
 const winOf = () => WINDOWS.find(w => w.id === st.win) || WINDOWS[1];
 const mounted = root => root.dataset.route === ROUTE;
@@ -457,7 +465,7 @@ function labelsHtml(stats) {
     <details class="lb-all"><summary>Ver las ${all.length} etiquetas y la clasificación de cada una</summary>
       <div class="cmp-labels lb-grid">${all.map(lb => {
         const h = holderOf.get(lb.id);
-        return `<article class="cmp-card lb-card" style="--c:${h ? viewOf(h)?.color || 'var(--muted)' : 'var(--line)'}">
+        return `<article class="cmp-card lb-card" id="lb-${lb.id}" style="--c:${h ? viewOf(h)?.color || 'var(--muted)' : 'var(--line)'}">
           <h3><span aria-hidden="true">${lb.emoji}</span> ${esc(lb.name)}${h ? '' : ' <small class="muted">sin dueño</small>'}</h3>
           ${rankHtml(stats, players, lb, h)}</article>`;
       }).join('')}</div>
@@ -616,33 +624,73 @@ function recordsHtml(stats) {
     <p class="hint">La mejor partida de cada uno en cada estadística (con el campeón); en verde, el récord del reto (en rojo si es para avergonzarse). Toca una para abrirla.</p>`;
 }
 
+// Pure: per-game averages from stats.json rows (what a date range can use), in the shape of
+// players[key].global for the fields the rows carry; the rest stay undefined (shown as —).
+export function rowGlobals(rows, keys) {
+  const acc = new Map(keys.map(k => [k, []]));
+  for (const r of rows || []) {
+    if (r.remake || !(r.duration > 0)) continue;
+    for (const e of r.players || []) acc.get(e.key)?.push({ e, min: r.duration / 60 });
+  }
+  const out = {};
+  for (const [k, gs] of acc) {
+    const n = gs.length;
+    if (!n) { out[k] = { games: 0 }; continue; }
+    const sum = f => gs.reduce((s, x) => s + (f(x) || 0), 0);
+    const avgOf = f => { const v = gs.map(f).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const mins = sum(x => x.min);
+    const K = sum(x => x.e.k), D = sum(x => x.e.d), A = sum(x => x.e.a);
+    const withPings = gs.filter(x => x.e.pings != null);
+    out[k] = {
+      games: n, wins: gs.filter(x => x.e.win).length, wr: gs.filter(x => x.e.win).length / n,
+      kda: (K + A) / Math.max(1, D), kills: K / n, deaths: D / n, assists: A / n,
+      kp: avgOf(x => x.e.kp), damageShare: avgOf(x => x.e.share),
+      dpm: sum(x => x.e.damage) / mins, cspm: sum(x => x.e.cs) / mins, gpm: sum(x => x.e.gold) / mins, vpm: sum(x => x.e.vision) / mins,
+      goldDiff15: avgOf(x => x.e.gd15), soloKills: sum(x => x.e.solo), score: avgOf(x => x.e.score),
+      mvp: gs.filter(x => x.e.tag === 'MVP').length,
+      pingGames: withPings.length,
+      pings: withPings.length ? withPings.reduce((s, x) => s + x.e.pings, 0) / withPings.length : null,
+      pingKinds: withPings.length ? { enemyMissingPings: withPings.reduce((s, x) => s + (x.e.q || 0), 0) / withPings.length } : null,
+    };
+  }
+  return out;
+}
+
 function tableHtml(stats) {
   const keys = (store.view?.order || []).map(p => String(p.key || '').toLowerCase()).filter(k => stats.players?.[k]);
   for (const k of Object.keys(stats.players || {})) if (!keys.includes(k)) keys.push(k);
   if (!keys.length) return '<p class="empty">Aún no hay partidas guardadas.</p>';
+  const shift = DEMO ? store.demoShift : 0;
+  const ranged = st.trange !== 'todo';
+  const G = ranged ? rowGlobals((stats.rows || []).filter(r => inRange(r, shift, st.trange)), keys) : null;
+  const glob = k => (ranged ? G[k] : stats.players[k].global);
+  const picker = `<div class="segs cmp-tranges" role="group" aria-label="Fechas de la tabla">${RANGES.map(([id, l]) =>
+    `<button type="button" class="seg${id === st.trange ? ' on' : ''}" data-trange="${id}" aria-pressed="${id === st.trange}">${esc(l)}</button>`).join('')}</div>`;
   const head = keys.map(k => {
     const p = viewOf(k);
     return `<th class="r" scope="col" style="--c:${p?.color || 'var(--muted)'}"><span class="cmp-th">${p ? playerLink(p) : esc(stats.players[k].name)}</span></th>`;
   }).join('');
   const body = ROWS.map(row => {
-    const vals = keys.map(k => valueOf(row, stats.players[k].global));
+    const vals = keys.map(k => valueOf(row, glob(k)));
     const known = vals.filter(v => v != null);
-    const enough = keys.map(k => (stats.players[k].global?.games || 0) >= MIN_GAMES);
+    const enough = keys.map(k => (glob(k)?.games || 0) >= (ranged ? 1 : MIN_GAMES));
     const ranked = vals.map((v, i) => (v != null && enough[i] ? v : null)).filter(v => v != null);
     const best = row.better && ranked.length > 1 ? (row.better > 0 ? Math.max(...ranked) : Math.min(...ranked)) : null;
     const worst = row.better && ranked.length > 1 ? (row.better > 0 ? Math.min(...ranked) : Math.max(...ranked)) : null;
     const cells = vals.map((v, i) => {
       const cls = best === worst || !enough[i] || v == null ? '' : v === best ? ' best' : v === worst ? ' worst' : '';
-      return `<td class="r num${cls}">${v == null ? '—' : `<a class="cmp-cell" href="${esc(cellHref(row, keys[i]))}" title="Ver sus partidas${ROW_SORT[row.k] ? ` ordenadas por ${esc(row.l.toLowerCase())}` : ''}">${esc(row.f(v))}</a>`}</td>`;
+      return `<td class="r num${cls}">${v == null ? '—' : `<a class="cmp-cell" href="${esc(cellHref(row, keys[i], rangeQuery(st.trange)))}" title="Ver sus partidas${ROW_SORT[row.k] ? ` ordenadas por ${esc(row.l.toLowerCase())}` : ''}">${esc(row.f(v))}</a>`}</td>`;
     }).join('');
     const chartable = SERIES.some(s => s.id === row.k);
     const label = chartable ? `<button type="button" class="linkish" data-stat="${row.k}">${esc(row.l)}</button>` : esc(row.l);
     return known.length ? `<tr><th scope="row">${label}</th>${cells}</tr>` : '';
   }).join('');
-  return `<div class="table-scroll"><table class="board cmp-table">
+  const label = RANGES.find(x => x[0] === st.trange)?.[1] || '';
+  const games = ranged ? keys.reduce((s, k) => s + (G[k]?.games || 0), 0) : null;
+  return `${picker}${ranged && !games ? '<p class="empty">Nadie jugó en esas fechas.</p>' : `<div class="table-scroll"><table class="board cmp-table">
       <thead><tr><th scope="col"><span class="sr-only">Estadística</span></th>${head}</tr></thead>
-      <tbody>${body}</tbody></table></div>
-    <p class="hint">Media por partida de todo el reto. En verde el mejor y en rojo el peor de cada fila (solo cuentan quienes tienen ${MIN_GAMES} partidas o más). Toca el nombre de una estadística subrayada para verla partida a partida abajo, o una cifra para abrir las partidas de ese jugador ordenadas por ella.</p>`;
+      <tbody>${body}</tbody></table></div>`}
+    <p class="hint">${ranged ? `Media por partida de ${label === 'Hoy' || label === 'Ayer' ? label.toLowerCase() : `los últimos ${label}`}, con lo que guarda cada fila del historial (las estadísticas que no tiene no salen). En verde el mejor y en rojo el peor de cada fila.` : `Media por partida de todo el reto. En verde el mejor y en rojo el peor de cada fila (solo cuentan quienes tienen ${MIN_GAMES} partidas o más).`} Toca el nombre de una estadística subrayada para verla partida a partida abajo, o una cifra para abrir las partidas de ese jugador ordenadas por ella.</p>`;
 }
 
 function chartShell() {
@@ -745,7 +793,7 @@ function render(root, full = true) {
     </section>
     <section class="block" aria-labelledby="cmp-t-h">
       <div class="block-head"><h2 id="cmp-t-h">Medias por partida</h2></div>
-      ${tableHtml(st.stats)}
+      <div id="cmp-table">${tableHtml(st.stats)}</div>
     </section>
     <section class="block" aria-labelledby="cmp-c-h">
       <div class="block-head"><h2 id="cmp-c-h">Partida a partida</h2></div>
@@ -769,9 +817,19 @@ function render(root, full = true) {
     </section>`;
   root.querySelectorAll('.duel-sel').forEach(el => el.addEventListener('change', onDuel));
   renderChart(root);
+  // #/comparar?etiqueta=<id>: open the list of every label on that one.
+  if (st.label) {
+    const card = root.querySelector(`#lb-${CSS.escape(st.label)}`);
+    if (card) {
+      card.closest('details').open = true;
+      card.classList.add('lb-hit');
+      requestAnimationFrame(() => card.scrollIntoView({ block: 'center' }));
+      st.label = null;
+    }
+  }
 }
 
-const writeQuery = () => history.replaceState(history.state, '', `#/comparar?stat=${st.stat}${st.win !== '5' ? `&media=${st.win}` : ''}${st.range !== 'todo' ? `&fechas=${st.range}` : ''}${st.a ? `&a=${encodeURIComponent(st.a)}&b=${encodeURIComponent(st.b)}` : ''}`);
+const writeQuery = () => history.replaceState(history.state, '', `#/comparar?stat=${st.stat}${st.win !== '5' ? `&media=${st.win}` : ''}${st.range !== 'todo' ? `&fechas=${st.range}` : ''}${st.trange !== 'todo' ? `&tabla=${st.trange}` : ''}${st.a ? `&a=${encodeURIComponent(st.a)}&b=${encodeURIComponent(st.b)}` : ''}`);
 
 function onDuel(e) {
   if (!lastRoot) return;
@@ -822,6 +880,14 @@ function onClick(e) {
     redrawDuel();
     return;
   }
+  const tr = e.target.closest('[data-trange]');
+  if (tr && lastRoot) {
+    st.trange = tr.dataset.trange;
+    writeQuery();
+    const box = lastRoot.querySelector('#cmp-table');
+    if (box) box.innerHTML = tableHtml(st.stats);
+    return;
+  }
   const rg = e.target.closest('[data-range]');
   if (rg && lastRoot) {
     st.range = rg.dataset.range;
@@ -855,6 +921,9 @@ export const comparePage = {
     if (qb) st.b = qb.toLowerCase();
     const fechas = params.query?.get('fechas');
     if (fechas && RANGES.some(r => r[0] === fechas)) st.range = fechas;
+    st.label = params.query?.get('etiqueta') || null;
+    const tabla = params.query?.get('tabla');
+    if (tabla && RANGES.some(r => r[0] === tabla)) st.trange = tabla;
     st.drawn = null;
     root.addEventListener('click', onClick);
     render(root);
