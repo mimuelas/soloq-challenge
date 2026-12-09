@@ -326,6 +326,7 @@ def player_game(match: dict, part: dict, der: dict, derived: dict) -> dict:
         "score": der.get("score"), "mvp": pid is not None and pid == mvp, "ace": pid is not None and pid == ace,
         "opponentId": der.get("opponentId"),
         "killSpots": der.get("kills") or [], "deathSpots": der.get("deaths") or [],
+        "pings": part.get("pings") if isinstance(part.get("pings"), dict) else None,
     }
 
 
@@ -337,6 +338,21 @@ def _avg(games, field, digits=2):
 def _total(games, field):
     vals = [g[field] for g in games if g.get(field) is not None]
     return int(sum(vals)) if vals else None
+
+
+def ping_stats(games: list) -> dict:
+    """Pings per game, total and by kind, over the games that carry them (matches stored before pings
+    were kept have none): pingGames says how many games the averages cover."""
+    with_pings = [g["pings"] for g in games if g.get("pings") is not None]
+    n = len(with_pings)
+    if not n:
+        return {"pingGames": 0, "pings": None, "pingKinds": None}
+    kinds = sorted({k for p in with_pings for k in p})
+    return {
+        "pingGames": n,
+        "pings": rnd(sum(sum(p.values()) for p in with_pings) / n, 1),
+        "pingKinds": {k: rnd(sum(p.get(k, 0) for p in with_pings) / n, 2) for k in kinds},
+    }
 
 
 def aggregate(games: list) -> dict:
@@ -386,6 +402,7 @@ def aggregate(games: list) -> dict:
         "comebacks": sum(1 for g in games if g["win"] and (g.get("teamGold15") or 0) <= -AHEAD_GOLD),
         "throws": sum(1 for g in games if not g["win"] and (g.get("teamGold15") or 0) >= AHEAD_GOLD),
     }
+    out.update(ping_stats(games))
     return out
 
 
@@ -492,15 +509,32 @@ def match_row(match: dict, derived: dict, games: list) -> dict:
         p = parts.get(pid)
         return None if p is None else [pid, p.get("championName") or ""]
 
+    kills = {}
+    for p in parts.values():
+        team = str(p.get("teamId"))
+        kills[team] = kills.get(team, 0) + (num(p.get("kills")) or 0)
+
+    def multi(g):
+        return 5 if g["pentas"] else 4 if g["quadras"] else 3 if g["triples"] else 2 if g["doubles"] else None
+
     return {
         "id": match.get("id"), "start": match.get("start"), "end": match.get("end"),
         "duration": match.get("duration"), "queue": match.get("queueId"), "remake": derived["remake"],
         "mvp": who(derived.get("mvp")), "ace": who(derived.get("ace")),
+        "kills": kills,
         "players": [{
             "key": g["key"], "team": g["team"], "win": g["win"], "champion": g["champion"], "role": g["role"],
             "k": g["kills"], "d": g["deaths"], "a": g["assists"], "cs": g["cs"], "gold": g["gold"],
             "damage": g["damage"], "score": g["score"],
             "tag": "MVP" if g["mvp"] else "ACE" if g["ace"] else None,
+            # Enough to read a game from the list without opening it.
+            "items": (parts.get(g["pid"]) or {}).get("items") or [],
+            "vs": (who(g.get("opponentId")) or [None, None])[1],
+            "kp": g["kp"], "share": g["damageShare"], "gd15": g["goldDiff15"], "vision": g["vision"],
+            "multi": multi(g), "solo": g["soloKills"], "fb": g["firstBlood"] or None,
+            # Pings in the game and how many were "?" (enemy missing); None for games stored before pings.
+            "pings": sum(g["pings"].values()) if g["pings"] is not None else None,
+            "q": g["pings"].get("enemyMissingPings", 0) if g["pings"] is not None else None,
         } for g in games],
     }
 
@@ -556,6 +590,8 @@ def build_stats(entries: list, players: list) -> dict:
         "players": out_players,
         "group": {"global": aggregate(all_games), "trends": group_trends},
         "headToHead": head_to_head(by_match, order),
+        # Start of the oldest game with pings: the web says "since …" for the ping numbers.
+        "pingsSince": min((r["start"] for r in rows if any(p["pings"] is not None for p in r["players"])), default=None),
         "rows": rows,
     }
 

@@ -1,17 +1,38 @@
 // Match history (#/partidas): who is playing now, games per day, and every game of the challenge
 // from stats.json `rows` (one row per match, newest first), without downloading each match.
-// Filters by player, champion, role and result combine and live in the hash query
-// (#/partidas?jugador=…&campeon=…&rol=…&resultado=…), so a filtered list can be shared and reloaded.
+// Filters by player, champion, role, result and date range, and the sort order, combine and live in
+// the hash query (#/partidas?jugador=…&campeon=…&rol=…&resultado=…&desde=2026-12-08&hasta=…&orden=nota),
+// so a filtered list can be shared and reloaded.
 import {
   esc, store, DEMO, POS_ES, ago, champName, champImg, matchData, matchHref, playerHref, playerLink, champLink, roleLink,
   playerByKey, refreshMs, stateReady, matchFilesReady, noMatchDataError, NO_MATCH_DATA, replaceHash, loadingHtml,
 } from './shared.js';
 import { TZ, madridDay, gamesPerDay } from './stats.js';
 import { liveStrip } from './live.js';
+import { itemImg, loadSets } from './ddragon.js';
 
 const PAGE = 25;
 const dec = x => x.toFixed(1).replace('.', ',');
 const RESULTS = { victoria: 'Victorias', derrota: 'Derrotas', remake: 'Remakes' };
+// Sort orders: the value of a row for the order (the best matching entry of the row counts).
+const kdaOf = e => (e.k + e.a) / Math.max(1, e.d);
+const SORTS = {
+  '': { label: 'Más nuevas' },
+  antiguas: { label: 'Más antiguas' },
+  nota: { label: 'Mejor nota', v: e => e.score ?? -1 },
+  peornota: { label: 'Peor nota', v: e => (e.score == null ? -99 : -e.score) },
+  kills: { label: 'Más kills', v: e => e.k },
+  muertes: { label: 'Más muertes', v: e => e.d },
+  kda: { label: 'Mejor KDA', v: kdaOf },
+  dano: { label: 'Más daño', v: e => e.damage || 0 },
+  oro15: { label: 'Más oro al 15 contra su rival', v: e => e.gd15 ?? -1e9 },
+  pings: { label: 'Más pings', v: e => e.pings ?? -1 },
+  interrogaciones: { label: 'Más «?» a su equipo', v: e => e.q ?? -1 },
+  larga: { label: 'Más largas', row: r => r.duration },
+  corta: { label: 'Más cortas', row: r => -r.duration },
+};
+const MULTI = { 2: 'Doble', 3: 'Triple', 4: 'Cuádruple', 5: 'PENTA' };
+const isDay = x => /^\d{4}-\d{2}-\d{2}$/.test(x || '');
 const fmtDay = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ });
 const fmtHour = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
 const fmtDayEs = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: TZ });
@@ -22,6 +43,7 @@ let filters = {};
 let lastKey = '';
 let liveHtml = '';
 let daysSig = '';
+let fOpen = false; // the folded filters were opened by hand (phone)
 // «Ver más» opened in this history entry (kept with the router's own state).
 const saveShown = () => history.replaceState({ ...(history.state || {}), shown }, '');
 
@@ -64,6 +86,11 @@ export function entryMatches(e, f) {
   return true;
 }
 
+// Entry filters (player, champion, role, result); the date range and the order apply to whole rows.
+const ENTRY_KEYS = ['jugador', 'campeon', 'rol', 'resultado'];
+const ALL_KEYS = [...ENTRY_KEYS, 'desde', 'hasta', 'orden'];
+const entryActive = f => ENTRY_KEYS.some(k => f[k]);
+
 function readFilters(query) {
   const f = {};
   const get = k => (query?.get(k) || '').trim();
@@ -71,12 +98,29 @@ function readFilters(query) {
   if (get('campeon')) f.campeon = get('campeon');
   if (get('rol')) f.rol = get('rol').toUpperCase();
   if (RESULTS[get('resultado')]) f.resultado = get('resultado');
+  if (isDay(get('desde'))) f.desde = get('desde');
+  if (isDay(get('hasta'))) f.hasta = get('hasta');
+  if (SORTS[get('orden')] && get('orden')) f.orden = get('orden');
   return f;
+}
+
+// Pure: is the row inside the date range (Spanish days, both ends included)?
+export function inRange(row, f) {
+  if (!f.desde && !f.hasta) return true;
+  const d = madridDay(row.end);
+  return (!f.desde || d >= f.desde) && (!f.hasta || d <= f.hasta);
+}
+
+// Quick ranges: [label, desde, hasta] relative to today in Spain.
+function quickRanges() {
+  const today = madridDay(Date.now());
+  const back = n => madridDay(Date.parse(`${today}T12:00:00Z`) - n * 864e5);
+  return [['Todo', '', ''], ['Hoy', today, today], ['Ayer', back(1), back(1)], ['3 días', back(2), today], ['7 días', back(6), today]];
 }
 
 function writeFilters() {
   const q = new URLSearchParams();
-  for (const k of ['jugador', 'campeon', 'rol', 'resultado']) if (filters[k]) q.set(k, filters[k]);
+  for (const k of ALL_KEYS) if (filters[k]) q.set(k, filters[k]);
   const qs = q.toString();
   replaceHash(`#/partidas${qs ? `?${qs}` : ''}`);
   saveShown();
@@ -150,13 +194,29 @@ function filterBar(rows) {
     + (all.some(e => !e.role) ? `<option value="NONE"${filters.rol === 'NONE' ? ' selected' : ''}>Sin rol</option>` : '');
   const sel = (id, label, all, opts) => `<label class="fl"><span>${label}</span><select id="${id}"><option value="">${all}</option>${opts}</select></label>`;
   const active = Object.keys(filters).length;
-  return `<div class="filters" role="search" aria-label="Filtrar partidas">
+  const days = rows.map(r => madridDay(r.end)).sort();
+  const minDay = days[0] || '', maxDay = days[days.length - 1] || '';
+  const chips = quickRanges().map(([label, a, b]) => {
+    const on = (filters.desde || '') === a && (filters.hasta || '') === b;
+    return `<button type="button" class="rchip${on ? ' on' : ''}" data-desde="${a}" data-hasta="${b}" aria-pressed="${on}">${label}</button>`;
+  }).join('');
+  const sortOpts = Object.entries(SORTS).filter(([k]) => k).map(([k, o]) => `<option value="${k}"${filters.orden === k ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
+  // On a phone the filters fold into one line until opened (or while some filter is on).
+  const open = active || fOpen || !matchMedia('(max-width: 680px)').matches;
+  return `<details class="fbox" id="fbox"${open ? ' open' : ''}><summary>Filtros, fechas y orden${active ? ` <span class="fcount">${active}</span>` : ''}</summary>
+  <div class="range" role="group" aria-label="Rango de fechas">
+    <div class="chips">${chips}</div>
+    <label class="fl fl-date"><span>Desde</span><input type="date" id="f-desde" value="${esc(filters.desde || '')}" min="${minDay}" max="${maxDay}"></label>
+    <label class="fl fl-date"><span>Hasta</span><input type="date" id="f-hasta" value="${esc(filters.hasta || '')}" min="${minDay}" max="${maxDay}"></label>
+    <label class="fl"><span>Ordenar</span><select id="f-orden"><option value="">${SORTS[''].label}</option>${sortOpts}</select></label>
+  </div>
+  <div class="filters" role="search" aria-label="Filtrar partidas">
     ${sel('f-jugador', 'Jugador', 'Todos', players.map(p => `<option value="${esc(String(p.key).toLowerCase())}"${filters.jugador === String(p.key).toLowerCase() ? ' selected' : ''}>${esc(p.name)}</option>`).join(''))}
     ${sel('f-campeon', 'Campeón', 'Todos', champOpts)}
     ${sel('f-rol', 'Rol', 'Todos', roleOpts)}
     ${sel('f-resultado', 'Resultado', 'Todos', Object.entries(RESULTS).map(([k, l]) => `<option value="${k}"${filters.resultado === k ? ' selected' : ''}>${l}</option>`).join(''))}
     ${active ? '<button type="button" class="link" id="f-clear">Quitar filtros</button>' : ''}
-  </div>`;
+  </div></details>`;
 }
 
 function entryHtml(row, e, dim) {
@@ -169,16 +229,29 @@ function entryHtml(row, e, dim) {
     const txt = `${x.team === e.team ? 'con' : 'contra'} ${esc(q ? q.name : x.key)}`;
     return q ? `<a class="tag" href="${playerHref(q)}">${txt}</a>` : `<span class="tag">${txt}</span>`;
   }).join('');
-  const kda = (e.k + e.a) / Math.max(1, e.d);
+  const kda = kdaOf(e);
   const mins = row.duration / 60;
   const tag = e.tag ? `<span class="badge ${e.tag === 'MVP' ? 'mvp' : 'ace'}">${esc(e.tag)}</span>` : '';
+  const vs = e.vs ? ` <span class="vs">vs ${esc(champName(e.vs))}</span>` : '';
+  const flags = [
+    e.multi ? `<span class="flag multi m${e.multi}">${MULTI[e.multi]}</span>` : '',
+    e.fb ? '<span class="flag">Primera sangre</span>' : '',
+    e.solo ? `<span class="flag">${e.solo} solo kill${e.solo === 1 ? '' : 's'}</span>` : '',
+  ].join('');
+  const items = (e.items || []).length ? `<span class="ment-items">${e.items.slice(0, 6).map(id => itemImg(id, 'ico')).join('')}</span>` : '';
+  const team = row.kills ? row.kills[String(e.team)] : null;
+  const gd = e.gd15 != null ? `<span class="${e.gd15 >= 0 ? 'up' : 'down'}">${e.gd15 >= 0 ? '+' : ''}${(e.gd15 / 1000).toFixed(1).replace('.', ',')}k al 15</span>` : '';
+  const extra = e.kp != null || e.damage ? `<span class="ment-more">${e.kp != null ? `<span title="Participación en kills">${Math.round(e.kp * 100)}% KP${team != null ? ` de ${team}` : ''}</span>` : ''}
+      <span title="Daño a campeones${e.share != null ? ` (${Math.round(e.share * 100)}% de su equipo)` : ''}">${(e.damage / 1000).toFixed(1).replace('.', ',')}k daño${e.share != null ? ` · ${Math.round(e.share * 100)}%` : ''}</span>
+      <span title="Oro ganado">${(e.gold / 1000).toFixed(1).replace('.', ',')}k oro</span>${gd}${e.vision != null ? `<span title="Puntuación de visión">${e.vision} visión</span>` : ''}${e.pings != null ? `<span title="Pings que hizo en la partida; «?» = enemigo desaparecido">📣 ${e.pings} pings${e.q ? ` · ${e.q} «?»` : ''}</span>` : ''}</span>` : '';
   const score = e.score != null ? `<a class="score score-link" href="#/nota" title="Nota de la partida (0-10): cómo se calcula">${dec(e.score)}</a>` : '<span class="score muted">—</span>';
   return `<div class="ment ${cls}${dim ? ' dim' : ''}">
     <span class="game-stripe"></span>
     ${champImg(e.champion, 'champ')}
     <div class="game-main">
       <span class="game-line">${p ? playerLink(p, null, 'strong') : `<b>${esc(e.key)}</b>`} · ${champLink(e.champion, e.key)}${mates}</span>
-      <span class="game-sub"><span class="res">${resTxt}</span> · ${roleLink(e.role, e.key)}</span>
+      <span class="game-sub"><span class="res">${resTxt}</span> · ${roleLink(e.role, e.key)}${vs}${flags}</span>
+      ${items}${extra}
     </div>
     <div class="game-stat">${e.k}/${e.d}/${e.a}<small>${dec(kda)} KDA</small></div>
     <div class="game-stat hide-sm">${e.cs} CS<small>${mins ? dec(e.cs / mins) : '0'}/min</small></div>
@@ -189,11 +262,40 @@ function entryHtml(row, e, dim) {
 function rowHtml(row, active) {
   const ents = row.entries.map(e => entryHtml(row, e, active && !entryMatches(e, filters))).join('');
   const mins = Math.floor(row.duration / 60), secs = String(row.duration % 60).padStart(2, '0');
+  const score = row.kills ? `<span class="muted mrow-kills" title="Kills de cada equipo">${row.kills['100'] ?? 0} – ${row.kills['200'] ?? 0} kills</span>` : '';
   return `<li class="mrow linked">
     <a class="cover" href="${esc(matchHref(row.id))}" aria-label="Ver partida del ${esc(`${fmtDay.format(row.end)}, ${fmtHour.format(row.end)}`)}"></a>
-    <div class="mrow-when"><b>${esc(fmtDay.format(row.end))}</b><span>${esc(fmtHour.format(row.end))}</span><span class="muted">${mins}:${secs}</span><span class="muted mrow-ago">${esc(ago(row.end))}</span></div>
+    <div class="mrow-when"><b>${esc(fmtDay.format(row.end))}</b><span>${esc(fmtHour.format(row.end))}</span><span class="muted">${mins}:${secs}</span>${score}<span class="muted mrow-ago">${esc(ago(row.end))}</span></div>
     <div class="mrow-ents">${ents}</div>
   </li>`;
+}
+
+// Rows with a header per Spanish day (only in date order): «Hoy · 12 partidas · 8V 4D».
+const fmtDayLong = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ });
+function listHtml(rows, all, active, byDay) {
+  if (!byDay) return rows.map(r => rowHtml(r, active)).join('');
+  const today = madridDay(Date.now());
+  const yesterday = madridDay(Date.now() - 864e5);
+  const stats = new Map();
+  for (const r of all) {
+    const d = madridDay(r.end);
+    const x = stats.get(d) || { n: 0, w: 0, l: 0 };
+    x.n++;
+    for (const e of r.entries) if (!e.remake && (!active || entryMatches(e, filters))) { if (e.win) x.w++; else x.l++; }
+    stats.set(d, x);
+  }
+  let prev = '';
+  return rows.map(r => {
+    const d = madridDay(r.end);
+    let head = '';
+    if (d !== prev) {
+      prev = d;
+      const x = stats.get(d);
+      const label = d === today ? 'Hoy' : d === yesterday ? 'Ayer' : fmtDayLong.format(r.end);
+      head = `<li class="mday"><b>${esc(label)}</b><span>${x.n} ${x.n === 1 ? 'partida' : 'partidas'} · <span class="up">${x.w}V</span> <span class="down">${x.l}D</span></span></li>`;
+    }
+    return head + rowHtml(r, active);
+  }).join('');
 }
 
 function render(root, data) {
@@ -206,16 +308,30 @@ function render(root, data) {
     const hit = rows.flatMap(r => r.entries).find(e => String(e.champion).toLowerCase() === want);
     if (hit) filters.campeon = hit.champion;
   }
-  const active = Object.keys(filters).length > 0;
-  const list = active ? rows.filter(r => r.entries.some(e => entryMatches(e, filters))) : rows;
-  const hits = rows.flatMap(r => r.entries).filter(e => !active || entryMatches(e, filters));
-  const wins = hits.filter(e => !e.remake && e.win).length;
-  const losses = hits.filter(e => !e.remake && !e.win).length;
-  const summary = `${list.length} ${list.length === 1 ? 'partida' : 'partidas'}${hits.length ? ` · ${wins}V ${losses}D${wins + losses ? ` (${Math.round(wins / (wins + losses) * 100)}%)` : ''}` : ''}`;
+  const active = entryActive(filters);
+  const ranged = rows.filter(r => inRange(r, filters));
+  let list = active ? ranged.filter(r => r.entries.some(e => entryMatches(e, filters))) : ranged;
+  const sort = SORTS[filters.orden || ''];
+  if (filters.orden === 'antiguas') list = [...list].reverse();
+  else if (sort?.row) list = [...list].sort((a, b) => sort.row(b) - sort.row(a));
+  else if (sort?.v) {
+    const best = r => Math.max(...r.entries.filter(e => !e.remake && (!active || entryMatches(e, filters))).map(sort.v), -1e12);
+    list = [...list].sort((a, b) => best(b) - best(a) || b.end - a.end);
+  }
+  const hits = list.flatMap(r => r.entries).filter(e => !active || entryMatches(e, filters));
+  const played = hits.filter(e => !e.remake);
+  const wins = played.filter(e => e.win).length;
+  const losses = played.length - wins;
+  const sum = f => played.reduce((s, e) => s + (f(e) || 0), 0);
+  const scored = played.filter(e => e.score != null);
+  const summary = `${list.length} ${list.length === 1 ? 'partida' : 'partidas'}${hits.length ? ` · ${wins}V ${losses}D${wins + losses ? ` (${Math.round(wins / (wins + losses) * 100)}%)` : ''}` : ''}`
+    + (played.length ? ` · KDA ${dec((sum(e => e.k) + sum(e => e.a)) / Math.max(1, sum(e => e.d)))}` : '')
+    + (scored.length ? ` · nota media ${dec(scored.reduce((s, e) => s + e.score, 0) / scored.length)}` : '');
   const body = !rows.length ? '<p class="empty">Aún no hay partidas del reto guardadas.</p>'
     : !list.length ? '<p class="empty">Ninguna partida cumple estos filtros. <button type="button" class="link" id="f-clear2">Quitar filtros</button></p>'
-      : `<ol class="mlist">${list.slice(0, shown).map(r => rowHtml(r, active)).join('')}</ol>
-        ${list.length > shown ? `<p class="more"><button type="button" class="btn-link" id="m-more">Ver más partidas (${list.length - shown} más)</button></p>` : ''}`;
+      : `<ol class="mlist">${listHtml(list.slice(0, shown), list, active, !filters.orden || filters.orden === 'antiguas')}</ol>
+        ${list.length > shown ? `<p class="more"><button type="button" class="btn-link" id="m-more">Ver ${Math.min(PAGE, list.length - shown)} más</button>
+          <button type="button" class="btn-link ghost" id="m-all">Ver las ${list.length}</button></p>` : ''}`;
   sec.innerHTML = `<div class="block-head"><h2 id="ml-h">Partidas</h2><p class="hint" id="ml-sum" aria-live="polite">${summary}</p></div>
     ${filterBar(rows)}
     ${body}`;
@@ -236,9 +352,23 @@ function wire(root, data) {
     render(root, data);
     root.querySelector(`#f-${k}`)?.focus();
   };
-  for (const k of ['jugador', 'campeon', 'rol', 'resultado']) {
+  for (const k of [...ENTRY_KEYS, 'desde', 'hasta', 'orden']) {
     root.querySelector(`#f-${k}`)?.addEventListener('change', e => set(k, e.target.value));
   }
+  root.querySelector('#fbox')?.addEventListener('toggle', e => { fOpen = e.target.open; });
+  root.querySelectorAll('.range .rchip').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.desde) filters.desde = b.dataset.desde; else delete filters.desde;
+    if (b.dataset.hasta) filters.hasta = b.dataset.hasta; else delete filters.hasta;
+    shown = PAGE;
+    writeFilters();
+    render(root, data);
+    root.querySelector('.range .rchip.on')?.focus();
+  }));
+  root.querySelector('#m-all')?.addEventListener('click', () => {
+    shown = Infinity;
+    saveShown();
+    render(root, data);
+  });
   const clear = () => { filters = {}; shown = PAGE; writeFilters(); render(root, data); };
   root.querySelector('#f-clear')?.addEventListener('click', clear);
   root.querySelector('#f-clear2')?.addEventListener('click', clear);
@@ -247,7 +377,7 @@ function wire(root, data) {
     shown += PAGE;
     saveShown();
     render(root, data);
-    root.querySelectorAll('.mlist > li')[first]?.querySelector('a')?.focus({ preventScroll: true });
+    root.querySelectorAll('.mlist > li.mrow')[first]?.querySelector('a')?.focus({ preventScroll: true });
   });
 }
 
@@ -272,7 +402,7 @@ function update(root) {
     if (root.dataset.route !== 'partidas') return;
     // Repaint only when something visible changed (new games, champion names, player list), so the
     // minute-by-minute refresh doesn't close an open dropdown or drop keyboard focus.
-    const key = `${data.rows?.length}|${data.rows?.[0]?.id}|${store.ddVersion}|${champName('LeeSin')}|${store.view.players.length}`;
+    const key = `${data.rows?.length}|${data.rows?.[0]?.id}|${store.ddVersion}|${champName('LeeSin')}|${store.view.players.length}|${itemsReady}`;
     if (key === lastKey) return;
     const scrolled = window.scrollY;
     const again = lastKey !== '';
@@ -287,6 +417,9 @@ function update(root) {
   });
 }
 
+// Item names (tooltips) come from Data Dragon: load them once, then repaint.
+let itemsReady = false;
+
 export const matchesPage = {
   title: 'Partidas',
   mount(root, params) {
@@ -297,6 +430,7 @@ export const matchesPage = {
     root.innerHTML = SHELL;
     lastKey = ''; liveHtml = ''; daysSig = '';
     update(root);
+    if (!itemsReady) loadSets('item').then(() => { itemsReady = true; if (root.dataset.route === 'partidas') update(root); }).catch(() => {});
   },
   update,
 };

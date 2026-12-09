@@ -1,0 +1,51 @@
+{
+ "schema": 1,
+ "note": "Demo data for ?demo (invented clips, same shape as clips.json). Dates are shifted by the page.",
+ "clips": [
+  {
+   "id": "d1",
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+   "platform": "youtube",
+   "players": [
+    "kaiser#demo"
+   ],
+   "title": "Kaiser se tira solo al barón",
+   "by": "Garbanzo",
+   "at": "2026-12-08T21:10:00Z"
+  },
+  {
+   "id": "d2",
+   "url": "https://clips.twitch.tv/DemoClipSlug",
+   "platform": "twitch",
+   "players": [
+    "torpedo#demo",
+    "nebulosa#demo"
+   ],
+   "title": "Pentakill robado",
+   "by": "Torpedo",
+   "at": "2026-12-08T19:40:00Z"
+  },
+  {
+   "id": "d3",
+   "url": "https://medal.tv/games/league-of-legends/clips/abc123/def456",
+   "platform": "medal",
+   "players": [
+    "garbanzo#demo"
+   ],
+   "title": "",
+   "by": "Pistacho",
+   "at": "2026-12-08T12:05:00Z"
+  },
+  {
+   "id": "d4",
+   "url": "https://streamable.com/abcde",
+   "platform": "streamable",
+   "players": [
+    "pistacho#demo"
+   ],
+   "title": "El flash más triste de EUW",
+   "by": "Kaiser",
+   "at": "2026-12-07T23:30:00Z"
+  }
+ ]
+}

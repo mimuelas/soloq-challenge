@@ -2,16 +2,16 @@
  "meta": {
   "status": "ok",
   "message": "",
-  "ddragonVersion": "16.23.1",
+  "ddragonVersion": "16.24.1",
   "demo": true,
-  "updatedAt": "2026-12-08T21:08:00Z",
-  "checkedAt": "2026-12-08T21:08:00Z"
+  "updatedAt": "2026-12-09T16:52:00Z",
+  "checkedAt": "2026-12-09T16:52:00Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
   "server": "EUW",
-  "start": "2026-11-26T00:00:00Z",
-  "end": "2027-01-10T00:00:00Z"
+  "start": "2026-11-27T00:00:00Z",
+  "end": "2027-01-11T00:00:00Z"
  },
  "players": [
   {
@@ -21,260 +21,260 @@
    "profileIconId": 4,
    "level": 302,
    "rank": {
-    "tier": "GOLD",
-    "division": "I",
-    "lp": 78,
-    "wins": 48,
-    "losses": 59,
+    "tier": "PLATINUM",
+    "division": "IV",
+    "lp": 10,
+    "wins": 74,
+    "losses": 45,
     "hotStreak": false
    },
    "startRank": null,
    "history": [
     {
-     "t": "2026-11-25T17:00:00Z",
+     "t": "2026-11-26T17:00:00Z",
      "tier": "GOLD",
      "division": "II",
      "lp": 40,
-     "wins": 31,
-     "losses": 47
+     "wins": 57,
+     "losses": 33
     },
     {
-     "t": "2026-11-27T17:32:58Z",
+     "t": "2026-11-28T17:42:58Z",
      "tier": "GOLD",
      "division": "II",
-     "lp": 16,
-     "wins": 31,
-     "losses": 48
+     "lp": 21,
+     "wins": 57,
+     "losses": 34
     },
     {
-     "t": "2026-11-27T18:23:02Z",
+     "t": "2026-11-28T18:21:02Z",
      "tier": "GOLD",
      "division": "II",
-     "lp": 36,
-     "wins": 32,
-     "losses": 48
+     "lp": 44,
+     "wins": 58,
+     "losses": 34
     },
     {
-     "t": "2026-11-27T19:15:11Z",
+     "t": "2026-11-28T19:02:11Z",
      "tier": "GOLD",
      "division": "II",
-     "lp": 58,
-     "wins": 33,
-     "losses": 48
+     "lp": 69,
+     "wins": 59,
+     "losses": 34
     },
     {
-     "t": "2026-11-28T19:25:28Z",
+     "t": "2026-11-29T19:19:28Z",
      "tier": "GOLD",
      "division": "II",
-     "lp": 83,
-     "wins": 34,
-     "losses": 48
+     "lp": 96,
+     "wins": 60,
+     "losses": 34
     },
     {
-     "t": "2026-11-28T19:56:49Z",
+     "t": "2026-11-29T19:42:49Z",
      "tier": "GOLD",
      "division": "I",
-     "lp": 4,
-     "wins": 35,
-     "losses": 48
+     "lp": 21,
+     "wins": 61,
+     "losses": 34
     },
     {
-     "t": "2026-11-28T20:22:42Z",
-     "tier": "GOLD",
-     "division": "I",
-     "lp": 25,
-     "wins": 36,
-     "losses": 48
-    },
-    {
-     "t": "2026-11-29T19:53:39Z",
+     "t": "2026-11-29T20:34:42Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 44,
-     "wins": 37,
-     "losses": 48
+     "wins": 62,
+     "losses": 34
     },
     {
-     "t": "2026-11-29T20:32:30Z",
+     "t": "2026-11-30T19:42:39Z",
      "tier": "GOLD",
      "division": "I",
-     "lp": 64,
-     "wins": 38,
-     "losses": 48
+     "lp": 66,
+     "wins": 63,
+     "losses": 34
     },
     {
-     "t": "2026-12-03T22:10:33Z",
+     "t": "2026-11-30T20:31:30Z",
      "tier": "GOLD",
      "division": "I",
-     "lp": 89,
-     "wins": 39,
-     "losses": 48
+     "lp": 86,
+     "wins": 64,
+     "losses": 34
     },
     {
-     "t": "2026-12-03T22:50:24Z",
+     "t": "2026-12-04T22:01:33Z",
+     "tier": "PLATINUM",
+     "division": "IV",
+     "lp": 9,
+     "wins": 65,
+     "losses": 34
+    },
+    {
+     "t": "2026-12-04T22:54:24Z",
      "tier": "GOLD",
      "division": "I",
-     "lp": 72,
-     "wins": 39,
-     "losses": 49
+     "lp": 86,
+     "wins": 65,
+     "losses": 35
     },
     {
-     "t": "2026-12-04T17:46:34Z",
+     "t": "2026-12-05T17:56:34Z",
      "tier": "GOLD",
      "division": "I",
-     "lp": 48,
-     "wins": 39,
-     "losses": 50
+     "lp": 62,
+     "wins": 65,
+     "losses": 36
     },
     {
-     "t": "2026-12-04T18:31:44Z",
+     "t": "2026-12-05T18:35:44Z",
+     "tier": "GOLD",
+     "division": "I",
+     "lp": 88,
+     "wins": 66,
+     "losses": 36
+    },
+    {
+     "t": "2026-12-05T19:06:54Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 68,
-     "wins": 40,
-     "losses": 50
+     "wins": 66,
+     "losses": 37
     },
     {
-     "t": "2026-12-04T19:04:54Z",
-     "tier": "GOLD",
-     "division": "I",
-     "lp": 47,
-     "wins": 40,
-     "losses": 51
-    },
-    {
-     "t": "2026-12-04T19:42:11Z",
-     "tier": "GOLD",
-     "division": "I",
-     "lp": 23,
-     "wins": 40,
-     "losses": 52
-    },
-    {
-     "t": "2026-12-05T20:42:41Z",
-     "tier": "GOLD",
-     "division": "II",
-     "lp": 99,
-     "wins": 40,
-     "losses": 53
-    },
-    {
-     "t": "2026-12-05T21:15:09Z",
-     "tier": "GOLD",
-     "division": "II",
-     "lp": 78,
-     "wins": 40,
-     "losses": 54
-    },
-    {
-     "t": "2026-12-05T21:49:12Z",
-     "tier": "GOLD",
-     "division": "I",
-     "lp": 4,
-     "wins": 41,
-     "losses": 54
-    },
-    {
-     "t": "2026-12-05T22:21:58Z",
-     "tier": "GOLD",
-     "division": "I",
-     "lp": 23,
-     "wins": 42,
-     "losses": 54
-    },
-    {
-     "t": "2026-12-06T18:15:47Z",
+     "t": "2026-12-05T19:54:11Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 48,
-     "wins": 43,
-     "losses": 54
+     "wins": 66,
+     "losses": 38
     },
     {
-     "t": "2026-12-07T18:32:07Z",
+     "t": "2026-12-06T20:37:41Z",
      "tier": "GOLD",
      "division": "I",
-     "lp": 73,
-     "wins": 44,
-     "losses": 54
+     "lp": 28,
+     "wins": 66,
+     "losses": 39
     },
     {
-     "t": "2026-12-07T19:02:19Z",
+     "t": "2026-12-06T21:18:09Z",
      "tier": "GOLD",
      "division": "I",
-     "lp": 95,
-     "wins": 45,
-     "losses": 54
+     "lp": 10,
+     "wins": 66,
+     "losses": 40
     },
     {
-     "t": "2026-12-07T19:38:44Z",
-     "tier": "PLATINUM",
-     "division": "IV",
-     "lp": 21,
-     "wins": 46,
-     "losses": 54
+     "t": "2026-12-06T21:49:12Z",
+     "tier": "GOLD",
+     "division": "I",
+     "lp": 36,
+     "wins": 67,
+     "losses": 40
     },
     {
-     "t": "2026-12-07T20:12:59Z",
-     "tier": "PLATINUM",
-     "division": "IV",
-     "lp": 4,
-     "wins": 46,
-     "losses": 55
+     "t": "2026-12-06T22:21:58Z",
+     "tier": "GOLD",
+     "division": "I",
+     "lp": 55,
+     "wins": 68,
+     "losses": 40
     },
     {
-     "t": "2026-12-07T20:43:07Z",
+     "t": "2026-12-07T18:15:47Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 80,
-     "wins": 46,
-     "losses": 56
+     "wins": 69,
+     "losses": 40
     },
     {
-     "t": "2026-12-08T16:31:03Z",
-     "tier": "GOLD",
-     "division": "I",
-     "lp": 63,
-     "wins": 46,
-     "losses": 57
+     "t": "2026-12-08T18:32:07Z",
+     "tier": "PLATINUM",
+     "division": "IV",
+     "lp": 5,
+     "wins": 70,
+     "losses": 40
     },
     {
-     "t": "2026-12-08T17:08:16Z",
-     "tier": "GOLD",
-     "division": "I",
-     "lp": 89,
-     "wins": 47,
-     "losses": 57
+     "t": "2026-12-08T19:02:19Z",
+     "tier": "PLATINUM",
+     "division": "IV",
+     "lp": 27,
+     "wins": 71,
+     "losses": 40
     },
     {
-     "t": "2026-12-08T17:39:45Z",
-     "tier": "GOLD",
-     "division": "I",
-     "lp": 70,
-     "wins": 47,
-     "losses": 58
+     "t": "2026-12-08T19:38:44Z",
+     "tier": "PLATINUM",
+     "division": "IV",
+     "lp": 53,
+     "wins": 72,
+     "losses": 40
     },
     {
-     "t": "2026-12-08T18:06:47Z",
-     "tier": "GOLD",
-     "division": "I",
-     "lp": 96,
-     "wins": 48,
-     "losses": 58
+     "t": "2026-12-08T20:12:59Z",
+     "tier": "PLATINUM",
+     "division": "IV",
+     "lp": 36,
+     "wins": 72,
+     "losses": 41
     },
     {
-     "t": "2026-12-08T18:49:26Z",
+     "t": "2026-12-08T20:43:07Z",
+     "tier": "PLATINUM",
+     "division": "IV",
+     "lp": 12,
+     "wins": 72,
+     "losses": 42
+    },
+    {
+     "t": "2026-12-09T11:31:03Z",
      "tier": "GOLD",
      "division": "I",
-     "lp": 78,
-     "wins": 48,
-     "losses": 59
+     "lp": 95,
+     "wins": 72,
+     "losses": 43
+    },
+    {
+     "t": "2026-12-09T12:08:16Z",
+     "tier": "PLATINUM",
+     "division": "IV",
+     "lp": 21,
+     "wins": 73,
+     "losses": 43
+    },
+    {
+     "t": "2026-12-09T12:39:45Z",
+     "tier": "PLATINUM",
+     "division": "IV",
+     "lp": 2,
+     "wins": 73,
+     "losses": 44
+    },
+    {
+     "t": "2026-12-09T13:06:47Z",
+     "tier": "PLATINUM",
+     "division": "IV",
+     "lp": 28,
+     "wins": 74,
+     "losses": 44
+    },
+    {
+     "t": "2026-12-09T13:49:26Z",
+     "tier": "PLATINUM",
+     "division": "IV",
+     "lp": 10,
+     "wins": 74,
+     "losses": 45
     }
    ],
    "matches": [
     {
      "id": "EUW1_7412004551",
-     "end": 1796755106640,
+     "end": 1796823506640,
      "duration": 2079,
      "champion": "Ahri",
      "position": "MIDDLE",
@@ -293,7 +293,7 @@
     },
     {
      "id": "EUW1_7412004514",
-     "end": 1796752487640,
+     "end": 1796820887640,
      "duration": 1322,
      "champion": "Ahri",
      "position": "MIDDLE",
@@ -312,7 +312,7 @@
     },
     {
      "id": "EUW1_7412004477",
-     "end": 1796750865640,
+     "end": 1796819265640,
      "duration": 1949,
      "champion": "Ahri",
      "position": "MIDDLE",
@@ -331,7 +331,7 @@
     },
     {
      "id": "EUW1_7412004403",
-     "end": 1796748676640,
+     "end": 1796817076640,
      "duration": 1693,
      "champion": "Ahri",
      "position": "MIDDLE",
@@ -350,7 +350,7 @@
     },
     {
      "id": "EUW1_7412004329",
-     "end": 1796746443640,
+     "end": 1796814843640,
      "duration": 1359,
      "champion": "Ahri",
      "position": "MIDDLE",
@@ -369,7 +369,7 @@
     },
     {
      "id": "EUW1_7412004070",
-     "end": 1796675887952,
+     "end": 1796762287952,
      "duration": 1508,
      "champion": "Ahri",
      "position": "MIDDLE",
@@ -388,7 +388,7 @@
     },
     {
      "id": "EUW1_7412003996",
-     "end": 1796673719952,
+     "end": 1796760119952,
      "duration": 1395,
      "champion": "Gragas",
      "position": "TOP",
@@ -407,7 +407,7 @@
     },
     {
      "id": "EUW1_7412003922",
-     "end": 1796671604952,
+     "end": 1796758004952,
      "duration": 1945,
      "champion": "Gragas",
      "position": "TOP",
@@ -426,7 +426,7 @@
     },
     {
      "id": "EUW1_7412003848",
-     "end": 1796669179952,
+     "end": 1796755579952,
      "duration": 1332,
      "champion": "Ahri",
      "position": "MIDDLE",
@@ -445,7 +445,7 @@
     },
     {
      "id": "EUW1_7412003774",
-     "end": 1796667307952,
+     "end": 1796753707952,
      "duration": 2187,
      "champion": "Syndra",
      "position": "MIDDLE",
@@ -464,7 +464,7 @@
     },
     {
      "id": "EUW1_7412003478",
-     "end": 1796580227065,
+     "end": 1796666627065,
      "duration": 1485,
      "champion": "Syndra",
      "position": "MIDDLE",
@@ -483,7 +483,7 @@
     },
     {
      "id": "EUW1_7412003367",
-     "end": 1796508898081,
+     "end": 1796595298081,
      "duration": 1606,
      "champion": "Gragas",
      "position": "TOP",
@@ -502,16 +502,16 @@
     },
     {
      "id": "EUW1_7412003293",
-     "end": 1796506992081,
+     "end": 1796593392081,
      "duration": 1383,
      "champion": "Jayce",
      "position": "TOP",
      "win": true,
      "remake": false,
-     "kills": 9,
-     "deaths": 2,
+     "kills": 7,
+     "deaths": 5,
      "assists": 7,
-     "cs": 180,
+     "cs": 196,
      "vision": 8,
      "damage": 17494,
      "gold": 10753,
@@ -521,305 +521,305 @@
     },
     {
      "id": "EUW1_7412003219",
-     "end": 1796504949081,
+     "end": 1796591349081,
      "duration": 1708,
-     "champion": "Jayce",
+     "champion": "Gragas",
      "position": "TOP",
      "win": false,
      "remake": false,
-     "kills": 4,
+     "kills": 6,
      "deaths": 5,
-     "assists": 8,
-     "cs": 221,
-     "vision": 31,
-     "damage": 22587,
-     "gold": 13170,
+     "assists": 3,
+     "cs": 203,
+     "vision": 29,
+     "damage": 23638,
+     "gold": 10140,
      "multikill": 2,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412003108",
-     "end": 1796502701081,
+     "end": 1796589101081,
      "duration": 1668,
      "champion": "Sylas",
      "position": "MIDDLE",
      "win": false,
      "remake": false,
-     "kills": 7,
-     "deaths": 6,
-     "assists": 5,
-     "cs": 185,
-     "vision": 6,
-     "damage": 32156,
-     "gold": 10414,
+     "kills": 4,
+     "deaths": 4,
+     "assists": 3,
+     "cs": 191,
+     "vision": 13,
+     "damage": 21829,
+     "gold": 10486,
      "multikill": 2,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412002627",
-     "end": 1796413151143,
+     "end": 1796499551143,
      "duration": 1517,
-     "champion": "Ahri",
+     "champion": "Syndra",
      "position": "MIDDLE",
      "win": false,
      "remake": false,
      "kills": 3,
-     "deaths": 4,
-     "assists": 5,
+     "deaths": 5,
+     "assists": 9,
      "cs": 170,
-     "vision": 16,
-     "damage": 16000,
-     "gold": 10605,
+     "vision": 12,
+     "damage": 21090,
+     "gold": 9935,
      "multikill": 1,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412002516",
-     "end": 1796410914143,
+     "end": 1796497314143,
      "duration": 1870,
-     "champion": "Gragas",
-     "position": "TOP",
+     "champion": "Ahri",
+     "position": "MIDDLE",
      "win": false,
      "remake": false,
-     "kills": 7,
-     "deaths": 4,
-     "assists": 2,
-     "cs": 235,
-     "vision": 24,
-     "damage": 27906,
-     "gold": 13115,
+     "kills": 4,
+     "deaths": 7,
+     "assists": 4,
+     "cs": 253,
+     "vision": 20,
+     "damage": 30506,
+     "gold": 13937,
      "multikill": 2,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412002442",
-     "end": 1796408444143,
+     "end": 1796494844143,
      "duration": 1870,
-     "champion": "Sylas",
+     "champion": "Ahri",
      "position": "MIDDLE",
      "win": true,
      "remake": false,
-     "kills": 12,
+     "kills": 5,
      "deaths": 1,
      "assists": 11,
-     "cs": 243,
-     "vision": 13,
-     "damage": 24325,
-     "gold": 13619,
-     "multikill": 4,
+     "cs": 233,
+     "vision": 19,
+     "damage": 27615,
+     "gold": 12147,
+     "multikill": 2,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412002405",
-     "end": 1796405974143,
+     "end": 1796492374143,
      "duration": 1423,
      "champion": "Ahri",
      "position": "MIDDLE",
      "win": false,
      "remake": false,
-     "kills": 2,
-     "deaths": 5,
-     "assists": 10,
-     "cs": 185,
-     "vision": 10,
-     "damage": 19634,
-     "gold": 8428,
-     "multikill": 1,
+     "kills": 10,
+     "deaths": 8,
+     "assists": 2,
+     "cs": 146,
+     "vision": 21,
+     "damage": 18962,
+     "gold": 10146,
+     "multikill": 2,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412002368",
-     "end": 1796337384985,
+     "end": 1796423784985,
      "duration": 2151,
-     "champion": "Gragas",
-     "position": "TOP",
+     "champion": "Ahri",
+     "position": "MIDDLE",
      "win": false,
      "remake": false,
-     "kills": 2,
+     "kills": 4,
      "deaths": 6,
-     "assists": 5,
-     "cs": 285,
-     "vision": 15,
-     "damage": 38349,
-     "gold": 17538,
-     "multikill": 1,
+     "assists": 2,
+     "cs": 256,
+     "vision": 22,
+     "damage": 28985,
+     "gold": 14515,
+     "multikill": 2,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412002331",
-     "end": 1796334933985,
+     "end": 1796421333985,
      "duration": 2040,
-     "champion": "Ahri",
+     "champion": "Sylas",
      "position": "MIDDLE",
      "win": true,
      "remake": false,
-     "kills": 6,
-     "deaths": 4,
-     "assists": 6,
-     "cs": 275,
-     "vision": 28,
-     "damage": 30897,
-     "gold": 11187,
+     "kills": 9,
+     "deaths": 3,
+     "assists": 11,
+     "cs": 252,
+     "vision": 27,
+     "damage": 33059,
+     "gold": 14432,
      "multikill": 2,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412001147",
-     "end": 1795983810128,
+     "end": 1796070210128,
      "duration": 2211,
-     "champion": "Jayce",
-     "position": "TOP",
+     "champion": "Ahri",
+     "position": "MIDDLE",
      "win": true,
      "remake": false,
-     "kills": 9,
-     "deaths": 3,
-     "assists": 10,
-     "cs": 271,
-     "vision": 28,
-     "damage": 31539,
-     "gold": 15735,
-     "multikill": 2,
+     "kills": 2,
+     "deaths": 2,
+     "assists": 7,
+     "cs": 278,
+     "vision": 40,
+     "damage": 30501,
+     "gold": 14220,
+     "multikill": 1,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412001110",
-     "end": 1795981179128,
+     "end": 1796067579128,
      "duration": 1881,
      "champion": "Ahri",
      "position": "MIDDLE",
      "win": true,
      "remake": false,
      "kills": 8,
-     "deaths": 5,
-     "assists": 6,
-     "cs": 235,
-     "vision": 9,
-     "damage": 29085,
-     "gold": 10805,
+     "deaths": 4,
+     "assists": 12,
+     "cs": 233,
+     "vision": 24,
+     "damage": 20348,
+     "gold": 12935,
      "multikill": 2,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412000962",
-     "end": 1795897122808,
+     "end": 1795983522808,
      "duration": 2033,
-     "champion": "Sylas",
+     "champion": "Ahri",
      "position": "MIDDLE",
      "win": true,
      "remake": false,
-     "kills": 6,
-     "deaths": 8,
-     "assists": 5,
-     "cs": 241,
-     "vision": 21,
-     "damage": 20427,
-     "gold": 15072,
+     "kills": 8,
+     "deaths": 5,
+     "assists": 10,
+     "cs": 233,
+     "vision": 32,
+     "damage": 23413,
+     "gold": 16270,
      "multikill": 2,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412000925",
-     "end": 1795894789808,
+     "end": 1795981189808,
      "duration": 1401,
-     "champion": "Orianna",
+     "champion": "Sylas",
      "position": "MIDDLE",
      "win": true,
      "remake": false,
-     "kills": 4,
+     "kills": 6,
      "deaths": 3,
-     "assists": 11,
-     "cs": 132,
-     "vision": 22,
-     "damage": 19607,
-     "gold": 9164,
+     "assists": 6,
+     "cs": 172,
+     "vision": 23,
+     "damage": 13846,
+     "gold": 10719,
      "multikill": 2,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412000888",
-     "end": 1795892968808,
+     "end": 1795979368808,
      "duration": 1857,
      "champion": "Ahri",
      "position": "MIDDLE",
      "win": true,
      "remake": false,
-     "kills": 7,
-     "deaths": 1,
-     "assists": 12,
-     "cs": 228,
-     "vision": 14,
-     "damage": 28835,
-     "gold": 12732,
-     "multikill": 2,
+     "kills": 10,
+     "deaths": 5,
+     "assists": 5,
+     "cs": 227,
+     "vision": 7,
+     "damage": 29085,
+     "gold": 12317,
+     "multikill": 3,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412000629",
-     "end": 1795805951762,
+     "end": 1795892351762,
      "duration": 2229,
-     "champion": "Jayce",
+     "champion": "Gragas",
      "position": "TOP",
      "win": true,
      "remake": false,
      "kills": 8,
      "deaths": 5,
-     "assists": 10,
-     "cs": 264,
-     "vision": 35,
-     "damage": 32254,
-     "gold": 13746,
+     "assists": 7,
+     "cs": 267,
+     "vision": 21,
+     "damage": 34825,
+     "gold": 17830,
      "multikill": 3,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412000481",
-     "end": 1795803062762,
+     "end": 1795889462762,
      "duration": 2044,
-     "champion": "Gragas",
-     "position": "TOP",
+     "champion": "Orianna",
+     "position": "MIDDLE",
      "win": true,
      "remake": false,
      "kills": 5,
-     "deaths": 3,
-     "assists": 5,
-     "cs": 252,
-     "vision": 14,
-     "damage": 25644,
-     "gold": 13187,
+     "deaths": 1,
+     "assists": 10,
+     "cs": 211,
+     "vision": 22,
+     "damage": 27682,
+     "gold": 14508,
      "multikill": 2,
      "pentas": 0,
      "team": 100
     },
     {
      "id": "EUW1_7412000370",
-     "end": 1795800298762,
+     "end": 1795886698762,
      "duration": 1757,
-     "champion": "Orianna",
+     "champion": "Sylas",
      "position": "MIDDLE",
      "win": false,
      "remake": false,
-     "kills": 5,
-     "deaths": 9,
-     "assists": 0,
-     "cs": 225,
-     "vision": 28,
-     "damage": 20961,
-     "gold": 11740,
-     "multikill": 2,
+     "kills": 1,
+     "deaths": 6,
+     "assists": 1,
+     "cs": 153,
+     "vision": 19,
+     "damage": 19924,
+     "gold": 12722,
+     "multikill": 1,
      "pentas": 0,
      "team": 100
     }
@@ -843,7 +843,7 @@
    "startRank": null,
    "history": [
     {
-     "t": "2026-11-25T17:00:00Z",
+     "t": "2026-11-26T17:00:00Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 15,
@@ -851,7 +851,7 @@
      "losses": 59
     },
     {
-     "t": "2026-11-26T18:15:37Z",
+     "t": "2026-11-27T18:15:37Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 41,
@@ -859,7 +859,7 @@
      "losses": 59
     },
     {
-     "t": "2026-11-26T18:46:44Z",
+     "t": "2026-11-27T18:46:44Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 67,
@@ -867,7 +867,7 @@
      "losses": 59
     },
     {
-     "t": "2026-11-26T19:20:39Z",
+     "t": "2026-11-27T19:20:39Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 43,
@@ -875,7 +875,7 @@
      "losses": 60
     },
     {
-     "t": "2026-11-26T20:13:26Z",
+     "t": "2026-11-27T20:13:26Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 20,
@@ -883,7 +883,7 @@
      "losses": 61
     },
     {
-     "t": "2026-11-26T20:51:06Z",
+     "t": "2026-11-27T20:51:06Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 40,
@@ -891,7 +891,7 @@
      "losses": 61
     },
     {
-     "t": "2026-11-27T21:26:20Z",
+     "t": "2026-11-28T21:26:20Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 65,
@@ -899,7 +899,7 @@
      "losses": 61
     },
     {
-     "t": "2026-11-27T22:06:10Z",
+     "t": "2026-11-28T22:06:10Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 84,
@@ -907,7 +907,7 @@
      "losses": 61
     },
     {
-     "t": "2026-11-27T22:34:48Z",
+     "t": "2026-11-28T22:34:48Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 66,
@@ -915,7 +915,7 @@
      "losses": 62
     },
     {
-     "t": "2026-11-27T23:10:36Z",
+     "t": "2026-11-28T23:10:36Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 85,
@@ -923,7 +923,7 @@
      "losses": 62
     },
     {
-     "t": "2026-11-28T18:29:55Z",
+     "t": "2026-11-29T18:29:55Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 66,
@@ -931,7 +931,7 @@
      "losses": 63
     },
     {
-     "t": "2026-11-30T19:22:14Z",
+     "t": "2026-12-01T19:22:14Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 43,
@@ -939,7 +939,7 @@
      "losses": 64
     },
     {
-     "t": "2026-11-30T20:04:31Z",
+     "t": "2026-12-01T20:04:31Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 21,
@@ -947,7 +947,7 @@
      "losses": 65
     },
     {
-     "t": "2026-11-30T20:43:45Z",
+     "t": "2026-12-01T20:43:45Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 41,
@@ -955,7 +955,7 @@
      "losses": 65
     },
     {
-     "t": "2026-11-30T21:08:38Z",
+     "t": "2026-12-01T21:08:38Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 21,
@@ -963,7 +963,7 @@
      "losses": 66
     },
     {
-     "t": "2026-12-01T20:32:02Z",
+     "t": "2026-12-02T20:32:02Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 2,
@@ -971,7 +971,7 @@
      "losses": 67
     },
     {
-     "t": "2026-12-01T21:13:50Z",
+     "t": "2026-12-02T21:13:50Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 27,
@@ -979,7 +979,7 @@
      "losses": 67
     },
     {
-     "t": "2026-12-01T21:40:44Z",
+     "t": "2026-12-02T21:40:44Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 49,
@@ -987,7 +987,7 @@
      "losses": 67
     },
     {
-     "t": "2026-12-02T20:45:21Z",
+     "t": "2026-12-03T20:45:21Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 76,
@@ -995,7 +995,7 @@
      "losses": 67
     },
     {
-     "t": "2026-12-02T21:19:55Z",
+     "t": "2026-12-03T21:19:55Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 58,
@@ -1003,7 +1003,7 @@
      "losses": 68
     },
     {
-     "t": "2026-12-03T18:00:36Z",
+     "t": "2026-12-04T18:00:36Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 85,
@@ -1011,7 +1011,7 @@
      "losses": 68
     },
     {
-     "t": "2026-12-03T18:40:46Z",
+     "t": "2026-12-04T18:40:46Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 67,
@@ -1019,7 +1019,7 @@
      "losses": 69
     },
     {
-     "t": "2026-12-03T19:03:39Z",
+     "t": "2026-12-04T19:03:39Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 92,
@@ -1027,7 +1027,7 @@
      "losses": 69
     },
     {
-     "t": "2026-12-04T19:58:20Z",
+     "t": "2026-12-05T19:58:20Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 74,
@@ -1035,7 +1035,7 @@
      "losses": 70
     },
     {
-     "t": "2026-12-04T20:40:33Z",
+     "t": "2026-12-05T20:40:33Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 57,
@@ -1043,7 +1043,7 @@
      "losses": 71
     },
     {
-     "t": "2026-12-04T21:12:56Z",
+     "t": "2026-12-05T21:12:56Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 37,
@@ -1051,7 +1051,7 @@
      "losses": 72
     },
     {
-     "t": "2026-12-04T21:56:21Z",
+     "t": "2026-12-05T21:56:21Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 20,
@@ -1059,7 +1059,7 @@
      "losses": 73
     },
     {
-     "t": "2026-12-05T18:17:55Z",
+     "t": "2026-12-06T18:17:55Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 3,
@@ -1067,7 +1067,7 @@
      "losses": 74
     },
     {
-     "t": "2026-12-05T18:53:43Z",
+     "t": "2026-12-06T18:53:43Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 24,
@@ -1075,7 +1075,7 @@
      "losses": 74
     },
     {
-     "t": "2026-12-05T19:34:52Z",
+     "t": "2026-12-06T19:34:52Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 50,
@@ -1083,7 +1083,7 @@
      "losses": 74
     },
     {
-     "t": "2026-12-06T19:41:23Z",
+     "t": "2026-12-07T19:41:23Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 33,
@@ -1091,7 +1091,7 @@
      "losses": 75
     },
     {
-     "t": "2026-12-07T17:31:36Z",
+     "t": "2026-12-08T17:31:36Z",
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 58,
@@ -1102,7 +1102,7 @@
    "matches": [
     {
      "id": "EUW1_7412003700",
-     "end": 1796663796692,
+     "end": 1796750196692,
      "duration": 1478,
      "champion": "Viktor",
      "position": "MIDDLE",
@@ -1121,7 +1121,7 @@
     },
     {
      "id": "EUW1_7412003626",
-     "end": 1796585003026,
+     "end": 1796671403026,
      "duration": 2236,
      "champion": "LeeSin",
      "position": "JUNGLE",
@@ -1140,7 +1140,7 @@
     },
     {
      "id": "EUW1_7412002997",
-     "end": 1796498152061,
+     "end": 1796584552061,
      "duration": 1269,
      "champion": "Graves",
      "position": "JUNGLE",
@@ -1159,7 +1159,7 @@
     },
     {
      "id": "EUW1_7412002923",
-     "end": 1796496583061,
+     "end": 1796582983061,
      "duration": 1728,
      "champion": "LeeSin",
      "position": "JUNGLE",
@@ -1178,7 +1178,7 @@
     },
     {
      "id": "EUW1_7412002849",
-     "end": 1796494375061,
+     "end": 1796580775061,
      "duration": 1394,
      "champion": "Vi",
      "position": "JUNGLE",
@@ -1197,7 +1197,7 @@
     },
     {
      "id": "EUW1_7412002812",
-     "end": 1796420721543,
+     "end": 1796507121543,
      "duration": 1945,
      "champion": "LeeSin",
      "position": "JUNGLE",
@@ -1216,7 +1216,7 @@
     },
     {
      "id": "EUW1_7412002775",
-     "end": 1796418356543,
+     "end": 1796504756543,
      "duration": 1583,
      "champion": "Graves",
      "position": "JUNGLE",
@@ -1235,7 +1235,7 @@
     },
     {
      "id": "EUW1_7412002738",
-     "end": 1796416053543,
+     "end": 1796502453543,
      "duration": 1933,
      "champion": "Viktor",
      "position": "MIDDLE",
@@ -1254,7 +1254,7 @@
     },
     {
      "id": "EUW1_7412002664",
-     "end": 1796413520543,
+     "end": 1796499920543,
      "duration": 1300,
      "champion": "Viego",
      "position": "JUNGLE",
@@ -1273,7 +1273,7 @@
     },
     {
      "id": "EUW1_7412002257",
-     "end": 1796324259789,
+     "end": 1796410659789,
      "duration": 1673,
      "champion": "Akali",
      "position": "MIDDLE",
@@ -1292,7 +1292,7 @@
     },
     {
      "id": "EUW1_7412002183",
-     "end": 1796322166789,
+     "end": 1796408566789,
      "duration": 1330,
      "champion": "Vi",
      "position": "JUNGLE",
@@ -1311,7 +1311,7 @@
     },
     {
      "id": "EUW1_7412002109",
-     "end": 1796320476789,
+     "end": 1796406876789,
      "duration": 2243,
      "champion": "Akali",
      "position": "MIDDLE",
@@ -1330,7 +1330,7 @@
     },
     {
      "id": "EUW1_7412001998",
-     "end": 1796246215560,
+     "end": 1796332615560,
      "duration": 1774,
      "champion": "LeeSin",
      "position": "JUNGLE",
@@ -1349,7 +1349,7 @@
     },
     {
      "id": "EUW1_7412001924",
-     "end": 1796243781560,
+     "end": 1796330181560,
      "duration": 1318,
      "champion": "LeeSin",
      "position": "JUNGLE",
@@ -1368,7 +1368,7 @@
     },
     {
      "id": "EUW1_7412001776",
-     "end": 1796160884101,
+     "end": 1796247284101,
      "duration": 1374,
      "champion": "Akali",
      "position": "MIDDLE",
@@ -1387,7 +1387,7 @@
     },
     {
      "id": "EUW1_7412001702",
-     "end": 1796158970101,
+     "end": 1796245370101,
      "duration": 2028,
      "champion": "LeeSin",
      "position": "JUNGLE",
@@ -1406,7 +1406,7 @@
     },
     {
      "id": "EUW1_7412001628",
-     "end": 1796156222101,
+     "end": 1796242622101,
      "duration": 1377,
      "champion": "Viktor",
      "position": "MIDDLE",
@@ -1425,7 +1425,7 @@
     },
     {
      "id": "EUW1_7412001443",
-     "end": 1796072618134,
+     "end": 1796159018134,
      "duration": 1853,
      "champion": "Viktor",
      "position": "MIDDLE",
@@ -1444,7 +1444,7 @@
     },
     {
      "id": "EUW1_7412001406",
-     "end": 1796070525134,
+     "end": 1796156925134,
      "duration": 1454,
      "champion": "LeeSin",
      "position": "JUNGLE",
@@ -1463,7 +1463,7 @@
     },
     {
      "id": "EUW1_7412001369",
-     "end": 1796068711134,
+     "end": 1796155111134,
      "duration": 1937,
      "champion": "Vi",
      "position": "JUNGLE",
@@ -1482,7 +1482,7 @@
     },
     {
      "id": "EUW1_7412001332",
-     "end": 1796066054134,
+     "end": 1796152454134,
      "duration": 2240,
      "champion": "LeeSin",
      "position": "JUNGLE",
@@ -1501,7 +1501,7 @@
     },
     {
      "id": "EUW1_7412000851",
-     "end": 1795890235655,
+     "end": 1795976635655,
      "duration": 2062,
      "champion": "Viego",
      "position": "JUNGLE",
@@ -1520,7 +1520,7 @@
     },
     {
      "id": "EUW1_7412000777",
-     "end": 1795819956496,
+     "end": 1795906356496,
      "duration": 1428,
      "champion": "LeeSin",
      "position": "JUNGLE",
@@ -1539,7 +1539,7 @@
     },
     {
      "id": "EUW1_7412000740",
-     "end": 1795818288496,
+     "end": 1795904688496,
      "duration": 1478,
      "champion": "Graves",
      "position": "JUNGLE",
@@ -1558,7 +1558,7 @@
     },
     {
      "id": "EUW1_7412000703",
-     "end": 1795816150496,
+     "end": 1795902550496,
      "duration": 1430,
      "champion": "Viego",
      "position": "JUNGLE",
@@ -1577,7 +1577,7 @@
     },
     {
      "id": "EUW1_7412000666",
-     "end": 1795814300496,
+     "end": 1795900700496,
      "duration": 2252,
      "champion": "LeeSin",
      "position": "JUNGLE",
@@ -1596,7 +1596,7 @@
     },
     {
      "id": "EUW1_7412000148",
-     "end": 1795725306621,
+     "end": 1795811706621,
      "duration": 1360,
      "champion": "LeeSin",
      "position": "JUNGLE",
@@ -1615,7 +1615,7 @@
     },
     {
      "id": "EUW1_7412000111",
-     "end": 1795723226621,
+     "end": 1795809626621,
      "duration": 2087,
      "champion": "Akali",
      "position": "MIDDLE",
@@ -1634,7 +1634,7 @@
     },
     {
      "id": "EUW1_7412000074",
-     "end": 1795720479621,
+     "end": 1795806879621,
      "duration": 2155,
      "champion": "Viego",
      "position": "JUNGLE",
@@ -1653,7 +1653,7 @@
     },
     {
      "id": "EUW1_7412000037",
-     "end": 1795717904621,
+     "end": 1795804304621,
      "duration": 1447,
      "champion": "Viktor",
      "position": "MIDDLE",
@@ -1672,7 +1672,7 @@
     },
     {
      "id": "EUW1_7412000000",
-     "end": 1795715857621,
+     "end": 1795802257621,
      "duration": 1809,
      "champion": "LeeSin",
      "position": "JUNGLE",
@@ -1709,7 +1709,7 @@
    "startRank": null,
    "history": [
     {
-     "t": "2026-11-25T17:00:00Z",
+     "t": "2026-11-26T17:00:00Z",
      "tier": "SILVER",
      "division": "I",
      "lp": 70,
@@ -1717,7 +1717,7 @@
      "losses": 39
     },
     {
-     "t": "2026-11-26T21:59:00Z",
+     "t": "2026-11-27T21:59:00Z",
      "tier": "SILVER",
      "division": "I",
      "lp": 93,
@@ -1725,7 +1725,7 @@
      "losses": 39
     },
     {
-     "t": "2026-11-26T22:26:18Z",
+     "t": "2026-11-27T22:26:18Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 15,
@@ -1733,7 +1733,7 @@
      "losses": 39
     },
     {
-     "t": "2026-11-26T23:19:31Z",
+     "t": "2026-11-27T23:19:31Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 39,
@@ -1741,7 +1741,7 @@
      "losses": 39
     },
     {
-     "t": "2026-11-26T23:49:57Z",
+     "t": "2026-11-27T23:49:57Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 15,
@@ -1749,7 +1749,7 @@
      "losses": 40
     },
     {
-     "t": "2026-11-27T17:20:16Z",
+     "t": "2026-11-28T17:20:16Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 37,
@@ -1757,7 +1757,7 @@
      "losses": 40
     },
     {
-     "t": "2026-11-27T18:06:17Z",
+     "t": "2026-11-28T18:06:17Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 13,
@@ -1765,7 +1765,7 @@
      "losses": 41
     },
     {
-     "t": "2026-11-27T18:26:15Z",
+     "t": "2026-11-28T18:26:15Z",
      "tier": "SILVER",
      "division": "I",
      "lp": 91,
@@ -1773,7 +1773,7 @@
      "losses": 42
     },
     {
-     "t": "2026-11-29T17:56:26Z",
+     "t": "2026-11-30T17:56:26Z",
      "tier": "SILVER",
      "division": "I",
      "lp": 72,
@@ -1781,7 +1781,7 @@
      "losses": 43
     },
     {
-     "t": "2026-11-29T18:31:54Z",
+     "t": "2026-11-30T18:31:54Z",
      "tier": "SILVER",
      "division": "I",
      "lp": 54,
@@ -1789,7 +1789,7 @@
      "losses": 44
     },
     {
-     "t": "2026-11-29T18:58:31Z",
+     "t": "2026-11-30T18:58:31Z",
      "tier": "SILVER",
      "division": "I",
      "lp": 75,
@@ -1797,7 +1797,7 @@
      "losses": 44
     },
     {
-     "t": "2026-11-30T17:33:54Z",
+     "t": "2026-12-01T17:33:54Z",
      "tier": "SILVER",
      "division": "I",
      "lp": 56,
@@ -1805,7 +1805,7 @@
      "losses": 45
     },
     {
-     "t": "2026-12-01T20:27:02Z",
+     "t": "2026-12-02T20:27:02Z",
      "tier": "SILVER",
      "division": "I",
      "lp": 36,
@@ -1813,7 +1813,7 @@
      "losses": 46
     },
     {
-     "t": "2026-12-01T21:09:50Z",
+     "t": "2026-12-02T21:09:50Z",
      "tier": "SILVER",
      "division": "I",
      "lp": 58,
@@ -1821,7 +1821,7 @@
      "losses": 46
     },
     {
-     "t": "2026-12-01T21:45:44Z",
+     "t": "2026-12-02T21:45:44Z",
      "tier": "SILVER",
      "division": "I",
      "lp": 79,
@@ -1829,7 +1829,7 @@
      "losses": 46
     },
     {
-     "t": "2026-12-02T17:10:12Z",
+     "t": "2026-12-03T17:10:12Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 4,
@@ -1837,7 +1837,7 @@
      "losses": 46
     },
     {
-     "t": "2026-12-02T17:54:57Z",
+     "t": "2026-12-03T17:54:57Z",
      "tier": "SILVER",
      "division": "I",
      "lp": 85,
@@ -1845,7 +1845,7 @@
      "losses": 47
     },
     {
-     "t": "2026-12-05T20:01:17Z",
+     "t": "2026-12-06T20:01:17Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 11,
@@ -1853,7 +1853,7 @@
      "losses": 47
     },
     {
-     "t": "2026-12-05T20:48:29Z",
+     "t": "2026-12-06T20:48:29Z",
      "tier": "SILVER",
      "division": "I",
      "lp": 91,
@@ -1861,7 +1861,7 @@
      "losses": 48
     },
     {
-     "t": "2026-12-05T21:35:09Z",
+     "t": "2026-12-06T21:35:09Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 10,
@@ -1869,7 +1869,7 @@
      "losses": 48
     },
     {
-     "t": "2026-12-05T22:17:29Z",
+     "t": "2026-12-06T22:17:29Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 36,
@@ -1877,7 +1877,7 @@
      "losses": 48
     },
     {
-     "t": "2026-12-05T22:55:28Z",
+     "t": "2026-12-06T22:55:28Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 12,
@@ -1885,7 +1885,7 @@
      "losses": 49
     },
     {
-     "t": "2026-12-05T23:32:33Z",
+     "t": "2026-12-06T23:32:33Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 38,
@@ -1893,7 +1893,7 @@
      "losses": 49
     },
     {
-     "t": "2026-12-08T18:47:05Z",
+     "t": "2026-12-09T13:47:05Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 62,
@@ -1901,7 +1901,7 @@
      "losses": 49
     },
     {
-     "t": "2026-12-08T19:39:12Z",
+     "t": "2026-12-09T14:39:12Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 40,
@@ -1909,7 +1909,7 @@
      "losses": 50
     },
     {
-     "t": "2026-12-08T20:03:30Z",
+     "t": "2026-12-09T15:03:30Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 66,
@@ -1917,7 +1917,7 @@
      "losses": 50
     },
     {
-     "t": "2026-12-08T20:58:26Z",
+     "t": "2026-12-09T15:58:26Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 87,
@@ -1928,7 +1928,7 @@
    "matches": [
     {
      "id": "EUW1_7412004773",
-     "end": 1796762366812,
+     "end": 1796830766812,
      "duration": 1856,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -1947,7 +1947,7 @@
     },
     {
      "id": "EUW1_7412004699",
-     "end": 1796759970812,
+     "end": 1796828370812,
      "duration": 1818,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -1966,7 +1966,7 @@
     },
     {
      "id": "EUW1_7412004625",
-     "end": 1796757792812,
+     "end": 1796826192812,
      "duration": 2227,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -1985,7 +1985,7 @@
     },
     {
      "id": "EUW1_7412004588",
-     "end": 1796755265812,
+     "end": 1796823665812,
      "duration": 1834,
      "champion": "Ziggs",
      "position": "MIDDLE",
@@ -2004,7 +2004,7 @@
     },
     {
      "id": "EUW1_7412003441",
-     "end": 1796512653463,
+     "end": 1796599053463,
      "duration": 1505,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -2023,7 +2023,7 @@
     },
     {
      "id": "EUW1_7412003404",
-     "end": 1796510668463,
+     "end": 1796597068463,
      "duration": 2159,
      "champion": "Lux",
      "position": "MIDDLE",
@@ -2042,7 +2042,7 @@
     },
     {
      "id": "EUW1_7412003330",
-     "end": 1796507969463,
+     "end": 1796594369463,
      "duration": 1760,
      "champion": "Ziggs",
      "position": "MIDDLE",
@@ -2061,7 +2061,7 @@
     },
     {
      "id": "EUW1_7412003256",
-     "end": 1796505669463,
+     "end": 1796592069463,
      "duration": 2200,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -2080,7 +2080,7 @@
     },
     {
      "id": "EUW1_7412003145",
-     "end": 1796502749463,
+     "end": 1796589149463,
      "duration": 1812,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -2099,7 +2099,7 @@
     },
     {
      "id": "EUW1_7412003034",
-     "end": 1796500577463,
+     "end": 1796586977463,
      "duration": 1416,
      "champion": "Ziggs",
      "position": "MIDDLE",
@@ -2118,7 +2118,7 @@
     },
     {
      "id": "EUW1_7412001850",
-     "end": 1796233017822,
+     "end": 1796319417822,
      "duration": 1425,
      "champion": "Ezreal",
      "position": "BOTTOM",
@@ -2137,7 +2137,7 @@
     },
     {
      "id": "EUW1_7412001813",
-     "end": 1796231112822,
+     "end": 1796317512822,
      "duration": 2049,
      "champion": "Kaisa",
      "position": "BOTTOM",
@@ -2156,7 +2156,7 @@
     },
     {
      "id": "EUW1_7412001776",
-     "end": 1796160884101,
+     "end": 1796247284101,
      "duration": 1374,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -2175,7 +2175,7 @@
     },
     {
      "id": "EUW1_7412001702",
-     "end": 1796158970101,
+     "end": 1796245370101,
      "duration": 2028,
      "champion": "Kaisa",
      "position": "BOTTOM",
@@ -2194,7 +2194,7 @@
     },
     {
      "id": "EUW1_7412001628",
-     "end": 1796156222101,
+     "end": 1796242622101,
      "duration": 1377,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -2213,7 +2213,7 @@
     },
     {
      "id": "EUW1_7412001295",
-     "end": 1796059554372,
+     "end": 1796145954372,
      "duration": 1693,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -2232,7 +2232,7 @@
     },
     {
      "id": "EUW1_7412001073",
-     "end": 1795978411062,
+     "end": 1796064811062,
      "duration": 1777,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -2251,7 +2251,7 @@
     },
     {
      "id": "EUW1_7412001036",
-     "end": 1795976154062,
+     "end": 1796062554062,
      "duration": 1468,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -2270,7 +2270,7 @@
     },
     {
      "id": "EUW1_7412000999",
-     "end": 1795974146062,
+     "end": 1796060546062,
      "duration": 1548,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -2289,7 +2289,7 @@
     },
     {
      "id": "EUW1_7412000555",
-     "end": 1795803615815,
+     "end": 1795890015815,
      "duration": 1378,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -2308,7 +2308,7 @@
     },
     {
      "id": "EUW1_7412000444",
-     "end": 1795801757815,
+     "end": 1795888157815,
      "duration": 2221,
      "champion": "Ziggs",
      "position": "MIDDLE",
@@ -2327,7 +2327,7 @@
     },
     {
      "id": "EUW1_7412000333",
-     "end": 1795799236815,
+     "end": 1795885636815,
      "duration": 2096,
      "champion": "Kaisa",
      "position": "BOTTOM",
@@ -2346,7 +2346,7 @@
     },
     {
      "id": "EUW1_7412000296",
-     "end": 1795736757668,
+     "end": 1795823157668,
      "duration": 1886,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -2365,7 +2365,7 @@
     },
     {
      "id": "EUW1_7412000259",
-     "end": 1795734391668,
+     "end": 1795820791668,
      "duration": 2113,
      "champion": "Jinx",
      "position": "BOTTOM",
@@ -2384,7 +2384,7 @@
     },
     {
      "id": "EUW1_7412000222",
-     "end": 1795731618668,
+     "end": 1795818018668,
      "duration": 1638,
      "champion": "Caitlyn",
      "position": "BOTTOM",
@@ -2403,7 +2403,7 @@
     },
     {
      "id": "EUW1_7412000185",
-     "end": 1795729560668,
+     "end": 1795815960668,
      "duration": 2162,
      "champion": "Lux",
      "position": "MIDDLE",
@@ -2440,7 +2440,7 @@
    "startRank": null,
    "history": [
     {
-     "t": "2026-11-25T17:00:00Z",
+     "t": "2026-11-26T17:00:00Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 5,
@@ -2448,7 +2448,7 @@
      "losses": 40
     },
     {
-     "t": "2026-11-27T17:52:29Z",
+     "t": "2026-11-28T17:52:29Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 28,
@@ -2456,7 +2456,7 @@
      "losses": 40
     },
     {
-     "t": "2026-11-27T18:19:49Z",
+     "t": "2026-11-28T18:19:49Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 52,
@@ -2464,7 +2464,7 @@
      "losses": 40
     },
     {
-     "t": "2026-11-27T18:57:11Z",
+     "t": "2026-11-28T18:57:11Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 78,
@@ -2472,7 +2472,7 @@
      "losses": 40
     },
     {
-     "t": "2026-11-28T19:25:28Z",
+     "t": "2026-11-29T19:25:28Z",
      "tier": "GOLD",
      "division": "III",
      "lp": 5,
@@ -2480,7 +2480,7 @@
      "losses": 40
     },
     {
-     "t": "2026-11-28T19:46:49Z",
+     "t": "2026-11-29T19:46:49Z",
      "tier": "GOLD",
      "division": "III",
      "lp": 26,
@@ -2488,7 +2488,7 @@
      "losses": 40
     },
     {
-     "t": "2026-11-28T20:30:42Z",
+     "t": "2026-11-29T20:30:42Z",
      "tier": "GOLD",
      "division": "III",
      "lp": 53,
@@ -2496,7 +2496,7 @@
      "losses": 40
     },
     {
-     "t": "2026-11-29T21:31:10Z",
+     "t": "2026-11-30T21:31:10Z",
      "tier": "GOLD",
      "division": "III",
      "lp": 34,
@@ -2504,7 +2504,7 @@
      "losses": 41
     },
     {
-     "t": "2026-11-29T22:21:57Z",
+     "t": "2026-11-30T22:21:57Z",
      "tier": "GOLD",
      "division": "III",
      "lp": 14,
@@ -2512,7 +2512,7 @@
      "losses": 42
     },
     {
-     "t": "2026-11-29T22:57:36Z",
+     "t": "2026-11-30T22:57:36Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 97,
@@ -2520,7 +2520,7 @@
      "losses": 43
     },
     {
-     "t": "2026-12-02T21:22:50Z",
+     "t": "2026-12-03T21:22:50Z",
      "tier": "GOLD",
      "division": "III",
      "lp": 22,
@@ -2528,7 +2528,7 @@
      "losses": 43
     },
     {
-     "t": "2026-12-02T22:09:11Z",
+     "t": "2026-12-03T22:09:11Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 99,
@@ -2536,7 +2536,7 @@
      "losses": 44
     },
     {
-     "t": "2026-12-03T22:00:33Z",
+     "t": "2026-12-04T22:00:33Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 82,
@@ -2544,7 +2544,7 @@
      "losses": 45
     },
     {
-     "t": "2026-12-03T22:42:24Z",
+     "t": "2026-12-04T22:42:24Z",
      "tier": "GOLD",
      "division": "III",
      "lp": 1,
@@ -2552,7 +2552,7 @@
      "losses": 45
     },
     {
-     "t": "2026-12-04T17:54:34Z",
+     "t": "2026-12-05T17:54:34Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 83,
@@ -2560,7 +2560,7 @@
      "losses": 46
     },
     {
-     "t": "2026-12-04T18:29:44Z",
+     "t": "2026-12-05T18:29:44Z",
      "tier": "GOLD",
      "division": "III",
      "lp": 4,
@@ -2568,7 +2568,7 @@
      "losses": 46
     },
     {
-     "t": "2026-12-04T19:14:54Z",
+     "t": "2026-12-05T19:14:54Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 85,
@@ -2576,7 +2576,7 @@
      "losses": 47
     },
     {
-     "t": "2026-12-04T19:53:11Z",
+     "t": "2026-12-05T19:53:11Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 68,
@@ -2584,7 +2584,7 @@
      "losses": 48
     },
     {
-     "t": "2026-12-05T18:34:28Z",
+     "t": "2026-12-06T18:34:28Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 47,
@@ -2592,7 +2592,7 @@
      "losses": 49
     },
     {
-     "t": "2026-12-05T19:26:21Z",
+     "t": "2026-12-06T19:26:21Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 71,
@@ -2600,7 +2600,7 @@
      "losses": 49
     },
     {
-     "t": "2026-12-06T18:30:39Z",
+     "t": "2026-12-07T18:30:39Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 52,
@@ -2608,7 +2608,7 @@
      "losses": 50
     },
     {
-     "t": "2026-12-06T19:04:51Z",
+     "t": "2026-12-07T19:04:51Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 31,
@@ -2616,7 +2616,7 @@
      "losses": 51
     },
     {
-     "t": "2026-12-06T19:31:39Z",
+     "t": "2026-12-07T19:31:39Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 57,
@@ -2624,7 +2624,7 @@
      "losses": 51
     },
     {
-     "t": "2026-12-06T20:05:27Z",
+     "t": "2026-12-07T20:05:27Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 78,
@@ -2632,7 +2632,7 @@
      "losses": 51
     },
     {
-     "t": "2026-12-07T21:56:49Z",
+     "t": "2026-12-08T21:56:49Z",
      "tier": "GOLD",
      "division": "III",
      "lp": 1,
@@ -2640,7 +2640,7 @@
      "losses": 51
     },
     {
-     "t": "2026-12-07T22:28:38Z",
+     "t": "2026-12-08T22:28:38Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 82,
@@ -2648,7 +2648,7 @@
      "losses": 52
     },
     {
-     "t": "2026-12-07T23:17:17Z",
+     "t": "2026-12-08T23:17:17Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 61,
@@ -2656,7 +2656,7 @@
      "losses": 53
     },
     {
-     "t": "2026-12-07T23:49:15Z",
+     "t": "2026-12-08T23:49:15Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 42,
@@ -2664,7 +2664,7 @@
      "losses": 54
     },
     {
-     "t": "2026-12-08T00:39:09Z",
+     "t": "2026-12-09T00:39:09Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 21,
@@ -2672,7 +2672,7 @@
      "losses": 55
     },
     {
-     "t": "2026-12-08T15:44:29Z",
+     "t": "2026-12-09T10:44:29Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 42,
@@ -2680,7 +2680,7 @@
      "losses": 55
     },
     {
-     "t": "2026-12-08T16:25:55Z",
+     "t": "2026-12-09T11:25:55Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 23,
@@ -2688,7 +2688,7 @@
      "losses": 56
     },
     {
-     "t": "2026-12-08T17:03:53Z",
+     "t": "2026-12-09T12:03:53Z",
      "tier": "GOLD",
      "division": "IV",
      "lp": 47,
@@ -2699,7 +2699,7 @@
    "matches": [
     {
      "id": "EUW1_7412004440",
-     "end": 1796748833766,
+     "end": 1796817233766,
      "duration": 1378,
      "champion": "Thresh",
      "position": "UTILITY",
@@ -2718,7 +2718,7 @@
     },
     {
      "id": "EUW1_7412004366",
-     "end": 1796746735766,
+     "end": 1796815135766,
      "duration": 1706,
      "champion": "Ashe",
      "position": "BOTTOM",
@@ -2737,7 +2737,7 @@
     },
     {
      "id": "EUW1_7412004292",
-     "end": 1796744489766,
+     "end": 1796812889766,
      "duration": 1870,
      "champion": "Leona",
      "position": "UTILITY",
@@ -2756,7 +2756,7 @@
     },
     {
      "id": "EUW1_7412004255",
-     "end": 1796689329003,
+     "end": 1796775729003,
      "duration": 1854,
      "champion": "Lulu",
      "position": "UTILITY",
@@ -2775,7 +2775,7 @@
     },
     {
      "id": "EUW1_7412004218",
-     "end": 1796687115003,
+     "end": 1796773515003,
      "duration": 2158,
      "champion": "Thresh",
      "position": "UTILITY",
@@ -2794,7 +2794,7 @@
     },
     {
      "id": "EUW1_7412004181",
-     "end": 1796684657003,
+     "end": 1796771057003,
      "duration": 1599,
      "champion": "Thresh",
      "position": "UTILITY",
@@ -2813,7 +2813,7 @@
     },
     {
      "id": "EUW1_7412004144",
-     "end": 1796682338003,
+     "end": 1796768738003,
      "duration": 1669,
      "champion": "Nautilus",
      "position": "UTILITY",
@@ -2832,7 +2832,7 @@
     },
     {
      "id": "EUW1_7412004107",
-     "end": 1796679949003,
+     "end": 1796766349003,
      "duration": 1545,
      "champion": "Thresh",
      "position": "UTILITY",
@@ -2851,7 +2851,7 @@
     },
     {
      "id": "EUW1_7412003663",
-     "end": 1796586807806,
+     "end": 1796673207806,
      "duration": 1668,
      "champion": "Thresh",
      "position": "UTILITY",
@@ -2870,7 +2870,7 @@
     },
     {
      "id": "EUW1_7412003589",
-     "end": 1796584719806,
+     "end": 1796671119806,
      "duration": 1488,
      "champion": "Nautilus",
      "position": "UTILITY",
@@ -2889,7 +2889,7 @@
     },
     {
      "id": "EUW1_7412003552",
-     "end": 1796582811806,
+     "end": 1796669211806,
      "duration": 1572,
      "champion": "Ashe",
      "position": "BOTTOM",
@@ -2908,7 +2908,7 @@
     },
     {
      "id": "EUW1_7412003515",
-     "end": 1796580699806,
+     "end": 1796667099806,
      "duration": 2096,
      "champion": "Thresh",
      "position": "UTILITY",
@@ -2927,7 +2927,7 @@
     },
     {
      "id": "EUW1_7412002960",
-     "end": 1796497821502,
+     "end": 1796584221502,
      "duration": 2153,
      "champion": "MissFortune",
      "position": "BOTTOM",
@@ -2946,7 +2946,7 @@
     },
     {
      "id": "EUW1_7412002886",
-     "end": 1796495068502,
+     "end": 1796581468502,
      "duration": 2066,
      "champion": "Thresh",
      "position": "UTILITY",
@@ -2965,7 +2965,7 @@
     },
     {
      "id": "EUW1_7412002627",
-     "end": 1796413151143,
+     "end": 1796499551143,
      "duration": 1517,
      "champion": "Lulu",
      "position": "UTILITY",
@@ -2984,7 +2984,7 @@
     },
     {
      "id": "EUW1_7412002516",
-     "end": 1796410914143,
+     "end": 1796497314143,
      "duration": 1870,
      "champion": "Ashe",
      "position": "BOTTOM",
@@ -3003,7 +3003,7 @@
     },
     {
      "id": "EUW1_7412002442",
-     "end": 1796408444143,
+     "end": 1796494844143,
      "duration": 1870,
      "champion": "MissFortune",
      "position": "BOTTOM",
@@ -3022,7 +3022,7 @@
     },
     {
      "id": "EUW1_7412002405",
-     "end": 1796405974143,
+     "end": 1796492374143,
      "duration": 1423,
      "champion": "Leona",
      "position": "UTILITY",
@@ -3041,7 +3041,7 @@
     },
     {
      "id": "EUW1_7412002368",
-     "end": 1796337384985,
+     "end": 1796423784985,
      "duration": 2151,
      "champion": "Ashe",
      "position": "BOTTOM",
@@ -3060,7 +3060,7 @@
     },
     {
      "id": "EUW1_7412002331",
-     "end": 1796334933985,
+     "end": 1796421333985,
      "duration": 2040,
      "champion": "MissFortune",
      "position": "BOTTOM",
@@ -3079,7 +3079,7 @@
     },
     {
      "id": "EUW1_7412002035",
-     "end": 1796248751491,
+     "end": 1796335151491,
      "duration": 2061,
      "champion": "Thresh",
      "position": "UTILITY",
@@ -3098,7 +3098,7 @@
     },
     {
      "id": "EUW1_7412001961",
-     "end": 1796246150491,
+     "end": 1796332550491,
      "duration": 1285,
      "champion": "Thresh",
      "position": "UTILITY",
@@ -3117,7 +3117,7 @@
     },
     {
      "id": "EUW1_7412001258",
-     "end": 1795992576424,
+     "end": 1796078976424,
      "duration": 2259,
      "champion": "Lulu",
      "position": "UTILITY",
@@ -3136,7 +3136,7 @@
     },
     {
      "id": "EUW1_7412001221",
-     "end": 1795989957424,
+     "end": 1796076357424,
      "duration": 2207,
      "champion": "Thresh",
      "position": "UTILITY",
@@ -3155,7 +3155,7 @@
     },
     {
      "id": "EUW1_7412001184",
-     "end": 1795987390424,
+     "end": 1796073790424,
      "duration": 1676,
      "champion": "Thresh",
      "position": "UTILITY",
@@ -3174,7 +3174,7 @@
     },
     {
      "id": "EUW1_7412000962",
-     "end": 1795897122808,
+     "end": 1795983522808,
      "duration": 2033,
      "champion": "MissFortune",
      "position": "BOTTOM",
@@ -3193,7 +3193,7 @@
     },
     {
      "id": "EUW1_7412000925",
-     "end": 1795894789808,
+     "end": 1795981189808,
      "duration": 1401,
      "champion": "Leona",
      "position": "UTILITY",
@@ -3212,7 +3212,7 @@
     },
     {
      "id": "EUW1_7412000888",
-     "end": 1795892968808,
+     "end": 1795979368808,
      "duration": 1857,
      "champion": "Nautilus",
      "position": "UTILITY",
@@ -3231,7 +3231,7 @@
     },
     {
      "id": "EUW1_7412000592",
-     "end": 1795805651019,
+     "end": 1795892051019,
      "duration": 1942,
      "champion": "Nautilus",
      "position": "UTILITY",
@@ -3250,7 +3250,7 @@
     },
     {
      "id": "EUW1_7412000518",
-     "end": 1795803289019,
+     "end": 1795889689019,
      "duration": 2180,
      "champion": "Ashe",
      "position": "BOTTOM",
@@ -3269,7 +3269,7 @@
     },
     {
      "id": "EUW1_7412000407",
-     "end": 1795800869019,
+     "end": 1795887269019,
      "duration": 1575,
      "champion": "Leona",
      "position": "UTILITY",
@@ -3294,19 +3294,19 @@
    "name": "Garbanzo",
    "riotId": "Garbanzo#DEMO",
    "profileIconId": 28,
-   "level": 243,
+   "level": 140,
    "rank": {
     "tier": "GOLD",
     "division": "I",
-    "lp": 22,
-    "wins": 62,
+    "lp": 46,
+    "wins": 63,
     "losses": 48,
     "hotStreak": false
    },
    "startRank": null,
    "history": [
     {
-     "t": "2026-11-25T17:00:00Z",
+     "t": "2026-11-26T17:00:00Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 60,
@@ -3314,7 +3314,7 @@
      "losses": 33
     },
     {
-     "t": "2026-11-28T18:37:30Z",
+     "t": "2026-11-29T18:37:30Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 81,
@@ -3322,7 +3322,7 @@
      "losses": 33
     },
     {
-     "t": "2026-11-30T21:56:51Z",
+     "t": "2026-12-01T21:56:51Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 63,
@@ -3330,7 +3330,7 @@
      "losses": 34
     },
     {
-     "t": "2026-12-01T18:49:26Z",
+     "t": "2026-12-02T18:49:26Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 44,
@@ -3338,7 +3338,7 @@
      "losses": 35
     },
     {
-     "t": "2026-12-01T19:39:04Z",
+     "t": "2026-12-02T19:39:04Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 63,
@@ -3346,7 +3346,7 @@
      "losses": 35
     },
     {
-     "t": "2026-12-01T20:04:21Z",
+     "t": "2026-12-02T20:04:21Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 45,
@@ -3354,7 +3354,7 @@
      "losses": 36
     },
     {
-     "t": "2026-12-01T20:55:37Z",
+     "t": "2026-12-02T20:55:37Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 22,
@@ -3362,7 +3362,7 @@
      "losses": 37
     },
     {
-     "t": "2026-12-01T21:30:29Z",
+     "t": "2026-12-02T21:30:29Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 3,
@@ -3370,7 +3370,7 @@
      "losses": 38
     },
     {
-     "t": "2026-12-03T17:53:21Z",
+     "t": "2026-12-04T17:53:21Z",
      "tier": "GOLD",
      "division": "II",
      "lp": 83,
@@ -3378,7 +3378,7 @@
      "losses": 39
     },
     {
-     "t": "2026-12-03T18:24:54Z",
+     "t": "2026-12-04T18:24:54Z",
      "tier": "GOLD",
      "division": "II",
      "lp": 65,
@@ -3386,7 +3386,7 @@
      "losses": 40
     },
     {
-     "t": "2026-12-03T19:06:24Z",
+     "t": "2026-12-04T19:06:24Z",
      "tier": "GOLD",
      "division": "II",
      "lp": 44,
@@ -3394,7 +3394,7 @@
      "losses": 41
     },
     {
-     "t": "2026-12-03T19:52:45Z",
+     "t": "2026-12-04T19:52:45Z",
      "tier": "GOLD",
      "division": "II",
      "lp": 24,
@@ -3402,7 +3402,7 @@
      "losses": 42
     },
     {
-     "t": "2026-12-04T18:40:24Z",
+     "t": "2026-12-05T18:40:24Z",
      "tier": "GOLD",
      "division": "II",
      "lp": 2,
@@ -3410,7 +3410,7 @@
      "losses": 43
     },
     {
-     "t": "2026-12-04T19:06:20Z",
+     "t": "2026-12-05T19:06:20Z",
      "tier": "GOLD",
      "division": "II",
      "lp": 28,
@@ -3418,7 +3418,7 @@
      "losses": 43
     },
     {
-     "t": "2026-12-04T19:43:03Z",
+     "t": "2026-12-05T19:43:03Z",
      "tier": "GOLD",
      "division": "II",
      "lp": 8,
@@ -3426,7 +3426,7 @@
      "losses": 44
     },
     {
-     "t": "2026-12-04T20:29:17Z",
+     "t": "2026-12-05T20:29:17Z",
      "tier": "GOLD",
      "division": "II",
      "lp": 32,
@@ -3434,7 +3434,7 @@
      "losses": 44
     },
     {
-     "t": "2026-12-05T20:33:43Z",
+     "t": "2026-12-06T20:33:43Z",
      "tier": "GOLD",
      "division": "II",
      "lp": 54,
@@ -3442,7 +3442,7 @@
      "losses": 44
     },
     {
-     "t": "2026-12-05T21:13:11Z",
+     "t": "2026-12-06T21:13:11Z",
      "tier": "GOLD",
      "division": "II",
      "lp": 80,
@@ -3450,7 +3450,7 @@
      "losses": 44
     },
     {
-     "t": "2026-12-06T19:33:23Z",
+     "t": "2026-12-07T19:33:23Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 4,
@@ -3458,7 +3458,7 @@
      "losses": 44
     },
     {
-     "t": "2026-12-07T17:49:59Z",
+     "t": "2026-12-08T17:49:59Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 25,
@@ -3466,7 +3466,7 @@
      "losses": 44
     },
     {
-     "t": "2026-12-07T18:34:24Z",
+     "t": "2026-12-08T18:34:24Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 8,
@@ -3474,7 +3474,7 @@
      "losses": 45
     },
     {
-     "t": "2026-12-07T19:10:10Z",
+     "t": "2026-12-08T19:10:10Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 34,
@@ -3482,7 +3482,7 @@
      "losses": 45
     },
     {
-     "t": "2026-12-07T19:42:25Z",
+     "t": "2026-12-08T19:42:25Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 15,
@@ -3490,7 +3490,7 @@
      "losses": 46
     },
     {
-     "t": "2026-12-07T20:23:14Z",
+     "t": "2026-12-08T20:23:14Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 37,
@@ -3498,7 +3498,7 @@
      "losses": 46
     },
     {
-     "t": "2026-12-08T19:54:42Z",
+     "t": "2026-12-09T14:54:42Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 19,
@@ -3506,7 +3506,7 @@
      "losses": 47
     },
     {
-     "t": "2026-12-08T20:26:59Z",
+     "t": "2026-12-09T15:26:59Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 45,
@@ -3514,18 +3514,45 @@
      "losses": 47
     },
     {
-     "t": "2026-12-08T21:01:42Z",
+     "t": "2026-12-09T16:01:42Z",
      "tier": "GOLD",
      "division": "I",
      "lp": 22,
      "wins": 62,
      "losses": 48
+    },
+    {
+     "t": "2026-12-09T16:41:37Z",
+     "tier": "GOLD",
+     "division": "I",
+     "lp": 46,
+     "wins": 63,
+     "losses": 48
     }
    ],
    "matches": [
     {
+     "id": "EUW1_7412004847",
+     "end": 1796834257089,
+     "duration": 1735,
+     "champion": "Ornn",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 10,
+     "deaths": 3,
+     "assists": 10,
+     "cs": 200,
+     "vision": 5,
+     "damage": 19720,
+     "gold": 11422,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100
+    },
+    {
      "id": "EUW1_7412004810",
-     "end": 1796763402089,
+     "end": 1796831802089,
      "duration": 2083,
      "champion": "Amumu",
      "position": "JUNGLE",
@@ -3544,7 +3571,7 @@
     },
     {
      "id": "EUW1_7412004736",
-     "end": 1796760959089,
+     "end": 1796829359089,
      "duration": 2057,
      "champion": "Darius",
      "position": "TOP",
@@ -3563,7 +3590,7 @@
     },
     {
      "id": "EUW1_7412004662",
-     "end": 1796758602089,
+     "end": 1796827002089,
      "duration": 2141,
      "champion": "Darius",
      "position": "TOP",
@@ -3582,7 +3609,7 @@
     },
     {
      "id": "EUW1_7412004033",
-     "end": 1796674274371,
+     "end": 1796760674371,
      "duration": 1669,
      "champion": "Ornn",
      "position": "TOP",
@@ -3601,7 +3628,7 @@
     },
     {
      "id": "EUW1_7412003959",
-     "end": 1796671945371,
+     "end": 1796758345371,
      "duration": 1995,
      "champion": "Amumu",
      "position": "JUNGLE",
@@ -3620,7 +3647,7 @@
     },
     {
      "id": "EUW1_7412003885",
-     "end": 1796669530371,
+     "end": 1796755930371,
      "duration": 1726,
      "champion": "Warwick",
      "position": "JUNGLE",
@@ -3639,7 +3666,7 @@
     },
     {
      "id": "EUW1_7412003811",
-     "end": 1796667504371,
+     "end": 1796753904371,
      "duration": 1885,
      "champion": "Darius",
      "position": "TOP",
@@ -3658,7 +3685,7 @@
     },
     {
      "id": "EUW1_7412003737",
-     "end": 1796664959371,
+     "end": 1796751359371,
      "duration": 1307,
      "champion": "Ornn",
      "position": "TOP",
@@ -3677,7 +3704,7 @@
     },
     {
      "id": "EUW1_7412003626",
-     "end": 1796585003026,
+     "end": 1796671403026,
      "duration": 2236,
      "champion": "Darius",
      "position": "TOP",
@@ -3696,7 +3723,7 @@
     },
     {
      "id": "EUW1_7412003182",
-     "end": 1796504411369,
+     "end": 1796590811369,
      "duration": 1948,
      "champion": "Ornn",
      "position": "TOP",
@@ -3715,7 +3742,7 @@
     },
     {
      "id": "EUW1_7412003071",
-     "end": 1796502043369,
+     "end": 1796588443369,
      "duration": 1894,
      "champion": "Darius",
      "position": "TOP",
@@ -3734,7 +3761,7 @@
     },
     {
      "id": "EUW1_7412002701",
-     "end": 1796415437446,
+     "end": 1796501837446,
      "duration": 1934,
      "champion": "Garen",
      "position": "TOP",
@@ -3753,7 +3780,7 @@
     },
     {
      "id": "EUW1_7412002590",
-     "end": 1796413143446,
+     "end": 1796499543446,
      "duration": 1783,
      "champion": "Warwick",
      "position": "JUNGLE",
@@ -3772,7 +3799,7 @@
     },
     {
      "id": "EUW1_7412002553",
-     "end": 1796410940446,
+     "end": 1796497340446,
      "duration": 1736,
      "champion": "Darius",
      "position": "TOP",
@@ -3791,7 +3818,7 @@
     },
     {
      "id": "EUW1_7412002479",
-     "end": 1796408664446,
+     "end": 1796495064446,
      "duration": 1700,
      "champion": "Sett",
      "position": "TOP",
@@ -3810,7 +3837,7 @@
     },
     {
      "id": "EUW1_7412002294",
-     "end": 1796326605180,
+     "end": 1796413005180,
      "duration": 1821,
      "champion": "Darius",
      "position": "TOP",
@@ -3829,7 +3856,7 @@
     },
     {
      "id": "EUW1_7412002220",
-     "end": 1796324184180,
+     "end": 1796410584180,
      "duration": 1890,
      "champion": "Amumu",
      "position": "JUNGLE",
@@ -3848,7 +3875,7 @@
     },
     {
      "id": "EUW1_7412002146",
-     "end": 1796321934180,
+     "end": 1796408334180,
      "duration": 1953,
      "champion": "Amumu",
      "position": "JUNGLE",
@@ -3867,7 +3894,7 @@
     },
     {
      "id": "EUW1_7412002072",
-     "end": 1796319381180,
+     "end": 1796405781180,
      "duration": 1690,
      "champion": "Darius",
      "position": "TOP",
@@ -3886,7 +3913,7 @@
     },
     {
      "id": "EUW1_7412001887",
-     "end": 1796241600000,
+     "end": 1796328000000,
      "duration": 205,
      "champion": "Darius",
      "position": "TOP",
@@ -3905,7 +3932,7 @@
     },
     {
      "id": "EUW1_7412001739",
-     "end": 1796159729986,
+     "end": 1796246129986,
      "duration": 1672,
      "champion": "Darius",
      "position": "TOP",
@@ -3924,7 +3951,7 @@
     },
     {
      "id": "EUW1_7412001665",
-     "end": 1796157517986,
+     "end": 1796243917986,
      "duration": 1576,
      "champion": "Darius",
      "position": "TOP",
@@ -3943,7 +3970,7 @@
     },
     {
      "id": "EUW1_7412001591",
-     "end": 1796155221986,
+     "end": 1796241621986,
      "duration": 1997,
      "champion": "Darius",
      "position": "TOP",
@@ -3962,7 +3989,7 @@
     },
     {
      "id": "EUW1_7412001554",
-     "end": 1796152924986,
+     "end": 1796239324986,
      "duration": 1898,
      "champion": "Darius",
      "position": "TOP",
@@ -3981,7 +4008,7 @@
     },
     {
      "id": "EUW1_7412001517",
-     "end": 1796150486986,
+     "end": 1796236886986,
      "duration": 1331,
      "champion": "Darius",
      "position": "TOP",
@@ -4000,7 +4027,7 @@
     },
     {
      "id": "EUW1_7412001480",
-     "end": 1796074671352,
+     "end": 1796161071352,
      "duration": 1811,
      "champion": "Sett",
      "position": "TOP",
@@ -4019,7 +4046,7 @@
     },
     {
      "id": "EUW1_7412000814",
-     "end": 1795889970005,
+     "end": 1795976370005,
      "duration": 1985,
      "champion": "Ornn",
      "position": "TOP",
@@ -4046,18 +4073,18 @@
    "championId": 103,
    "queueId": 420,
    "soloQ": true,
-   "gameStart": "2026-12-08T20:51:30Z",
+   "gameStart": "2026-12-09T16:35:30Z",
    "gameLength": 840,
-   "seenAt": "2026-12-08T21:08:00Z"
+   "seenAt": "2026-12-09T16:52:00Z"
   },
   {
    "key": "garbanzo#demo",
    "championId": 122,
    "queueId": 440,
    "soloQ": false,
-   "gameStart": "2026-12-08T20:43:30Z",
+   "gameStart": "2026-12-09T16:27:30Z",
    "gameLength": 1320,
-   "seenAt": "2026-12-08T21:08:00Z"
+   "seenAt": "2026-12-09T16:52:00Z"
   }
  ]
 }

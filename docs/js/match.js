@@ -31,6 +31,18 @@ const dec = (x, n = 1) => (x == null ? '—' : x.toFixed(n).replace('.', ','));
 const st = { id: null, tab: 'resumen', data: null, error: null, rendered: false, timeline: undefined, charts: [], metric: 'gold', focus: null };
 
 /* ---------- model ---------- */
+// The lane duel of a challenge player: rival champion and the gold, CS and XP gaps at 10 and 15.
+function laneLine(M, p) {
+  const opp = p.d.opponentId != null ? M.byId.get(p.d.opponentId) : null;
+  if (!opp) return '';
+  const g = x => (x == null ? null : `${x >= 0 ? '+' : '−'}${Math.abs(x) >= 1000 ? `${(Math.abs(x) / 1000).toFixed(1).replace('.', ',')}k` : Math.round(Math.abs(x))}`);
+  const at = (t, k) => p.d[`at${t}`]?.[k];
+  const gold15 = at(15, 'gold'), gold10 = at(10, 'gold'), cs15 = at(15, 'cs');
+  const verdict = gold15 == null ? '' : gold15 >= 1500 ? 'Le pasó por encima' : gold15 >= 400 ? 'Ganó la línea' : gold15 > -400 ? 'Línea igualada' : gold15 > -1500 ? 'Perdió la línea' : 'Le destrozaron';
+  const parts = [gold10 != null ? `${g(gold10)} oro al 10` : '', gold15 != null ? `${g(gold15)} oro al 15` : '', cs15 != null ? `${g(cs15)} CS al 15` : ''].filter(Boolean);
+  return `<p class="mh-lane">contra ${champImg(opp.championName, 'champ sm', 22)} <b>${esc(champName(opp.championName))}</b> (${esc(opp.game)})${parts.length ? ` · ${parts.map(x => `<span class="${x.startsWith('+') ? 'up' : x.startsWith('−') ? 'down' : ''}">${esc(x)}</span>`).join(' · ')}` : ''}${verdict ? ` · <b>${verdict}</b>` : ''}</p>`;
+}
+
 // Joins match and derived into one object per participant, with the challenge player (if any).
 export function buildModel(m, d, shift = 0) {
   const der = new Map((d?.participants || []).map(x => [x.participantId, x]));
@@ -98,6 +110,7 @@ function headHtml(M) {
         <span class="mh-card-sub">${champLink(p.championName, p.me.key)} · ${roleLink(p.teamPosition, p.me.key)} · ${p.kills}/${p.deaths}/${p.assists}${rel ? ` · ${rel}` : ''}</span>
       </div>
       <div class="mh-card-score">${scoreHtml(p)}${badge(M, p)}</div>
+      ${laneLine(M, p)}
     </div>`;
   }).join('');
   const star = (p, lbl) => (p ? `<span>${lbl} <b>${nameHtml(p)}</b> (${champLink(p.championName, p.me?.key || '')}${p.d.score != null ? `, ${dec(p.d.score)}` : ''})</span>` : '');
@@ -155,14 +168,43 @@ function playerRow(M, p) {
   </div>`;
 }
 
+// The game's own awards among the ten: who did the most of each thing (ties: the first in Riot order).
+const pingSum = p => (p.pings ? Object.values(p.pings).reduce((a, b) => a + b, 0) : null);
+const AWARDS = [
+  { emoji: '💥', l: 'Más daño', v: p => p.totalDamageDealtToChampions, f: v => fmtInt.format(v) },
+  { emoji: '💰', l: 'Más oro', v: p => p.goldEarned, f: v => fmtInt.format(v) },
+  { emoji: '🌾', l: 'Más CS', v: p => (p.totalMinionsKilled || 0) + (p.neutralMinionsKilled || 0), f: v => v },
+  { emoji: '🔦', l: 'Más visión', v: p => p.visionScore, f: v => v },
+  { emoji: '🛡️', l: 'Más daño recibido', v: p => p.totalDamageTaken, f: v => fmtInt.format(v) },
+  { emoji: '⛓️', l: 'Más control', v: p => p.timeCCingOthers, f: v => `${v} s` },
+  { emoji: '🍼', l: 'Más cura y escudo a aliados', v: p => (p.totalHealsOnTeammates || 0) + (p.totalDamageShieldedOnTeammates || 0), f: v => fmtInt.format(v) },
+  { emoji: '💀', l: 'Más muertes', v: p => p.deaths, f: v => v },
+  { emoji: '👻', l: 'Más tiempo muerto', v: p => p.totalTimeSpentDead, f: v => fmtDur(v) },
+  { emoji: '📣', l: 'Más pings', v: pingSum, f: v => v },
+  { emoji: '🤬', l: 'Más «?» a su equipo', v: p => (p.pings ? p.pings.enemyMissingPings || 0 : null), f: v => v },
+];
+function awardsHtml(M) {
+  const items = AWARDS.map(a => {
+    const vals = M.parts.map(p => ({ p, v: a.v(p) })).filter(x => x.v != null && Number.isFinite(x.v) && x.v > 0);
+    if (!vals.length) return '';
+    const top = vals.reduce((b, x) => (x.v > b.v ? x : b));
+    const side = SIDE[top.p.teamId] || SIDE[100];
+    return `<li class="${top.p.me ? 'is-me' : ''}"${top.p.me ? ` style="--c:${top.p.me.color}"` : ''}><span aria-hidden="true">${a.emoji}</span>
+      <span><small>${esc(a.l)}</small>${champImg(top.p.championName, 'champ sm', 22)}${nameHtml(top.p)} <b>${esc(String(a.f(top.v)))}</b> <i class="side-dot" style="--side:${side.color}" title="${esc(side.name)}"></i></span></li>`;
+  }).join('');
+  return items ? `<h3 class="cmp-sub mt-awards">Premios de la partida</h3><ul class="mt-awards-list">${items}</ul>` : '';
+}
+
 function summaryHtml(M) {
   const order = [...M.teams].sort((a, b) => a.teamId - b.teamId);
   return `<div class="teams">${order.map(t => teamHtml(M, t)).join('')}</div>
+    ${awardsHtml(M)}
     <p class="hint note">Nota de 0 a 10: compara a cada jugador con los otros nueve en lo que más pesa para su rol. MVP es la mejor nota del equipo ganador y ACE la del perdedor. <a href="#/nota">Cómo se calcula la nota</a></p>`;
 }
 
 /* ---------- Estadísticas ---------- */
 const chal = k => p => p.challenges?.[k];
+const ping = k => p => (p.pings ? p.pings[k] || 0 : null);
 const COLS = [
   { g: 'General', l: 'Nota', v: p => p.d.score, f: v => dec(v) },
   { g: 'General', l: 'K/D/A', v: p => p.kills, f: (v, p) => `${p.kills}/${p.deaths}/${p.assists}` },
@@ -204,6 +246,15 @@ const COLS = [
   { g: 'Combate', l: 'Tiempo muerto', v: p => p.totalTimeSpentDead, f: v => fmtDur(v) },
   { g: 'Mecánica', l: 'Habilidades acertadas', v: chal('skillshotsHit'), f: v => v },
   { g: 'Mecánica', l: 'Esquivadas', v: chal('skillshotsDodged'), f: v => v, t: 'Habilidades esquivadas' },
+  { g: 'Pings', l: 'Total', v: p => (p.pings ? Object.values(p.pings).reduce((a, b) => a + b, 0) : null), f: v => v, t: 'Todos los pings que hizo' },
+  { g: 'Pings', l: '«?»', v: ping('enemyMissingPings'), f: v => v, t: 'Enemigo desaparecido: el «?» que se echa a los compañeros' },
+  { g: 'Pings', l: 'Ayuda', v: ping('assistMePings'), f: v => v, t: 'Pidiendo ayuda' },
+  { g: 'Pings', l: 'Atrás', v: p => (p.pings ? (p.pings.retreatPings || 0) + (p.pings.getBackPings || 0) : null), f: v => v, t: 'Retirada y «vuelve atrás»' },
+  { g: 'Pings', l: 'Peligro', v: ping('dangerPings'), f: v => v },
+  { g: 'Pings', l: 'All in', v: ping('allInPings'), f: v => v, t: 'A por todas' },
+  { g: 'Pings', l: 'En camino', v: ping('onMyWayPings'), f: v => v },
+  { g: 'Pings', l: 'Mando', v: ping('commandPings'), f: v => v, t: 'Pings de mando (el de alt + clic sobre algo)' },
+  { g: 'Pings', l: 'Visión', v: p => (p.pings ? (p.pings.enemyVisionPings || 0) + (p.pings.needVisionPings || 0) + (p.pings.visionClearedPings || 0) : null), f: v => v, t: 'Ward enemigo, falta visión y zona limpia' },
 ];
 
 function statsHtml(M) {

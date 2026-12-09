@@ -217,6 +217,38 @@ class StatsTest(unittest.TestCase):
         self.assertTrue(stats["rows"][0]["remake"])
         self.assertIsNone(stats["rows"][0]["players"][0]["score"])
 
+    def test_rows_carry_what_the_history_list_shows(self):
+        stats = derive.build_stats(self.entries(), self.PLAYERS)
+        row = stats["rows"][2]
+        self.assertEqual(set(row["kills"]), {"100", "200"})
+        me = row["players"][0]
+        for field in ("items", "vs", "kp", "share", "gd15", "vision", "multi", "solo", "fb"):
+            self.assertIn(field, me)
+        self.assertIsInstance(me["items"], list)
+
+    def test_pings_only_over_games_that_carry_them(self):
+        entries = self.entries()
+        # The newest real game (EUW1_2) has pings for Ana; EUW1_1 was stored before pings were kept.
+        m2 = entries[1][0]
+        m2["participants"][0]["pings"] = {"enemyMissingPings": 7, "retreatPings": 2, "onMyWayPings": 1}
+        stats = derive.build_stats(entries, self.PLAYERS)
+        ana = stats["players"]["a#1"]["global"]
+        self.assertEqual((ana["pingGames"], ana["pings"]), (1, 10.0))
+        self.assertEqual(ana["pingKinds"]["enemyMissingPings"], 7)
+        bea = stats["players"]["b#2"]["global"]
+        self.assertEqual((bea["pingGames"], bea["pings"], bea["pingKinds"]), (0, None, None))
+        row2 = next(r for r in stats["rows"] if r["id"] == "EUW1_2")["players"][0]
+        self.assertEqual((row2["pings"], row2["q"]), (10, 7))
+        row1 = next(r for r in stats["rows"] if r["id"] == "EUW1_1")["players"][0]
+        self.assertEqual((row1["pings"], row1["q"]), (None, None))
+        self.assertEqual(stats["pingsSince"], m2["start"])
+
+    def test_pings_from_a_real_match(self):
+        match, timeline = real(NORMAL, "match_normal", {"puuid-n6": "sportmild#3294"})
+        stats = derive.build_stats([(match, derive.derive_match(match, timeline))], [("sportmild#3294", "Teno")])
+        me = stats["rows"][0]["players"][0]
+        self.assertEqual((me["pings"], me["q"]), (42, 1))
+
     def test_remake_left_out_of_aggregates(self):
         stats = derive.build_stats(self.entries(), self.PLAYERS)
         ana = stats["players"]["a#1"]["global"]
