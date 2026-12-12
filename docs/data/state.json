@@ -7,20 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 338,
+   "stored": 339,
    "pending": 0
   },
   "clips": 0,
   "cadence": "fast",
   "awaiting": [],
   "liveAnalysis": {
-   "games": 4,
-   "calls": 13,
-   "pending": 298
+   "games": 3,
+   "calls": 12,
+   "pending": 209
   },
-  "digest": "f766727aa67f973846aed2a344c1b702c0b441240de3fe50c9d7864ef81693a6",
-  "updatedAt": "2026-12-12T22:03:59Z",
-  "checkedAt": "2026-12-12T22:03:59Z"
+  "digest": "3db03476f8790b098b5b79ed251b07dd8ba2cc183acf40859ac95d1e4dbc0682",
+  "updatedAt": "2026-12-12T22:07:02Z",
+  "checkedAt": "2026-12-12T22:07:02Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -4161,12 +4161,12 @@
    "name": "Ausini",
    "riotId": "NoahScissors#6673",
    "profileIconId": 907,
-   "level": 37,
+   "level": 38,
    "rank": {
     "tier": "GOLD",
     "division": "I",
-    "lp": 17,
-    "wins": 38,
+    "lp": 47,
+    "wins": 39,
     "losses": 27,
     "hotStreak": false
    },
@@ -4659,11 +4659,40 @@
      "lp": 17,
      "wins": 38,
      "losses": 27
+    },
+    {
+     "t": "2026-12-12T22:07:02Z",
+     "tier": "GOLD",
+     "division": "I",
+     "lp": 47,
+     "wins": 39,
+     "losses": 27
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
+    {
+     "id": "EUW1_8074651826",
+     "end": 1797113189856,
+     "duration": 1737,
+     "champion": "Leblanc",
+     "position": "MIDDLE",
+     "win": true,
+     "remake": false,
+     "kills": 5,
+     "deaths": 8,
+     "assists": 4,
+     "cs": 160,
+     "vision": 23,
+     "damage": 21580,
+     "gold": 10515,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100,
+     "gameElo": 2378,
+     "gameRanked": 9
+    },
     {
      "id": "EUW1_8074544229",
      "end": 1797108998356,
@@ -4784,9 +4813,7 @@
      "gold": 16837,
      "multikill": 2,
      "pentas": 0,
-     "team": 200,
-     "gameElo": 2335,
-     "gameRanked": 9
+     "team": 200
     },
     {
      "id": "EUW1_8074325879",
@@ -9166,8 +9193,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-12T21:56:19Z",
-   "gameLength": 354,
-   "seenAt": "2026-12-12T22:03:59Z",
+   "gameLength": 535,
+   "seenAt": "2026-12-12T22:07:02Z",
    "gameId": "8074683919"
   },
   {
@@ -9176,19 +9203,9 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-12T21:39:07Z",
-   "gameLength": 1388,
-   "seenAt": "2026-12-12T22:03:59Z",
+   "gameLength": 1569,
+   "seenAt": "2026-12-12T22:07:02Z",
    "gameId": "8074651265"
-  },
-  {
-   "key": "noahscissors#6673",
-   "championId": 7,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-12T21:37:02Z",
-   "gameLength": 1515,
-   "seenAt": "2026-12-12T22:03:59Z",
-   "gameId": "8074651826"
   },
   {
    "key": "colorgina#1270",
@@ -9196,8 +9213,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-12T21:37:53Z",
-   "gameLength": 1466,
-   "seenAt": "2026-12-12T22:03:59Z",
+   "gameLength": 1648,
+   "seenAt": "2026-12-12T22:07:02Z",
    "gameId": "8074650345"
   }
  ]
