@@ -14,13 +14,13 @@
   "cadence": "fast",
   "awaiting": [],
   "liveAnalysis": {
-   "games": 2,
-   "calls": 11,
-   "pending": 169
+   "games": 3,
+   "calls": 12,
+   "pending": 275
   },
-  "digest": "af458a9afefe60b8961376a712469844a57e9b666334b8c04ec1b7c752cc5dd3",
-  "updatedAt": "2026-12-13T21:11:37Z",
-  "checkedAt": "2026-12-13T21:11:37Z"
+  "digest": "322313a00066182d9d771e858b80104d60278518b791d6f09e407aa4cadaff96",
+  "updatedAt": "2026-12-13T21:14:54Z",
+  "checkedAt": "2026-12-13T21:14:54Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -7282,7 +7282,7 @@
    "name": "Tostini",
    "riotId": "ColorGina#1270",
    "profileIconId": 29,
-   "level": 40,
+   "level": 41,
    "rank": {
     "tier": "PLATINUM",
     "division": "III",
@@ -10635,8 +10635,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-13T21:06:28Z",
-   "gameLength": 203,
-   "seenAt": "2026-12-13T21:11:37Z",
+   "gameLength": 410,
+   "seenAt": "2026-12-13T21:14:54Z",
    "gameId": "8075843830"
   },
   {
@@ -10645,9 +10645,19 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-13T20:51:42Z",
-   "gameLength": 1090,
-   "seenAt": "2026-12-13T21:11:37Z",
+   "gameLength": 1297,
+   "seenAt": "2026-12-13T21:14:54Z",
    "gameId": "8075819105"
+  },
+  {
+   "key": "colorgina#1270",
+   "championId": 64,
+   "queueId": 420,
+   "soloQ": true,
+   "gameStart": "2026-12-13T21:15:48Z",
+   "gameLength": -146,
+   "seenAt": "2026-12-13T21:14:54Z",
+   "gameId": "8075864496"
   }
  ]
 }
