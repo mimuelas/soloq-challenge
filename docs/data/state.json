@@ -7,20 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 359,
+   "stored": 360,
    "pending": 0
   },
   "clips": 0,
-  "cadence": "fast",
+  "cadence": "slow",
   "awaiting": [],
   "liveAnalysis": {
-   "games": 1,
-   "calls": 15,
-   "pending": 27
+   "games": 0,
+   "calls": 0,
+   "pending": 0
   },
-  "digest": "f4f7fa7740bb6a8f73d9a56702acc96ed16d63b5cb04010640a5f1656a5368db",
-  "updatedAt": "2026-12-13T06:44:25Z",
-  "checkedAt": "2026-12-13T06:44:25Z"
+  "digest": "45a28472ec175c2b6aea1e392729db891774615ec23a021314c893f4143ab0f7",
+  "updatedAt": "2026-12-13T06:47:19Z",
+  "checkedAt": "2026-12-13T06:47:19Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -9120,9 +9120,9 @@
    "rank": {
     "tier": "SILVER",
     "division": "III",
-    "lp": 35,
+    "lp": 25,
     "wins": 14,
-    "losses": 8,
+    "losses": 9,
     "hotStreak": false
    },
    "startRank": null,
@@ -9270,11 +9270,40 @@
      "lp": 35,
      "wins": 14,
      "losses": 8
+    },
+    {
+     "t": "2026-12-13T06:47:19Z",
+     "tier": "SILVER",
+     "division": "III",
+     "lp": 25,
+     "wins": 14,
+     "losses": 9
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-10T14:21:08Z",
    "matches": [
+    {
+     "id": "EUW1_8074982337",
+     "end": 1797144386496,
+     "duration": 1401,
+     "champion": "Blitzcrank",
+     "position": "UTILITY",
+     "win": false,
+     "remake": false,
+     "kills": 5,
+     "deaths": 4,
+     "assists": 18,
+     "cs": 18,
+     "vision": 55,
+     "damage": 10903,
+     "gold": 8790,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100,
+     "gameElo": 1461,
+     "gameRanked": 9
+    },
     {
      "id": "EUW1_8074985796",
      "end": 1797142032122,
@@ -9376,9 +9405,7 @@
      "gold": 13609,
      "multikill": 1,
      "pentas": 0,
-     "team": 200,
-     "gameElo": 1003,
-     "gameRanked": 8
+     "team": 200
     },
     {
      "id": "EUW1_8073317143",
@@ -9726,16 +9753,5 @@
    "error": null
   }
  ],
- "live": [
-  {
-   "key": "jaimote#euw",
-   "championId": 53,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-13T06:22:35Z",
-   "gameLength": 1202,
-   "seenAt": "2026-12-13T06:44:25Z",
-   "gameId": "8074982337"
-  }
- ]
+ "live": []
 }
