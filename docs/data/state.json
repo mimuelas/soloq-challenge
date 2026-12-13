@@ -7,26 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 377,
+   "stored": 379,
    "pending": 0
   },
   "clips": 0,
   "cadence": "fast",
-  "awaiting": [
-   {
-    "key": "colorgina#1270",
-    "since": "2026-12-13T18:27:43Z",
-    "games": 95
-   }
-  ],
+  "awaiting": [],
   "liveAnalysis": {
-   "games": 2,
-   "calls": 15,
-   "pending": 101
+   "games": 1,
+   "calls": 11,
+   "pending": 31
   },
-  "digest": "5ca3141363c9042bbc5c5d6723ae931965bb398a7d016c6baac4a86797753895",
-  "updatedAt": "2026-12-13T18:27:43Z",
-  "checkedAt": "2026-12-13T18:27:43Z"
+  "digest": "14cd6a4473da6d0f6809fc7edbb1c01ccd4b702147c62eb00e600e53517418e8",
+  "updatedAt": "2026-12-13T18:30:47Z",
+  "checkedAt": "2026-12-13T18:30:47Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -44,9 +38,9 @@
    "level": 37,
    "rank": {
     "tier": "PLATINUM",
-    "division": "IV",
-    "lp": 97,
-    "wins": 39,
+    "division": "III",
+    "lp": 57,
+    "wins": 40,
     "losses": 31,
     "hotStreak": false
    },
@@ -579,11 +573,40 @@
      "lp": 97,
      "wins": 39,
      "losses": 31
+    },
+    {
+     "t": "2026-12-13T18:30:47Z",
+     "tier": "PLATINUM",
+     "division": "III",
+     "lp": 57,
+     "wins": 40,
+     "losses": 31
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8075551252",
+     "end": 1797186614920,
+     "duration": 2047,
+     "champion": "Tristana",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 6,
+     "deaths": 9,
+     "assists": 2,
+     "cs": 227,
+     "vision": 34,
+     "damage": 20836,
+     "gold": 13175,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100,
+     "gameElo": 2141,
+     "gameRanked": 9
+    },
     {
      "id": "EUW1_8075513076",
      "end": 1797184237065,
@@ -685,9 +708,7 @@
      "gold": 17509,
      "multikill": 2,
      "pentas": 0,
-     "team": 200,
-     "gameElo": 2313,
-     "gameRanked": 9
+     "team": 200
     },
     {
      "id": "EUW1_8074874488",
@@ -7759,6 +7780,27 @@
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
     {
+     "id": "EUW1_8075569695",
+     "end": 1797186472657,
+     "duration": 1497,
+     "champion": "LeeSin",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 5,
+     "deaths": 8,
+     "assists": 3,
+     "cs": 131,
+     "vision": 13,
+     "damage": 15731,
+     "gold": 8847,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200,
+     "gameElo": 1834,
+     "gameRanked": 9
+    },
+    {
      "id": "EUW1_8075497671",
      "end": 1797184719345,
      "duration": 2870,
@@ -7859,9 +7901,7 @@
      "gold": 9999,
      "multikill": 1,
      "pentas": 0,
-     "team": 100,
-     "gameElo": 1605,
-     "gameRanked": 9
+     "team": 100
     },
     {
      "id": "EUW1_8075269275",
@@ -10220,23 +10260,13 @@
  ],
  "live": [
   {
-   "key": "sportmild#3294",
-   "championId": 18,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-13T17:55:37Z",
-   "gameLength": 1810,
-   "seenAt": "2026-12-13T18:27:43Z",
-   "gameId": "8075551252"
-  },
-  {
    "key": "hectras#euw",
    "championId": 40,
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-13T18:07:23Z",
-   "gameLength": 1107,
-   "seenAt": "2026-12-13T18:27:43Z",
+   "gameLength": 1295,
+   "seenAt": "2026-12-13T18:30:47Z",
    "gameId": "8075578484"
   }
  ]
