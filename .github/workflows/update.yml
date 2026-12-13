@@ -85,19 +85,30 @@ jobs:
       # concurrency group keeps one pending run, and the chain keeps dispatching new ones), so
       # the next pass must still publish new code even when the data did not change. The code
       # fingerprint (every tracked file of docs/ outside docs/data/) is published as build.txt.
+      # New data alone is published at most every MIN_GAP seconds: with someone playing a pass
+      # runs every ~3 min, and ~20 Pages deployments an hour made them slow, cancel each other and
+      # fail ("Deployment failed, try again later", 13/12 from 19:00). New code always goes out.
       - name: Comprobar si la web esta al dia
         id: check
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
+          MIN_GAP: 360
         run: |
           digest() { python3 -c "import json,sys; print(json.load(sys.stdin)['meta']['digest'])" 2>/dev/null; }
-          live=$(curl -fsSL "${BASE_URL}/data/state.json?t=$(date +%s)" | digest || true)
+          live_state=$(curl -fsSL "${BASE_URL}/data/state.json?t=$(date +%s)" || true)
+          live=$(printf '%s' "${live_state}" | digest || true)
+          live_age=$(printf '%s' "${live_state}" | python3 -c "import json,sys,datetime as d; t=json.load(sys.stdin)['meta']['updatedAt']; print(int(d.datetime.now(d.timezone.utc).timestamp() - d.datetime.fromisoformat(t.replace('Z','+00:00')).timestamp()))" 2>/dev/null || echo 999999)
           here=$(digest < docs/data/state.json)
           code=$(git ls-files -z docs | grep -zv '^docs/data/' | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
           echo "${code}" > docs/build.txt
           live_code=$(curl -fsSL "${BASE_URL}/build.txt?t=$(date +%s)" 2>/dev/null | tr -d '[:space:]' || true)
           echo "Codigo de la web: aqui ${code}, publicado ${live_code:-ninguno}"
-          if [ "$live" != "$here" ] || [ "$live_code" != "$code" ] || [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+          if [ "$live_code" != "$code" ] || [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif [ "$live" != "$here" ] && [ "${live_age}" -lt "${MIN_GAP}" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "La web tiene datos de hace ${live_age} s: los nuevos salen en la proxima pasada (como mucho una publicacion cada ${MIN_GAP} s)."
+          elif [ "$live" != "$here" ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
