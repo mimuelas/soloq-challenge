@@ -7,26 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 385,
+   "stored": 386,
    "pending": 0
   },
   "clips": 0,
   "cadence": "fast",
-  "awaiting": [
-   {
-    "key": "noahscissors#6673",
-    "since": "2026-12-13T20:04:16Z",
-    "games": 74
-   }
-  ],
+  "awaiting": [],
   "liveAnalysis": {
    "games": 2,
-   "calls": 13,
-   "pending": 117
+   "calls": 12,
+   "pending": 104
   },
-  "digest": "d5723ddf30fa7822184414df8f1afbd2b1b46cecfd7a1e40e5bca95b0a7c980e",
-  "updatedAt": "2026-12-13T20:04:16Z",
-  "checkedAt": "2026-12-13T20:04:16Z"
+  "digest": "3bb85dcbf4fdce2c24c86d262899f8e614b02825ba4b59ef54b7665bf5dc5c49",
+  "updatedAt": "2026-12-13T20:07:18Z",
+  "checkedAt": "2026-12-13T20:07:18Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -5367,6 +5361,27 @@
    "unrankedAt": "2026-12-07T16:59:06Z",
    "matches": [
     {
+     "id": "EUW1_8075692207",
+     "end": 1797192260174,
+     "duration": 1946,
+     "champion": "Ekko",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 6,
+     "deaths": 9,
+     "assists": 3,
+     "cs": 197,
+     "vision": 30,
+     "damage": 17936,
+     "gold": 12885,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200,
+     "gameElo": 2373,
+     "gameRanked": 9
+    },
+    {
      "id": "EUW1_8075612979",
      "end": 1797188483096,
      "duration": 1460,
@@ -5486,9 +5501,7 @@
      "gold": 10515,
      "multikill": 1,
      "pentas": 0,
-     "team": 100,
-     "gameElo": 2378,
-     "gameRanked": 9
+     "team": 100
     },
     {
      "id": "EUW1_8074544229",
@@ -10441,8 +10454,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-13T19:46:22Z",
-   "gameLength": 968,
-   "seenAt": "2026-12-13T20:04:16Z",
+   "gameLength": 1150,
+   "seenAt": "2026-12-13T20:07:18Z",
    "gameId": "8075709372"
   },
   {
@@ -10451,8 +10464,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-13T19:43:31Z",
-   "gameLength": 1144,
-   "seenAt": "2026-12-13T20:04:16Z",
+   "gameLength": 1327,
+   "seenAt": "2026-12-13T20:07:18Z",
    "gameId": "8075715673"
   }
  ]
