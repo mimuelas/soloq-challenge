@@ -7,26 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 386,
+   "stored": 388,
    "pending": 0
   },
   "clips": 0,
   "cadence": "fast",
-  "awaiting": [
-   {
-    "key": "colorgina#1270",
-    "since": "2026-12-13T20:13:31Z",
-    "games": 98
-   }
-  ],
+  "awaiting": [],
   "liveAnalysis": {
-   "games": 4,
-   "calls": 14,
-   "pending": 376
+   "games": 3,
+   "calls": 10,
+   "pending": 316
   },
-  "digest": "44da405e77ea29ae12cb8df70af55bc770909ad648becf5ca206ae2702448524",
-  "updatedAt": "2026-12-13T20:13:31Z",
-  "checkedAt": "2026-12-13T20:13:31Z"
+  "digest": "c26c12bf8fb7cd119272d6a85cb0481cf66db4461194417bcc96cc17e3cb36eb",
+  "updatedAt": "2026-12-13T20:16:37Z",
+  "checkedAt": "2026-12-13T20:16:37Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -45,9 +39,9 @@
    "rank": {
     "tier": "PLATINUM",
     "division": "III",
-    "lp": 47,
+    "lp": 37,
     "wins": 40,
-    "losses": 32,
+    "losses": 33,
     "hotStreak": false
    },
    "startRank": null,
@@ -595,11 +589,40 @@
      "lp": 47,
      "wins": 40,
      "losses": 32
+    },
+    {
+     "t": "2026-12-13T20:16:37Z",
+     "tier": "PLATINUM",
+     "division": "III",
+     "lp": 37,
+     "wins": 40,
+     "losses": 33
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8075709372",
+     "end": 1797192865989,
+     "duration": 1654,
+     "champion": "Naafiri",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 7,
+     "deaths": 9,
+     "assists": 5,
+     "cs": 141,
+     "vision": 18,
+     "damage": 18940,
+     "gold": 13103,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200,
+     "gameElo": 2291,
+     "gameRanked": 9
+    },
     {
      "id": "EUW1_8075658456",
      "end": 1797190730259,
@@ -701,9 +724,7 @@
      "gold": 14071,
      "multikill": 2,
      "pentas": 0,
-     "team": 200,
-     "gameElo": 2388,
-     "gameRanked": 9
+     "team": 200
     },
     {
      "id": "EUW1_8075177018",
@@ -7945,6 +7966,27 @@
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
     {
+     "id": "EUW1_8075715673",
+     "end": 1797192829527,
+     "duration": 1787,
+     "champion": "Zyra",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 5,
+     "deaths": 9,
+     "assists": 6,
+     "cs": 208,
+     "vision": 21,
+     "damage": 26481,
+     "gold": 13173,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200,
+     "gameElo": 1762,
+     "gameRanked": 9
+    },
+    {
      "id": "EUW1_8075648414",
      "end": 1797190686558,
      "duration": 1773,
@@ -8045,9 +8087,7 @@
      "gold": 11417,
      "multikill": 0,
      "pentas": 0,
-     "team": 100,
-     "gameElo": 1832,
-     "gameRanked": 9
+     "team": 100
     },
     {
      "id": "EUW1_8075402632",
@@ -10463,23 +10503,13 @@
  ],
  "live": [
   {
-   "key": "sportmild#3294",
-   "championId": 950,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-13T19:46:22Z",
-   "gameLength": 1518,
-   "seenAt": "2026-12-13T20:13:31Z",
-   "gameId": "8075709372"
-  },
-  {
    "key": "bodyunity#5693",
    "championId": 131,
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-13T20:08:02Z",
-   "gameLength": 220,
-   "seenAt": "2026-12-13T20:13:31Z",
+   "gameLength": 409,
+   "seenAt": "2026-12-13T20:16:37Z",
    "gameId": "8075751839"
   },
   {
@@ -10488,8 +10518,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-13T20:12:22Z",
-   "gameLength": -39,
-   "seenAt": "2026-12-13T20:13:31Z",
+   "gameLength": 150,
+   "seenAt": "2026-12-13T20:16:37Z",
    "gameId": "8075761822"
   },
   {
@@ -10498,8 +10528,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-13T20:09:00Z",
-   "gameLength": 164,
-   "seenAt": "2026-12-13T20:13:31Z",
+   "gameLength": 354,
+   "seenAt": "2026-12-13T20:16:37Z",
    "gameId": "8075755762"
   }
  ]
