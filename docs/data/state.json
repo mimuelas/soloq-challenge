@@ -7,20 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 411,
+   "stored": 413,
    "pending": 0
   },
   "clips": 0,
   "cadence": "fast",
   "awaiting": [],
   "liveAnalysis": {
-   "games": 4,
-   "calls": 14,
-   "pending": 323
+   "games": 2,
+   "calls": 9,
+   "pending": 155
   },
-  "digest": "89040eef5d6329aa18e9dd29cde60ce33fa4805a712e48fe5ace593f33c46bc5",
-  "updatedAt": "2026-12-14T13:55:20Z",
-  "checkedAt": "2026-12-14T13:55:20Z"
+  "digest": "47c4846b1732bf83d7706513623580ffebac0f8d210bb956d3855cd2a44cf904",
+  "updatedAt": "2026-12-14T13:58:12Z",
+  "checkedAt": "2026-12-14T13:58:12Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -3947,9 +3947,9 @@
    "level": 35,
    "rank": {
     "tier": "GOLD",
-    "division": "III",
-    "lp": 95,
-    "wins": 20,
+    "division": "II",
+    "lp": 25,
+    "wins": 21,
     "losses": 21,
     "hotStreak": false
    },
@@ -4250,11 +4250,40 @@
      "lp": 95,
      "wins": 20,
      "losses": 21
+    },
+    {
+     "t": "2026-12-14T13:58:12Z",
+     "tier": "GOLD",
+     "division": "II",
+     "lp": 25,
+     "wins": 21,
+     "losses": 21
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:06:40Z",
    "matches": [
+    {
+     "id": "EUW1_8076313792",
+     "end": 1797256660056,
+     "duration": 1646,
+     "champion": "Janna",
+     "position": "UTILITY",
+     "win": true,
+     "remake": false,
+     "kills": 3,
+     "deaths": 4,
+     "assists": 24,
+     "cs": 38,
+     "vision": 82,
+     "damage": 7682,
+     "gold": 10525,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200,
+     "gameElo": 1782,
+     "gameRanked": 8
+    },
     {
      "id": "EUW1_8076299564",
      "end": 1797254628002,
@@ -4375,9 +4404,7 @@
      "gold": 9359,
      "multikill": 1,
      "pentas": 0,
-     "team": 100,
-     "gameElo": 1435,
-     "gameRanked": 8
+     "team": 100
     },
     {
      "id": "EUW1_8075504733",
@@ -7502,9 +7529,9 @@
    "rank": {
     "tier": "PLATINUM",
     "division": "III",
-    "lp": 20,
+    "lp": 4,
     "wins": 53,
-    "losses": 54,
+    "losses": 55,
     "hotStreak": false
    },
    "startRank": null,
@@ -8348,11 +8375,40 @@
      "lp": 20,
      "wins": 53,
      "losses": 54
+    },
+    {
+     "t": "2026-12-14T13:58:12Z",
+     "tier": "PLATINUM",
+     "division": "III",
+     "lp": 4,
+     "wins": 53,
+     "losses": 55
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8076305320",
+     "end": 1797256593570,
+     "duration": 1587,
+     "champion": "LeeSin",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 6,
+     "deaths": 5,
+     "assists": 4,
+     "cs": 158,
+     "vision": 19,
+     "damage": 15100,
+     "gold": 10658,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200,
+     "gameElo": 1812,
+     "gameRanked": 9
+    },
     {
      "id": "EUW1_8076284079",
      "end": 1797253832753,
@@ -8454,9 +8510,7 @@
      "gold": 13924,
      "multikill": 1,
      "pentas": 0,
-     "team": 200,
-     "gameElo": 1653,
-     "gameRanked": 9
+     "team": 200
     },
     {
      "id": "EUW1_8075965560",
@@ -11121,29 +11175,9 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-14T13:34:07Z",
-   "gameLength": 1111,
-   "seenAt": "2026-12-14T13:55:20Z",
+   "gameLength": 1291,
+   "seenAt": "2026-12-14T13:58:12Z",
    "gameId": "8076321509"
-  },
-  {
-   "key": "hectras#euw",
-   "championId": 40,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-14T13:29:43Z",
-   "gameLength": 1426,
-   "seenAt": "2026-12-14T13:55:20Z",
-   "gameId": "8076313792"
-  },
-  {
-   "key": "colorgina#1270",
-   "championId": 64,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-14T13:29:35Z",
-   "gameLength": 1431,
-   "seenAt": "2026-12-14T13:55:20Z",
-   "gameId": "8076305320"
   },
   {
    "key": "jaimote#euw",
@@ -11151,8 +11185,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-14T13:42:12Z",
-   "gameLength": 682,
-   "seenAt": "2026-12-14T13:55:20Z",
+   "gameLength": 862,
+   "seenAt": "2026-12-14T13:58:12Z",
    "gameId": "8076320853"
   }
  ]
