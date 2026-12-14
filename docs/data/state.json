@@ -11,16 +11,16 @@
    "pending": 0
   },
   "clips": 0,
-  "cadence": "slow",
+  "cadence": "fast",
   "awaiting": [],
   "liveAnalysis": {
-   "games": 0,
-   "calls": 0,
-   "pending": 0
+   "games": 1,
+   "calls": 12,
+   "pending": 106
   },
-  "digest": "967439f4a7276a1bed4d4c42e7b54241e10199769dc0df71c59af14ff6207336",
-  "updatedAt": "2026-12-14T18:43:33Z",
-  "checkedAt": "2026-12-14T18:43:33Z"
+  "digest": "d2fe6e0a61e772a40cfa0c0f46013e4b21438446e036f3dc16f48a3e0f1789a4",
+  "updatedAt": "2026-12-14T19:05:04Z",
+  "checkedAt": "2026-12-14T19:05:04Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -11492,5 +11492,16 @@
    "error": null
   }
  ],
- "live": []
+ "live": [
+  {
+   "key": "sportmild#3294",
+   "championId": 99,
+   "queueId": 420,
+   "soloQ": true,
+   "gameStart": "2026-12-14T18:58:06Z",
+   "gameLength": 314,
+   "seenAt": "2026-12-14T19:05:04Z",
+   "gameId": "8076637603"
+  }
+ ]
 }
