@@ -7,26 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 472,
+   "stored": 473,
    "pending": 0
   },
   "clips": 0,
-  "cadence": "fast",
-  "awaiting": [
-   {
-    "key": "joinjesus#4825",
-    "since": "2026-12-15T20:15:52Z",
-    "games": 19
-   }
-  ],
+  "cadence": "slow",
+  "awaiting": [],
   "liveAnalysis": {
    "games": 0,
    "calls": 0,
    "pending": 0
   },
-  "digest": "c5c310a4d5363faa8d08a464622bdac7cd49cb7a407dc6687d3743afadd461b6",
-  "updatedAt": "2026-12-15T20:15:52Z",
-  "checkedAt": "2026-12-15T20:15:52Z"
+  "digest": "c810ca9323d00c1c2ab93ca6179bac9f7091848950cd8803e15a99214172ebe9",
+  "updatedAt": "2026-12-15T20:18:30Z",
+  "checkedAt": "2026-12-15T20:18:30Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -7952,6 +7946,27 @@
    "unrankedAt": "2026-12-07T17:41:48Z",
    "matches": [
     {
+     "id": "EUW1_8077677198",
+     "end": 1797365752554,
+     "duration": 1834,
+     "champion": "Ekko",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 6,
+     "deaths": 14,
+     "assists": 10,
+     "cs": 151,
+     "vision": 24,
+     "damage": 27860,
+     "gold": 12178,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200,
+     "gameElo": 1718,
+     "gameRanked": 9
+    },
+    {
      "id": "EUW1_8077644903",
      "end": 1797363577712,
      "duration": 1271,
@@ -8052,9 +8067,7 @@
      "gold": 12313,
      "multikill": 1,
      "pentas": 0,
-     "team": 200,
-     "gameElo": 1463,
-     "gameRanked": 9
+     "team": 200
     },
     {
      "id": "EUW1_8077002282",
