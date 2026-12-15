@@ -117,7 +117,7 @@ const STEPS = [
   // home: the tower builds row by row, like a TV graphic: the plate and the name, then the rank and the figures
   intro('tower', () => main.querySelectorAll('#race .lane'), rows => {
     rows.forEach((row, i) => {
-      row.querySelectorAll('.lane-pos, .lane-who, .lane-now, .lane-stats').forEach((el, j) => slideIn(el, 120 + i * 85 + j * 40, j ? -24 : -48, j ? 460 : 520));
+      row.querySelectorAll(':scope > :not(.lane-track)').forEach((el, j) => slideIn(el, 120 + i * 85 + j * 25, j ? -24 : -48, j ? 460 : 520));
     });
     countWhenSeen([...main.querySelectorAll('#race .big')], 300);
   }),

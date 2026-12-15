@@ -132,8 +132,10 @@ export function paint(el, html) {
 }
 
 /* ---------- la escalada ---------- */
-// The standings and the climb in one tower: each row is a player's position, their lane (from the
-// start rank to the current one, on the shared league axis), their rank and LP, and their figures.
+// The standings and the climb in one tower. The lanes (from the start rank to the current one, on the
+// shared league axis) are stacked with nothing between them, so they read as a single chart; the
+// figures sit in columns on both sides, named once at the top. Below 1200px the columns do not fit:
+// the chart keeps the name and the rank, and the figures go to their own list under it (.figs).
 function renderRace(v) {
   const box = $('#race');
   const note = $('#race-note');
@@ -160,24 +162,28 @@ function renderRace(v) {
     if (s % 400) ticks += `<span class="tick" style="left:${X(s)}%"></span>`;
   }
   const backdrop = bands.map(b => `<div class="band ${tierClass(b.tier)}" style="${at(b)}"></div>`).join('');
-  const axis = `<div class="race-axis" aria-hidden="true"><div class="axis-track">${bands.map(b =>
-    `<span class="axis-label ${tierClass(b.tier)}" style="${at(b)}">${esc(b.label)}</span>`).join('')}</div></div>`;
+  const axis = `<div class="axis-track">${bands.map(b =>
+    `<span class="axis-label ${tierClass(b.tier)}" style="${at(b)}"><span class="full">${esc(b.label)}</span><span class="short">${esc(b.tier === 'MASTER' ? 'M+' : TIER_SHORT[b.tier])}</span></span>`).join('')}</div>`;
+  // the column names are for the eye: every figure carries its own label for screen readers
+  const head = `<div class="race-head" aria-hidden="true"><span class="h-who">Jugador</span><span class="wide-only">Partidas</span>${axis}
+    <span class="h-now">Rango y LP ganados</span><span class="wide-only">Salida, MMR, racha y última</span></div>`;
+  const figsHead = `<div class="figs-head" aria-hidden="true"><span>Jugador</span><span>Salida</span><span>MMR</span><span>Partidas</span><span>Winrate</span><span>KDA</span><span>Racha</span><span>Última</span></div>`;
 
-  const rows = v.order.map(p => raceRow(v, p, X, backdrop, ticks)).join('');
+  const rows = v.order.map(p => raceRow(v, p, X, backdrop, ticks));
   // The whole row opens the player page (the links inside keep their own target).
   box.onclick = e => {
     if (e.target.closest('a, button')) return;
-    const row = e.target.closest('.lane[data-href]');
+    const row = e.target.closest('[data-href]');
     if (row) location.hash = row.dataset.href;
   };
-  paint(box, `${axis}<ol class="lanes">${rows}</ol>`);
+  paint(box, `${head}<ol class="lanes">${rows.map(r => r.lane).join('')}</ol>
+    <div class="figs">${figsHead}<ul>${rows.map(r => r.figs).join('')}</ul></div>`);
 }
 
 function laneTrack(p, X, backdrop, ticks) {
   if (p.current == null) {
-    // no division ticks behind the note: on a phone they cross the text
     const note = p.error ? esc(p.error) : 'Sin clasificar: jugando partidas de clasificación';
-    return `<div class="lane-track"><div class="bands">${backdrop}</div><div class="lane-note">${note}</div></div>`;
+    return `<div class="lane-track"><div class="bands">${backdrop}${ticks}</div><div class="lane-note">${note}</div></div>`;
   }
   const x = X(p.current);
   const b = p.base ? X(p.base.score) : x;
@@ -189,43 +195,54 @@ function laneTrack(p, X, backdrop, ticks) {
       ${avatar(p, p.live ? 'on-air' : '', `left:${x}%`)}</div>`;
 }
 
+// One player, twice: the row of the chart (with its side columns on a wide screen) and the row of the
+// figures list that replaces those columns on a narrower one. CSS shows one or the other.
 function raceRow(v, p, X, backdrop, ticks) {
   const r = p.rank;
-  const tierText = (rank, title) => `<span class="tier-text ${tierClass(rank.tier)}" title="${esc(title)}">${esc(rankName(rank))} <small>${rank.lp} LP</small></span>`;
   const none = (title = '') => `<span class="muted"${title ? ` title="${esc(title)}"` : ''}>—</span>`;
+  const tierText = (rank, title, more = '') => `<span class="tier-text ${tierClass(rank.tier)}" title="${esc(title)}">${esc(rankName(rank))}</span><small>${rank.lp} LP${more}</small>`;
   const st = p.streak.current;
   const lastGame = p.all[p.all.length - 1];
   const startTitle = p.base?.placed
     ? `Rango al acabar sus partidas de clasificación: ${fmtDateTime.format(p.base.placed)}`
     : p.baseLabel;
-  const stats = [
-    ['start', p.base?.placed ? `Salió el ${dayLabel(p.base.placed)}` : 'Salida', p.base ? `${p.deltaEst ? '≈ ' : ''}${tierText(p.base.rank, startTitle)}` : none()],
-    ['mmr', 'MMR', p.elo
-      ? tierText(p.elo.rank, `Estimado: Riot no da el MMR. Mediana de rango de cada partida sin contar a los del reto, media de sus últimas ${p.elo.n}`)
-      : none('Aún no hay rangos de sus partidas: se rellenan solos en las próximas actualizaciones')],
-    ['games', 'Partidas', p.games.length
-      ? `<a class="quiet" href="${esc(historyHref({ jugador: p.key }))}" title="Ver sus partidas">${p.wins}V ${p.losses}D</a>` : '<span class="muted">0</span>'],
-    ['wr', 'Winrate', p.wr != null ? pct(p.wr) : none()],
-    ['kda', 'KDA', p.kda != null ? dec(p.kda, 2) : none()],
-    ['streak', 'Racha', st && st.n >= 2
-      ? `<span class="chip ${st.win ? 'win' : 'loss'}" title="${st.n} ${st.win ? 'victorias' : 'derrotas'} seguidas">${st.n}${st.win ? 'V' : 'D'}</span>` : none()],
-    ['last', 'Última', lastGame
-      ? `<a class="quiet" href="${esc(matchHref(lastGame.id))}" title="Ver su última partida">${esc(ago(lastGame.end))}</a>` : none()],
-  ];
+  const n = p.games.length;
+  const cell = (k, label, html) => `<div class="fig s-${k}"><span class="fig-label">${esc(label)}</span><div class="fig-value">${html}</div></div>`;
+  const start = cell('start', 'Salida', p.base
+    ? `${p.deltaEst ? '≈ ' : ''}${tierText(p.base.rank, startTitle, p.base.placed ? `, ${esc(dayLabel(p.base.placed))}` : '')}` : none());
+  const mmr = cell('mmr', 'MMR', p.elo
+    ? tierText(p.elo.rank, `Estimado: Riot no da el MMR. Mediana de rango de cada partida sin contar a los del reto, media de sus últimas ${p.elo.n}`)
+    : none('Aún no hay rangos de sus partidas: se rellenan solos en las próximas actualizaciones'));
+  const games = cell('games', 'Partidas', n
+    ? `<a class="games-link" href="${esc(historyHref({ jugador: p.key }))}" title="Ver sus partidas"><b class="games-total">${n}</b> <small>${p.wins}V ${p.losses}D</small></a>` : '<b class="games-total muted">0</b>');
+  const wr = cell('wr', 'Winrate', p.wr != null ? pct(p.wr) : none());
+  const kda = cell('kda', 'KDA', p.kda != null ? dec(p.kda, 2) : none());
+  const streak = cell('streak', 'Racha', st && st.n >= 2
+    ? `<span class="chip ${st.win ? 'win' : 'loss'}" title="${st.n} ${st.win ? 'victorias' : 'derrotas'} seguidas">${st.n}${st.win ? 'V' : 'D'}</span>` : none());
+  const last = cell('last', 'Última', lastGame
+    ? `<a class="quiet" href="${esc(matchHref(lastGame.id))}" title="Ver su última partida">${esc(ago(lastGame.end))}</a>` : none());
+
   const isLast = p === v.lastPlace;
   const lastTag = isLast ? '<a class="last-tag" href="#/normas" title="Último de la clasificación: le toca el castigo si acaba aquí">Último</a>' : '';
+  const who = `<b class="lane-name">${playerLink(p, null, 'plain')}${lastTag}</b><small>${esc(p.riotId)}</small>`;
+  const extra = `${p.error && p.current != null ? `<div class="err">${esc(p.error)}</div>` : ''}${liveLine(p)}`;
+  const foot = extra ? `<div class="lane-foot">${extra}</div>` : '';
   const cls = ['lane', p.pos === 1 ? 'leader' : '', isLast ? 'last-place' : ''].filter(Boolean).join(' ');
-  return `<li class="${cls}" data-href="${esc(playerHref(p))}" style="--c:${p.color}">
+  const attrs = `data-href="${esc(playerHref(p))}" style="--c:${p.color}"`;
+  const lane = `<li class="${cls}${foot ? ' has-foot' : ''}" ${attrs}>
     <span class="lane-pos">${p.pos ?? '—'}</span>
-    <div class="lane-who"><b class="lane-name">${playerLink(p, null, 'plain')}${lastTag}</b><small>${esc(p.riotId)}</small>${p.error && p.current != null ? `<div class="err">${esc(p.error)}</div>` : ''}</div>
+    <div class="lane-who">${who}</div>
+    <div class="lane-figs f-games">${games}${wr}${kda}</div>
+    ${laneTrack(p, X, backdrop, ticks)}
     <div class="lane-now">${r
       ? `<span class="nowrap"><span class="tier-badge ${tierClass(r.tier)}">${esc(rankName(r))}</span><span class="lp">${r.lp} LP</span></span>`
       : '<span class="muted">Sin clasificar</span>'}${p.delta == null ? ''
       : `<span class="lane-delta ${dirOf(p.delta)}" title="LP ${p.delta < 0 ? 'perdidos' : 'ganados'} desde el inicio"><span class="big">${p.deltaEst ? '≈' : ''}${sign(p.delta)}</span> <small>LP</small></span>`}</div>
-    ${laneTrack(p, X, backdrop, ticks)}
-    <dl class="lane-stats">${stats.map(([k, label, html]) => `<div class="s-${k}"><dt>${esc(label)}</dt><dd>${html}</dd></div>`).join('')}</dl>
-    ${liveLine(p)}
+    <div class="lane-figs f-form">${start}${mmr}${streak}${last}</div>
+    ${foot}
   </li>`;
+  const figs = `<li class="figs-row" ${attrs}><div class="lane-who">${who}</div>${start}${mmr}${games}${wr}${kda}${streak}${last}${foot}</li>`;
+  return { lane, figs };
 }
 
 /* ---------- evolución ---------- */
