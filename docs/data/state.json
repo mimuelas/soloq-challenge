@@ -7,7 +7,7 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 478,
+   "stored": 479,
    "pending": 0
   },
   "cadence": "fast",
@@ -15,12 +15,12 @@
   "clips": 0,
   "liveAnalysis": {
    "games": 3,
-   "calls": 9,
-   "pending": 345
+   "calls": 11,
+   "pending": 335
   },
-  "digest": "c0cf8151ed1ad6793297fbff6986e55cadd63ce5787b1ba546b68da7726c9caa",
-  "updatedAt": "2026-12-15T22:41:07Z",
-  "checkedAt": "2026-12-15T22:41:07Z"
+  "digest": "f2c4e3c165a6622e66a1353adfd703bf225a9f743061825eccbbee301ded7c5e",
+  "updatedAt": "2026-12-15T22:54:15Z",
+  "checkedAt": "2026-12-15T22:54:15Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -1855,9 +1855,9 @@
    "rank": {
     "tier": "PLATINUM",
     "division": "II",
-    "lp": 55,
+    "lp": 45,
     "wins": 47,
-    "losses": 33,
+    "losses": 34,
     "hotStreak": false
    },
    "startRank": null,
@@ -1997,11 +1997,40 @@
      "lp": 55,
      "wins": 47,
      "losses": 33
+    },
+    {
+     "t": "2026-12-15T22:54:15Z",
+     "tier": "PLATINUM",
+     "division": "II",
+     "lp": 45,
+     "wins": 47,
+     "losses": 34
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8077914033",
+     "end": 1797374621095,
+     "duration": 1067,
+     "champion": "Khazix",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 3,
+     "deaths": 7,
+     "assists": 5,
+     "cs": 102,
+     "vision": 9,
+     "damage": 10286,
+     "gold": 7283,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100,
+     "gameElo": 2163,
+     "gameRanked": 9
+    },
     {
      "id": "EUW1_8077858992",
      "end": 1797373201126,
@@ -2101,9 +2130,7 @@
      "gold": 11908,
      "multikill": 1,
      "pentas": 0,
-     "team": 100,
-     "gameElo": 2415,
-     "gameRanked": 9
+     "team": 100
     },
     {
      "id": "EUW1_8077310428",
@@ -6334,7 +6361,9 @@
      "gold": 13504,
      "multikill": 1,
      "pentas": 0,
-     "team": 100
+     "team": 100,
+     "gameElo": 1793,
+     "gameRanked": 9
     },
     {
      "id": "EUW1_8077677198",
@@ -10170,19 +10199,19 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-15T22:41:13Z",
-   "gameLength": -119,
-   "seenAt": "2026-12-15T22:41:07Z",
+   "gameLength": 648,
+   "seenAt": "2026-12-15T22:54:15Z",
    "gameId": "8077933970"
   },
   {
    "key": "bodyunity#5693",
-   "championId": 121,
+   "championId": 56,
    "queueId": 420,
    "soloQ": true,
-   "gameStart": "2026-12-15T22:25:24Z",
-   "gameLength": 837,
-   "seenAt": "2026-12-15T22:41:07Z",
-   "gameId": "8077914033"
+   "gameStart": "2026-12-15T22:48:03Z",
+   "gameLength": 239,
+   "seenAt": "2026-12-15T22:54:15Z",
+   "gameId": "8077942919"
   },
   {
    "key": "joinjesus#4825",
@@ -10190,8 +10219,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-15T22:31:46Z",
-   "gameLength": 458,
-   "seenAt": "2026-12-15T22:41:07Z",
+   "gameLength": 1220,
+   "seenAt": "2026-12-15T22:54:15Z",
    "gameId": "8077929601"
   }
  ]
