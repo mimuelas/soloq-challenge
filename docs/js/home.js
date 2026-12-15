@@ -1,10 +1,10 @@
-// Home page (#/): race, standings, «El parte» (headlines of the last 24 h), evolution chart, awards
-// and head to head. The race, standings and the chart are Pablo's original blocks; the full player cards live on #/jugador/<clave> (playerCard is still used there
+// Home page (#/): the climb (standings and race in one tower), «El parte» (headlines of the last 24 h),
+// evolution chart, awards and head to head. The full player cards live on #/jugador/<clave> (playerCard is still used there
 // while no match file has been downloaded).
 import {
   $, esc, pct, sign, dirOf, fmtDate, fmtDateTime, ago, playerHref, playerLink, champLink, roleLink, historyHref,
   TIERS, TIER_ES, TIER_SHORT, DIVS, MASTER_FLOOR, POS_ES, MULTI_ES, MIN_GAMES,
-  tierIdx, rankName, rankFull, scoreName, tierAt, tierClass, ELO_GAMES,
+  tierIdx, rankName, rankFull, scoreName, tierAt, tierClass,
   champName, champImg, avatar, champStats, store, dataFile, loadingHtml, DEMO, loadJson,
 } from './shared.js';
 import {
@@ -12,7 +12,7 @@ import {
   gameRecords, busiestDay, groupChampion, headToHead,
 } from './stats.js';
 import { loadStats } from './matches.js';
-import { liveLine, liveChip, liveGames } from './live.js';
+import { liveLine, liveGames } from './live.js';
 import { headlines } from './news.js';
 import { fetchClips } from './clips.js';
 import { assignLabels, labelPlayers } from './compare.js';
@@ -23,18 +23,10 @@ const SKELETON = `
     <section class="block" aria-labelledby="race-h">
       <div class="block-head">
         <h2 id="race-h">La escalada</h2>
-        <p class="hint">Cada carril va del rango con el que empezó (marca fina) al rango actual.</p>
+        <p class="hint">Cada uno sale del rango que le dio Riot al acabar sus partidas de clasificación (la marca fina). Gana quien esté más alto cuando acabe el reto.</p>
       </div>
       <div id="race" class="race">${loadingHtml('Cargando…', 4)}</div>
-    </section>
-
-    <section class="block" aria-labelledby="board-h">
-      <div class="block-head">
-        <h2 id="board-h">Clasificación</h2>
-        <p class="hint">Gana quien esté más alto cuando acabe el reto. Las partidas cuentan solo dentro de las fechas del reto.</p>
-      </div>
-      <div class="table-scroll"><table class="board" id="board"></table></div>
-      <p id="board-note" class="hint note" hidden></p>
+      <p id="race-note" class="hint note" hidden></p>
     </section>
 
     <section class="block parte-block" aria-labelledby="news-h">
@@ -140,15 +132,18 @@ export function paint(el, html) {
 }
 
 /* ---------- la escalada ---------- */
+// The standings and the climb in one tower: each row is a player's position, their lane (from the
+// start rank to the current one, on the shared league axis), their rank and LP, and their figures.
 function renderRace(v) {
   const box = $('#race');
+  const note = $('#race-note');
+  note.hidden = !v.players.some(p => p.deltaEst);
+  note.textContent = '≈ LP estimados. Riot no da los LP de cada partida, así que el rango de inicio se calcula deshaciendo las partidas jugadas antes del primer registro con los LP que suele ganar y perder cada jugador. Se afina solo a medida que jugáis.';
+
+  // Nobody ranked yet: the lanes keep a Bronze to Gold backdrop and say why they are empty.
   const pts = v.order.flatMap(p => [p.current, p.base?.score]).filter(s => s != null);
-  if (!pts.length) {
-    paint(box, '<p class="empty">Todavía nadie tiene rango en soloQ. En cuanto alguien termine sus partidas de clasificación aparecerá aquí.</p>');
-    return;
-  }
-  const lo = Math.max(0, Math.floor((Math.min(...pts) - 60) / 400) * 400);
-  let hi = Math.max(...pts) + 60;
+  const lo = pts.length ? Math.max(0, Math.floor((Math.min(...pts) - 60) / 400) * 400) : 400;
+  let hi = pts.length ? Math.max(...pts) + 60 : 1600;
   hi = hi > MASTER_FLOOR ? Math.ceil(hi / 100) * 100 : Math.ceil(hi / 400) * 400;
   if (hi - lo < 800) hi = lo + 800;
   const X = s => ((s - lo) / (hi - lo)) * 100;
@@ -159,88 +154,78 @@ function renderRace(v) {
     const tier = TIERS[s / 400];
     bands.push({ from: s, to: Math.min(s + 400, hi), tier, label: TIER_ES[tier] });
   }
+  const at = b => `left:${X(b.from)}%;width:${X(b.to) - X(b.from)}%`;
   let ticks = '';
   for (let s = lo + 100; s < Math.min(hi, MASTER_FLOOR); s += 100) {
     if (s % 400) ticks += `<span class="tick" style="left:${X(s)}%"></span>`;
   }
-  const track = `<div class="bands">${bands.map(b => `<div class="band ${tierClass(b.tier)}" style="left:${X(b.from)}%;width:${X(b.to) - X(b.from)}%"></div>`).join('')}${ticks}</div>`;
-  const axis = `<div class="race-axis" aria-hidden="true"><div></div><div class="axis-track">${bands.map(b =>
-    `<span class="axis-label ${tierClass(b.tier)}" style="left:${X(b.from)}%;width:${X(b.to) - X(b.from)}%">${esc(b.label)}</span>`).join('')}</div></div>`;
+  const backdrop = bands.map(b => `<div class="band ${tierClass(b.tier)}" style="${at(b)}"></div>`).join('');
+  const axis = `<div class="race-axis" aria-hidden="true"><div class="axis-track">${bands.map(b =>
+    `<span class="axis-label ${tierClass(b.tier)}" style="${at(b)}">${esc(b.label)}</span>`).join('')}</div></div>`;
 
-  const lanes = v.order.map(p => {
-    const who = `<div class="lane-who">${avatar(p)}<div><span class="lane-name">${p.pos ? p.pos + '. ' : ''}${playerLink(p, null, 'plain')}${liveChip(p)}</span><span class="lane-rank">${esc(rankFull(p.rank))}</span></div></div>`;
-    if (p.current == null) {
-      const note = p.error ? esc(p.error) : 'Sin clasificar: jugando partidas de clasificación';
-      // no division ticks behind the note: on a phone they cross the text
-      return `<div class="lane">${who}<div class="lane-track">${track.replace(ticks, '')}<div class="lane-note">${note}</div></div></div>`;
-    }
-    const x = X(p.current);
-    const b = p.base ? X(p.base.score) : x;
-    const dir = p.delta == null ? 'flat' : dirOf(p.delta);
-    const bar = `<div class="lane-bar ${dir}" style="left:${Math.min(x, b)}%;width:${Math.abs(x - b)}%;--c:${p.color}"></div>`;
-    const approx = p.deltaEst ? '≈' : '';
-    const startMark = p.base ? `<div class="lane-start${p.deltaEst ? ' est' : ''}" style="left:${b}%" title="${p.baseLabel}: ${esc(rankFull(p.base.rank))}"></div>` : '';
-    const onRight = dir === 'down' ? x < 22 : x <= 78;
-    const tag = p.delta == null ? '' : `<span class="lane-tag ${dir} ${onRight ? '' : 'left'}" style="left:calc(${x}% ${onRight ? '+' : '-'} 24px)">${approx}${sign(p.delta)} LP</span>`;
-    const label = `${p.name}: ${rankFull(p.rank)}${p.delta != null ? `, ${p.deltaEst ? 'unos ' : ''}${sign(p.delta)} LP desde el inicio` : ''}`;
-    return `<div class="lane">${who}<div class="lane-track" role="img" aria-label="${esc(label)}">${track}${bar}${startMark}${avatar(p, '', `left:${x}%`)}${tag}</div></div>`;
-  }).join('');
-  paint(box, axis + lanes);
+  const rows = v.order.map(p => raceRow(v, p, X, backdrop, ticks)).join('');
+  // The whole row opens the player page (the links inside keep their own target).
+  box.onclick = e => {
+    if (e.target.closest('a, button')) return;
+    const row = e.target.closest('.lane[data-href]');
+    if (row) location.hash = row.dataset.href;
+  };
+  paint(box, `${axis}<ol class="lanes">${rows}</ol>`);
 }
 
-/* ---------- clasificación ---------- */
-function renderBoard(v) {
-  const rows = v.order.map(p => {
-    const r = p.rank;
-    const rankCell = r
-      ? `<span class="nowrap"><span class="tier-badge ${tierClass(r.tier)}">${esc(rankName(r))}</span><span class="lp">${r.lp} LP</span></span>
-         <div class="lp-bar ${tierClass(r.tier)}"><span style="width:${tierIdx(r.tier) >= 7 ? 100 : Math.min(100, r.lp)}%"></span></div>`
-      : '<span class="muted">Sin clasificar</span>';
-    const delta = p.delta == null ? '<span class="muted">—</span>'
-      : `<span class="big ${dirOf(p.delta)}" title="${p.baseLabel}: ${esc(rankFull(p.base.rank))}">${p.deltaEst ? '≈' : ''}${sign(p.delta)}</span>`;
-    const st = p.streak.current;
-    const elo = p.elo
-      ? `<span class="nowrap" title="Mediana de rango de cada partida sin contar a los del reto, media de sus últimas ${p.elo.n}"><span class="tier-badge ${tierClass(p.elo.rank.tier)}">${esc(rankName(p.elo.rank))}</span><span class="lp">${p.elo.rank.lp} LP</span></span>
-         <div class="lp-bar ${tierClass(p.elo.rank.tier)}"><span style="width:${tierIdx(p.elo.rank.tier) >= 7 ? 100 : Math.min(100, p.elo.rank.lp)}%"></span></div>`
-      : '<span class="muted" title="Aún no hay rangos de sus partidas: se rellenan solos en las próximas actualizaciones">—</span>';
-    // Phones hide the stat columns: the same figures go on a line under the name.
-    const sub = [
-      p.games.length ? `${p.wins}V ${p.losses}D` : '',
-      p.wr != null ? pct(p.wr) : '',
-      p.kda != null ? `KDA ${dec(p.kda, 2)}` : '',
-      p.elo ? `MMR ${esc(rankName(p.elo.rank))}` : '',
-    ].filter(Boolean).map(x => `<span class="nowrap">${x}</span>`).join(' · ');
-    const streak = st && st.n >= 2
-      ? `<span class="chip ${st.win ? 'win' : 'loss'}" title="${st.n} ${st.win ? 'victorias' : 'derrotas'} seguidas">${st.n}${st.win ? 'V' : 'D'}</span>`
-      : '<span class="muted">—</span>';
-    const isLast = p === v.lastPlace;
-    const lastTag = isLast ? ' <a class="last-tag" href="#/normas" title="Último de la clasificación: le toca el castigo si acaba aquí">Último</a>' : '';
-    const rowCls = [p.pos === 1 ? 'leader' : '', isLast ? 'last-place' : ''].filter(Boolean).join(' ');
-    const lastGame = p.all[p.all.length - 1];
-    const games = p.games.length ? `<a class="quiet" href="${esc(historyHref({ jugador: p.key }))}" title="Ver sus partidas">${p.wins}V ${p.losses}D</a>` : '<span class="muted">0</span>';
-    return `<tr class="${rowCls} row-link" data-href="${esc(playerHref(p))}">
-      <td class="pos">${p.pos ?? '—'}</td>
-      <td><div class="who">${playerLink(p, avatar(p), 'av-link')}<div><b>${playerLink(p, null, 'plain')}${lastTag}</b><small>${esc(p.riotId)}</small>${sub ? `<small class="board-sub">${sub}</small>` : ''}${liveLine(p)}${p.error ? `<div class="err">${esc(p.error)}</div>` : ''}</div></div></td>
-      <td>${rankCell}</td>
-      <td class="r">${delta}</td>
-      <td>${elo}</td>
-      <td class="r">${games}</td>
-      <td class="r">${p.wr != null ? pct(p.wr) : '—'}</td>
-      <td class="r">${p.kda != null ? dec(p.kda, 2) : '—'}</td>
-      <td>${streak}</td>
-      <td class="muted">${lastGame ? `<a class="quiet" href="${esc(matchHref(lastGame.id))}" title="Ver su última partida">${esc(ago(lastGame.end))}</a>` : '—'}</td>
-    </tr>`;
-  }).join('');
-  // The whole row opens the player page (the links inside keep their own target).
-  $('#board').onclick = e => {
-    if (e.target.closest('a, button')) return;
-    const tr = e.target.closest('tr[data-href]');
-    if (tr) location.hash = tr.dataset.href;
-  };
-  paint($('#board'), `<thead><tr><th>#</th><th>Jugador</th><th>Rango</th><th class="r" title="LP ganados o perdidos desde el inicio del reto">± LP</th><th title="Estimado: Riot no da el MMR. Media de la mediana de rango de sus últimas ${ELO_GAMES} partidas, sin contaros a vosotros.">MMR</th><th class="r">Partidas</th><th class="r">Winrate</th><th class="r">KDA</th><th>Racha</th><th>Última</th></tr></thead><tbody>${rows}</tbody>`);
-  const note = $('#board-note');
-  note.hidden = !v.players.some(p => p.deltaEst);
-  note.textContent = '≈ LP estimados. Riot no da los LP de cada partida, así que el rango de inicio se calcula deshaciendo las partidas jugadas antes del primer registro con los LP que suele ganar y perder cada jugador. Se afina solo a medida que jugáis.';
+function laneTrack(p, X, backdrop, ticks) {
+  if (p.current == null) {
+    // no division ticks behind the note: on a phone they cross the text
+    const note = p.error ? esc(p.error) : 'Sin clasificar: jugando partidas de clasificación';
+    return `<div class="lane-track"><div class="bands">${backdrop}</div><div class="lane-note">${note}</div></div>`;
+  }
+  const x = X(p.current);
+  const b = p.base ? X(p.base.score) : x;
+  const dir = p.delta == null ? 'flat' : dirOf(p.delta);
+  const label = `${p.name}: ${rankFull(p.rank)}${p.delta != null ? `, ${p.deltaEst ? 'unos ' : ''}${sign(p.delta)} LP desde ${rankFull(p.base.rank)}` : ''}`;
+  return `<div class="lane-track" role="img" aria-label="${esc(label)}"><div class="bands">${backdrop}${ticks}</div>
+      <div class="lane-bar ${dir}" style="left:${Math.min(x, b)}%;width:${Math.abs(x - b)}%"></div>
+      ${p.base ? `<div class="lane-start${p.deltaEst ? ' est' : ''}" style="left:${b}%"></div>` : ''}
+      ${avatar(p, p.live ? 'on-air' : '', `left:${x}%`)}</div>`;
+}
+
+function raceRow(v, p, X, backdrop, ticks) {
+  const r = p.rank;
+  const tierText = (rank, title) => `<span class="tier-text ${tierClass(rank.tier)}" title="${esc(title)}">${esc(rankName(rank))} <small>${rank.lp} LP</small></span>`;
+  const none = (title = '') => `<span class="muted"${title ? ` title="${esc(title)}"` : ''}>—</span>`;
+  const st = p.streak.current;
+  const lastGame = p.all[p.all.length - 1];
+  const startTitle = p.base?.placed
+    ? `Rango al acabar sus partidas de clasificación: ${fmtDateTime.format(p.base.placed)}`
+    : p.baseLabel;
+  const stats = [
+    ['start', p.base?.placed ? `Salió el ${dayLabel(p.base.placed)}` : 'Salida', p.base ? `${p.deltaEst ? '≈ ' : ''}${tierText(p.base.rank, startTitle)}` : none()],
+    ['mmr', 'MMR', p.elo
+      ? tierText(p.elo.rank, `Estimado: Riot no da el MMR. Mediana de rango de cada partida sin contar a los del reto, media de sus últimas ${p.elo.n}`)
+      : none('Aún no hay rangos de sus partidas: se rellenan solos en las próximas actualizaciones')],
+    ['games', 'Partidas', p.games.length
+      ? `<a class="quiet" href="${esc(historyHref({ jugador: p.key }))}" title="Ver sus partidas">${p.wins}V ${p.losses}D</a>` : '<span class="muted">0</span>'],
+    ['wr', 'Winrate', p.wr != null ? pct(p.wr) : none()],
+    ['kda', 'KDA', p.kda != null ? dec(p.kda, 2) : none()],
+    ['streak', 'Racha', st && st.n >= 2
+      ? `<span class="chip ${st.win ? 'win' : 'loss'}" title="${st.n} ${st.win ? 'victorias' : 'derrotas'} seguidas">${st.n}${st.win ? 'V' : 'D'}</span>` : none()],
+    ['last', 'Última', lastGame
+      ? `<a class="quiet" href="${esc(matchHref(lastGame.id))}" title="Ver su última partida">${esc(ago(lastGame.end))}</a>` : none()],
+  ];
+  const isLast = p === v.lastPlace;
+  const lastTag = isLast ? '<a class="last-tag" href="#/normas" title="Último de la clasificación: le toca el castigo si acaba aquí">Último</a>' : '';
+  const cls = ['lane', p.pos === 1 ? 'leader' : '', isLast ? 'last-place' : ''].filter(Boolean).join(' ');
+  return `<li class="${cls}" data-href="${esc(playerHref(p))}" style="--c:${p.color}">
+    <span class="lane-pos">${p.pos ?? '—'}</span>
+    <div class="lane-who"><b class="lane-name">${playerLink(p, null, 'plain')}${lastTag}</b><small>${esc(p.riotId)}</small>${p.error && p.current != null ? `<div class="err">${esc(p.error)}</div>` : ''}</div>
+    <div class="lane-now">${r
+      ? `<span class="nowrap"><span class="tier-badge ${tierClass(r.tier)}">${esc(rankName(r))}</span><span class="lp">${r.lp} LP</span></span>`
+      : '<span class="muted">Sin clasificar</span>'}${p.delta == null ? ''
+      : `<span class="lane-delta ${dirOf(p.delta)}" title="LP ${p.delta < 0 ? 'perdidos' : 'ganados'} desde el inicio"><span class="big">${p.deltaEst ? '≈' : ''}${sign(p.delta)}</span> <small>LP</small></span>`}</div>
+    ${laneTrack(p, X, backdrop, ticks)}
+    <dl class="lane-stats">${stats.map(([k, label, html]) => `<div class="s-${k}"><dt>${esc(label)}</dt><dd>${html}</dd></div>`).join('')}</dl>
+    ${liveLine(p)}
+  </li>`;
 }
 
 /* ---------- evolución ---------- */
@@ -249,8 +234,11 @@ function renderChart(v) {
   const ps = v.order.filter(p => p.series.length);
   paint(legend, ps.map(p => `<a class="legend-item" href="${playerHref(p)}" style="--c:${p.color}"><i></i>${esc(p.name)}</a>`).join(''));
   const note = $('#chart-note');
-  note.hidden = !ps.some(p => p.deltaEst);
-  note.textContent = 'Tramo discontinuo: estimado con las victorias y derrotas de cada uno, porque aún no se registraba su rango.';
+  const notes = [];
+  if (ps.some(p => p.base?.placed)) notes.push('Cada línea arranca (aro) cuando ese jugador acabó sus partidas de clasificación: hasta entonces Riot no le da rango.');
+  if (ps.some(p => p.deltaEst)) notes.push('Tramo discontinuo: estimado con las victorias y derrotas de cada uno, porque aún no se registraba su rango.');
+  note.hidden = !notes.length;
+  note.textContent = notes.join(' ');
   if (!ps.length) {
     box.innerHTML = '<p class="empty">La gráfica aparece cuando empiece el reto y haya rangos registrados.</p>';
     return;
@@ -300,7 +288,9 @@ function renderChart(v) {
     out.push(`<text class="g-label" x="${x}" y="${H - 8}" text-anchor="${anchor}">${esc(label)}</text>`);
   }
   if (v.now > t0 && v.now < t1) out.push(`<line class="g-now" x1="${nowX}" x2="${nowX}" y1="${m.t}" y2="${H - m.b}"/>`);
-  const path = pts => pts.map((pt, i) => `${i ? 'L' : 'M'}${X(pt.t).toFixed(1)},${Y(pt.s).toFixed(1)}`).join('');
+  // Steps: a rank holds until the next reading. A straight line between two readings would draw days
+  // without playing as a slow climb, and disagree with the box under the pointer.
+  const path = pts => pts.map((pt, i) => (i ? `H${X(pt.t).toFixed(1)}V${Y(pt.s).toFixed(1)}` : `M${X(pt.t).toFixed(1)},${Y(pt.s).toFixed(1)}`)).join('');
   for (const p of [...ps].reverse()) {
     const pts = p.series;
     const k = pts.reduce((lastEst, pt, i) => (pt.est ? i : lastEst), -1); // último punto estimado
@@ -308,6 +298,7 @@ function renderChart(v) {
     const last = pts[pts.length - 1];
     if (k >= 0) out.push(`<path class="g-line est" d="${path(pts.slice(0, k + 2))}" style="stroke:${p.color}"/>`);
     if (solid.length >= 2) out.push(`<path class="g-line" d="${path(solid)}" style="stroke:${p.color}"/>`);
+    if (p.base?.placed) out.push(`<circle class="g-start" cx="${X(pts[0].t).toFixed(1)}" cy="${Y(pts[0].s).toFixed(1)}" r="4" style="stroke:${p.color}"/>`);
     out.push(`<circle class="g-dot" cx="${X(last.t).toFixed(1)}" cy="${Y(last.s).toFixed(1)}" r="5" style="fill:${p.color}"/>`);
   }
   out.push(`<line class="g-guide" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`);
@@ -652,7 +643,6 @@ function update(root) {
   fetchClips().then(c => { if (JSON.stringify(c) !== JSON.stringify(clipsData)) { clipsData = c; if (document.getElementById('news')) renderNews(store.view); } }).catch(() => {});
   renderLiveGames(v);
   renderRace(v);
-  renderBoard(v);
   renderChart(v);
   renderAwards(v);
   renderH2H(v);

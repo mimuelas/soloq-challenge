@@ -391,24 +391,42 @@ h2.mh-title::after, h2.pl-title::after { left: 25px; width: 6px; }
 }
 .dot { display: inline-block; width: 9px; height: 10px; background: var(--c); flex: none; transform: skewX(var(--slant)); }
 
-/* ---------- the climb (race lanes) ---------- */
-/* each lane is a slanted track; the tier bands are the backdrop, the bar is the distance climbed */
-.race { --who: 200px; display: grid; gap: 8px; }
-.race-axis, .lane { display: grid; grid-template-columns: var(--who) minmax(0, 1fr); gap: 16px; align-items: center; }
-.axis-track { position: relative; height: 20px; }
+/* ---------- the climb: standings and race in one tower ---------- */
+/* Each row is one player: the position on a slanted plate in their colour, their lane on the shared
+   league axis (the bar is the distance climbed, the avatar where they are now), their rank and LP on the
+   right and their figures under the lane. The leader's row carries the yellow, the last one the red. */
+.race { --pos: 70px; --who: 186px; --now: 190px; --gap: 18px; }
+.race-axis { display: grid; padding-left: calc(var(--pos) + var(--who) + 2 * var(--gap)); padding-right: calc(var(--now) + 2 * var(--gap)); }
+.axis-track { position: relative; height: 24px; }
 .axis-label {
   position: absolute; top: 0; padding-left: 8px; overflow: hidden; white-space: nowrap;
   font: italic 800 .86rem/20px var(--font-display); text-transform: uppercase; letter-spacing: .1em;
   color: var(--tier);
 }
-.lane-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.lane-who div { min-width: 0; }
-.lane-name { font: italic 700 1.08rem/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .02em; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lane-rank { font-size: .8rem; color: var(--muted); display: block; white-space: nowrap; }
-.lane-track { position: relative; height: 46px; }
+.lanes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lane {
+  position: relative; display: grid; align-items: center; cursor: pointer;
+  grid-template-columns: var(--pos) var(--who) minmax(0, 1fr) var(--now);
+  grid-template-areas: "pos who track now" "pos who stats now" "pos who live now";
+  column-gap: var(--gap); padding: 12px var(--gap) 10px 0;
+  background: var(--surface); transition: background-color .2s;
+}
+.lane:hover { background: color-mix(in srgb, var(--c) 8%, var(--surface)); }
+.lane.leader { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); box-shadow: inset 0 2px 0 var(--accent); }
+.lane.last-place { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--loss) 70%, transparent); }
+.lane-pos {
+  grid-area: pos; align-self: stretch; margin-block: -12px -10px; display: grid; place-items: center; padding-right: 10px;
+  font: italic 900 2.5rem/1 var(--font-display); font-variation-settings: var(--wide); color: var(--on-player);
+  background: var(--c); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+}
+.lane-who { grid-area: who; min-width: 0; }
+.lane-who small { display: block; color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lane-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font: italic 800 1.45rem/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .01em; }
+.lane-name .last-tag { margin-left: 0; }
+.lane-track { grid-area: track; position: relative; height: 44px; }
 .band {
   position: absolute; top: 0; bottom: 0;
-  background: color-mix(in srgb, var(--tier) var(--band-mix, 12%), var(--surface));
+  background: color-mix(in srgb, var(--tier) var(--band-mix, 16%), var(--surface));
   border-left: 2px solid color-mix(in srgb, var(--tier) 60%, transparent);
 }
 .bands {
@@ -418,22 +436,46 @@ h2.mh-title::after, h2.pl-title::after { left: 25px; width: 6px; }
 .band:first-child { border-left: 0; }
 .tick { position: absolute; top: 38%; bottom: 38%; width: 1px; background: color-mix(in srgb, var(--muted) 35%, transparent); }
 .lane-bar {
-  position: absolute; top: 50%; height: 10px; transform: translateY(-50%);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 30%, transparent), var(--c));
-  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  position: absolute; top: 50%; height: 16px; transform: translateY(-50%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 25%, transparent), var(--c));
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); transition: filter .2s;
 }
+.lane:hover .lane-bar { filter: brightness(1.15); }
 .lane-bar.down { background: repeating-linear-gradient(118deg, var(--loss) 0 4px, transparent 4px 8px); opacity: .95; }
 .lane-start {
-  position: absolute; top: 8px; bottom: 8px; width: 3px; margin-left: -1.5px;
-  background: var(--fg); opacity: .55; transform: skewX(var(--slant));
+  position: absolute; top: 6px; bottom: 6px; width: 3px; margin-left: -1.5px;
+  background: var(--fg); opacity: .7; transform: skewX(var(--slant));
 }
-.lane-track .avatar { position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 2; box-shadow: 0 0 0 3px var(--bg); }
-.lane-tag {
-  position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; white-space: nowrap;
-  font: italic 800 1.06rem/1 var(--font-display); font-variation-settings: var(--wide); font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg);
+.lane-track .avatar { --size: 46px; position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 2; box-shadow: 0 0 0 3px var(--surface); }
+/* playing now: an on-air ring around the avatar */
+.lane-track .avatar.on-air { overflow: visible; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--live); }
+.lane-track .avatar.on-air img { border-radius: 50%; }
+.lane-track .avatar.on-air::after {
+  content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--live); animation: lane-air 1.8s ease-out infinite;
 }
-.lane-tag.left { transform: translate(-100%, -50%); }
+@keyframes lane-air { from { transform: scale(1); opacity: .9; } to { transform: scale(1.45); opacity: 0; } }
+/* the note sits on a plate so the tier boundaries behind it do not cross the words */
+.lane-note { position: absolute; inset: 6px auto 6px 14px; max-width: calc(100% - 28px); display: flex; align-items: center; padding: 0 10px; color: var(--muted); font-size: .88rem; background: var(--surface); }
+.lane-now { grid-area: now; display: grid; gap: 6px; justify-items: end; text-align: right; }
+.lane-now .tier-badge { font-size: 1.16rem; }
+.lp { font-variant-numeric: tabular-nums; margin-left: 10px; font-weight: 700; }
+.lane-delta { white-space: nowrap; line-height: 1; }
+.lane-delta .big { font-size: 1.9rem; }
+.lane-delta small { font: italic 800 .9rem var(--font-display); }
+.lane-stats {
+  grid-area: stats; margin: 8px 0 0; display: grid; gap: 6px 12px; align-items: start;
+  grid-template-columns: 1.85fr 2.2fr 1.1fr .8fr .65fr .75fr 1.3fr;
+}
+.lane-stats div { min-width: 0; }
+.lane-stats dt { color: var(--muted); font-size: .74rem; line-height: 1.3; white-space: nowrap; }
+.lane-stats dd { margin: 0; font-weight: 600; font-size: .92rem; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lane-stats .chip { font-size: .88rem; line-height: 1.3; }
+.tier-text { color: var(--fg); }
+.tier-text::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 6px 1px 1px; transform: rotate(45deg); background: var(--tier);
+}
+.tier-text small { color: var(--muted); font-size: .78rem; font-weight: 500; }
+.lane .live { grid-area: live; margin-top: 8px; }
 .up { color: var(--win); }
 .down { color: var(--loss); }
 .flat { color: var(--muted); }
@@ -452,47 +494,7 @@ h2.mh-title::after, h2.pl-title::after { left: 25px; width: 6px; }
 .board th.r { text-align: right; }
 .pos { font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: 1.6rem; width: 2.6rem; color: var(--muted); }
 tr.leader .pos { color: var(--accent-ink); }
-.who { display: flex; align-items: center; gap: 12px; }
-.who b { display: block; }
-.who small { color: var(--muted); }
-.lp { font-variant-numeric: tabular-nums; margin-left: 10px; font-weight: 700; }
-.lp-bar { width: 110px; height: 4px; margin-top: 8px; background: var(--surface-2); overflow: hidden; transform: skewX(var(--slant)); }
-.lp-bar span { display: block; height: 100%; background: var(--tier); }
 .big { font: italic 800 1.3rem/1 var(--font-display); font-variation-settings: var(--wide); font-variant-numeric: tabular-nums; }
-
-/* ---------- standings: timing tower ---------- */
-/* #board is the home standings: rows are stacked strips, the position is a slanted block in the player's colour
-   (a.js copies the player colour onto the row as --c), the leader's strip carries the yellow. */
-#board { border-collapse: separate; border-spacing: 0 3px; margin-top: -3px; }
-#board thead th { border-bottom: 0; padding: 6px 8px 5px; background: var(--chrome); color: var(--chrome-muted); }
-#board thead th:first-child { background: var(--accent); color: var(--on-accent); text-align: center; }
-#board tbody tr { --c: var(--muted); }
-#board td { padding: 10px 8px; border-bottom: 0; background: var(--surface); transition: background-color .2s; }
-#board td.pos {
-  position: relative; isolation: isolate; width: 4.4rem; min-width: 4.4rem; padding: 0 10px 0 0; text-align: center;
-  font: italic 900 2rem/1 var(--font-display); font-variation-settings: var(--wide); color: var(--on-player);
-  background: transparent;
-}
-#board td.pos::before {
-  content: ""; position: absolute; inset: 0 10px 0 0; z-index: -1; background: var(--c);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  transition: inset .3s var(--ease-out);
-}
-#board td.pos::after {
-  content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 22px; z-index: -2; background: var(--surface);
-}
-#board td:nth-child(2) { padding-left: 6px; }
-#board tr.leader td:not(.pos) { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
-#board tr.leader td:not(.pos) { box-shadow: inset 0 2px 0 var(--accent); }
-#board tr.last-place td:not(.pos) { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--loss) 70%, transparent); }
-#board .who b { font: italic 800 1.28rem/1.05 var(--font-display); text-transform: uppercase; letter-spacing: .01em; }
-#board .who small { font-size: .78rem; }
-#board .who small.board-sub { display: none; color: var(--text); font-variant-numeric: tabular-nums; }
-#board td.r { font-weight: 600; }
-#board tr.row-link:hover td { background: var(--surface-2); }
-#board tr.row-link:hover td.pos { background: transparent; }
-#board tr.row-link:hover td.pos::before { inset: 0 2px 0 -8px; }
-#board .big { font-size: 1.45rem; }
 
 .chip {
   position: relative; isolation: isolate; display: inline-block; padding: 1px 10px; white-space: nowrap;
@@ -539,17 +541,6 @@ a.last-tag:hover::before { background: color-mix(in srgb, var(--loss) 80%, #000)
   border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent);
 }
 .live-meta { white-space: nowrap; }
-.live-chip {
-  display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; vertical-align: -3px;
-  font: italic 800 .74rem/1 var(--font-display); letter-spacing: .06em;
-  text-transform: uppercase; color: var(--live);
-}
-.live-chip > span::before {
-  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--live);
-  vertical-align: 1px; animation: on-air 1.4s ease-in-out infinite;
-}
-.live-chip .live-champ { width: 17px; height: 17px; box-shadow: 0 0 0 1.5px var(--live); }
-
 /* ---------- charts ---------- */
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .legend-item { display: inline-flex; align-items: center; gap: 7px; font: italic 700 .98rem/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .03em; }
@@ -571,6 +562,8 @@ a.last-tag:hover::before { background: color-mix(in srgb, var(--loss) 80%, #000)
 .lane-start.est { background: repeating-linear-gradient(to bottom, var(--fg) 0 3px, transparent 3px 6px); }
 .pcard-lp { margin: 0; font-size: .85rem; line-height: 1.6; }
 .g-dot { stroke: var(--bg); stroke-width: 2; }
+/* where a line starts: the first rank Riot gave that player */
+.g-start { fill: var(--bg); stroke-width: 2.5; }
 .g-guide { stroke: var(--muted); stroke-width: 1; }
 /* tooltip as an on-screen data box: chrome plate with a yellow edge */
 .tip {
@@ -1540,7 +1533,7 @@ main.enter { animation: none; }
   .board td a::after, .board th a::after { inset: -8px -4px; }
   /* two stacked lines of links: the upper one grows upwards and the lower one downwards,
      so neither covers the other */
-  .game-line a::after, .live-card-name a::after, .mh-card-name a::after, .c-name > a::after, .who b a::after,
+  .game-line a::after, .live-card-name a::after, .mh-card-name a::after, .c-name > a::after,
   .award-win a::after, .award-extra a::after, .lane-name a::after { inset: -14px -4px -2px; }
   .game-sub a::after, .live-card-sub a::after, .mh-card-sub a::after, .c-name small a::after, .live a::after,
   .award-value a::after, .award-link::after { inset: -2px -4px -14px; }
@@ -1552,7 +1545,7 @@ main.enter { animation: none; }
   a.quiet { white-space: nowrap; }
   /* containers that cut the text with an ellipsis would also cut the hit areas: their box grows
      outwards with padding and a negative margin gives the space back */
-  .game-line, .lane-name { padding-top: 14px; margin-top: -14px; padding-bottom: 2px; margin-bottom: -2px; }
+  .game-line { padding-top: 14px; margin-top: -14px; padding-bottom: 2px; margin-bottom: -2px; }
   .prow small { padding-bottom: 14px; margin-bottom: -14px; padding-top: 2px; margin-top: -2px; }
   .pl-tiles .stat small { padding-block: 12px; margin-block: -12px; }
   /* links that cut their own text: their padding is the hit area */
@@ -1588,9 +1581,6 @@ main.enter { animation: none; }
 @media (max-width: 680px) {
   .clock { text-align: left; }
   .clock-digits { justify-content: flex-start; }
-  .race-axis, .lane { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .race-axis > :first-child { display: none; }
-  .lane { margin-top: 6px; }
   .game { grid-template-columns: 4px 38px minmax(0, 1fr) 74px; gap: 10px; }
   .champ { width: 38px; height: 38px; }
   .game .hide-sm { display: none; }
@@ -1811,8 +1801,6 @@ main.enter { animation: none; }
 .news-item.lead a:hover { background: var(--chrome-2); }
 .news-emoji { font-size: 1.4rem; line-height: 1.1; }
 .news-empty { grid-column: 1 / -1; }
-.board tr.row-link { cursor: pointer; }
-.board tr.row-link:hover td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 @media (max-width: 680px) {
   .news { grid-template-columns: minmax(0, 1fr); }
   .news-item.lead a { font-size: 1.02rem; }
@@ -2070,8 +2058,6 @@ details.lb > summary:hover b { color: var(--accent-ink); }
 .lgc-p b { font: 700 1.15rem var(--font-display); text-transform: uppercase; letter-spacing: .03em; color: var(--c); }
 .lgc-p small { display: block; color: var(--muted); font-size: .8rem; }
 .lgc-go { font-weight: 600; color: var(--accent-ink); font-size: .92rem; }
-a.live-chip { text-decoration: none; }
-a.live-chip:hover span { text-decoration: underline; }
 .live-go { font-weight: 600; white-space: nowrap; }
 .live-card .live-go { font-size: .84rem; margin-top: 2px; }
 
@@ -2530,7 +2516,7 @@ a.live-chip:hover span { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; }
   .masthead.swept::after { animation: none; opacity: 0; }
-  .live-label::before, .live-chip > span::before { animation: none; }
+  .live-label::before, .lane-track .avatar.on-air::after { animation: none; }
 }
 
 /* ---------- Comparar group: compare, pickem, clips (polish) ---------- */
@@ -2810,38 +2796,36 @@ a.live-chip:hover span { text-decoration: underline; }
 .lgc-p .avatar { --size: 40px; }
 .lgc-go { font: italic 700 .98rem var(--font-display); text-transform: uppercase; letter-spacing: .04em; }
 
-/* the climb: room for the name and a compact on-air chip; hovering a lane puts it in focus */
-.race { --who: 224px; }
-.lane .live-chip > span { font-size: 0; }
-.lane .live-chip > span::before { margin-right: 0; }
-.lane { transition: opacity .25s; }
-.race:has(.lane:hover) .lane:not(:hover) { opacity: .45; }
-.lane:hover .lane-bar { filter: brightness(1.2); }
-
-/* tower: «playing now» in two lines (badge and link, then the detail) and the last column on one line */
-#board td:last-child { white-space: nowrap; }
-
-/* Narrower screens: the standings shrink before they would scroll sideways.
-   Up to 1180 px: no avatar, LP under the badge, headers may wrap. Up to 1000 px: the stat columns (and the MMR) go to
-   a line under the name, so every figure is still on screen. */
-@media (max-width: 1180px) {
-  #board td.pos { width: 2.9rem; min-width: 2.9rem; padding-right: 8px; font-size: 1.5rem; }
-  #board td.pos::before { right: 8px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
-  #board .who > .av-link { display: none; }
-  #board .who b { font-size: 1.1rem; }
-  #board td:nth-child(3) .nowrap, #board td:nth-child(5) .nowrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; white-space: normal; }
-  #board .lp { margin-left: 0; font-size: .85rem; }
-  #board .lp-bar { width: 90px; }
-  #board thead th { white-space: normal; }
+/* Narrower screens: the lane takes the whole row, under the name and the rank, and the figures go below it. */
+@media (max-width: 1120px) {
+  .race { --pos: 58px; --gap: 14px; }
+  .race-axis { padding-inline: var(--gap); }
+  .lane {
+    grid-template-columns: var(--pos) minmax(0, 1fr) auto; padding: 0 0 12px;
+    grid-template-areas: "pos who now" "track track track" "stats stats stats" "live live live";
+  }
+  .lane-pos { margin: 0; min-height: 62px; font-size: 2.1rem; }
+  .lane-who { padding-block: 8px; }
+  .lane-now { padding: 6px var(--gap) 0 0; gap: 4px; }
+  .lane-track { margin: 8px var(--gap) 0; }
+  .lane-stats, .lane .live { margin-inline: var(--gap); }
 }
-@media (max-width: 1000px) {
-  #board { min-width: 0; }
-  #board th:nth-child(n+5), #board td:nth-child(n+5) { display: none; }
-  #board .who small.board-sub { display: block; margin-top: 2px; }
+@media (max-width: 680px) {
+  .race { --pos: 50px; --gap: 12px; }
+  .lanes { gap: 10px; }
+  .axis-label { padding-left: 6px; letter-spacing: .04em; }
+  .lane-name { font-size: 1.25rem; }
+  .lane-now .tier-badge { font-size: .98rem; }
+  .lane-now .lp { margin-left: 6px; font-size: .88rem; }
+  .lane-delta .big { font-size: 1.5rem; }
+  .lane-track { height: 40px; }
+  .lane-track .avatar { --size: 40px; }
+  /* two lines: start, MMR and last game; then the figures */
+  .lane-stats { grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 8px 0; }
+  .lane-stats .s-start { grid-column: span 11; } .lane-stats .s-mmr { grid-column: span 9; }
+  .lane-stats .s-games, .lane-stats .s-wr, .lane-stats .s-streak { grid-column: span 4; }
+  .lane-stats .s-kda { grid-column: span 3; } .lane-stats .s-last { grid-column: span 5; }
 }
-#board .live { column-gap: 8px; }
-#board .live .live-go { order: 4; }
-#board .live .live-meta { order: 5; flex-basis: 100%; white-space: normal; }
 
 /* el parte: an odd last headline closes the grid across both columns */
 .news-item:not(.lead):last-child:nth-child(even) { grid-column: 1 / -1; }
@@ -2849,8 +2833,8 @@ a.live-chip:hover span { text-decoration: underline; }
 .news-item:not(.lead) a { align-items: center; }
 
 /* chart: hovering a legend name keeps its line and fades the rest (motion.js toggles the classes) */
-#chart .g-line, #chart .g-dot { transition: opacity .2s, stroke-width .2s; }
-#chart.has-focus .g-line:not(.is-focus), #chart.has-focus .g-dot:not(.is-focus) { opacity: .14; }
+#chart .g-line, #chart .g-dot, #chart .g-start { transition: opacity .2s, stroke-width .2s; }
+#chart.has-focus .g-line:not(.is-focus), #chart.has-focus .g-dot:not(.is-focus), #chart.has-focus .g-start:not(.is-focus) { opacity: .14; }
 #chart.has-focus .g-line.is-focus { stroke-width: 4; }
 
 /* awards: the link sits at the foot of every plate, the figure leads */
@@ -2875,7 +2859,7 @@ a.live-chip:hover span { text-decoration: underline; }
   .lgc { padding: 14px 22px 14px 16px; }
   .news-item.lead a { font-size: 1.05rem; padding-block: 14px; }
   .news-item:not(.lead):last-child:nth-child(even) { grid-column: auto; }
-  #board .live .live-meta { white-space: normal; }
+  .lane .live .live-meta { white-space: normal; }
 }
 
 /* ---------- portada: player page polish ---------- */
@@ -3025,25 +3009,6 @@ h3.pl-sub { margin-top: 30px; margin-bottom: 10px; color: inherit; }
   .rules-dates div:last-child::after { width: 60px; }
   .punish { flex-direction: column; align-items: flex-start; padding: 18px 30px 18px 16px; gap: 10px; }
   .punish p { font-size: 1.15rem; }
-}
-
-/* ---------- portada: phone standings ---------- */
-/* On a phone the tower keeps what decides the race (position, player, rank and LP since the start)
-   on screen without sideways scrolling; games, winrate, KDA, streak and last game are on each player page. */
-@media (max-width: 680px) {
-  #board { min-width: 0; }
-  #board td.pos { width: 2.9rem; min-width: 2.9rem; padding-right: 8px; font-size: 1.5rem; }
-  #board td.pos::before { right: 8px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
-  #board td, #board thead th { padding-inline: 6px; }
-  #board .who { gap: 8px; }
-  #board .who > .av-link { display: none; }
-  #board .who b { font-size: 1.08rem; }
-  #board .last-tag { margin-left: 6px; }
-  #board .lp-bar { width: 78px; }
-  #board .lp { margin-left: 0; font-size: .85rem; }
-  #board .big { font-size: 1.2rem; }
-  #board .tier-badge { font-size: .88rem; }
-  #board .live-label { font-size: .66rem; letter-spacing: .04em; }
 }
 
 /* ---------- focus rings on clipped and yellow plates (shared) ---------- */
