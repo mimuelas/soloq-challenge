@@ -392,61 +392,60 @@ h2.mh-title::after, h2.pl-title::after { left: 25px; width: 6px; }
 .dot { display: inline-block; width: 9px; height: 10px; background: var(--c); flex: none; transform: skewX(var(--slant)); }
 
 /* ---------- the climb: standings and race in one tower ---------- */
-/* Each row is one player: the position on a slanted plate in their colour, their lane on the shared
-   league axis (the bar is the distance climbed, the avatar where they are now), their rank and LP on the
-   right and their figures under the lane. The leader's row carries the yellow, the last one the red. */
-.race { --pos: 70px; --who: 186px; --now: 190px; --gap: 18px; }
-.race-axis { display: grid; padding-left: calc(var(--pos) + var(--who) + 2 * var(--gap)); padding-right: calc(var(--now) + 2 * var(--gap)); }
-.axis-track { position: relative; height: 24px; }
+/* One chart: every lane touches the next one, so the league boundaries run from the first player to the
+   last. Who plays and how many games sits on the left; the rank, the start, the MMR and the form on the
+   right; the column names appear once, on top. Wide screens let the block grow past the page column
+   so the lanes stay long. The leader's row carries the yellow, the last one the red. */
+.race { --row: 80px; --gap: 14px; --cols: 58px 160px 108px minmax(0, 1fr) 170px 188px; }
+.race-head, .lane { display: grid; grid-template-columns: var(--cols); column-gap: var(--gap); padding-right: var(--gap); }
+.race-head { align-items: end; padding-bottom: 6px; }
+.race-head > span, .figs-head > span { color: var(--muted); font-size: .78rem; line-height: 1.25; }
+.race-head .h-who { grid-column: 1 / span 2; }
+.axis-track { position: relative; height: 22px; }
 .axis-label {
-  position: absolute; top: 0; padding-left: 8px; overflow: hidden; white-space: nowrap;
-  font: italic 800 .86rem/20px var(--font-display); text-transform: uppercase; letter-spacing: .1em;
-  color: var(--tier);
+  container-type: inline-size; position: absolute; top: 0; height: 22px; overflow: hidden; white-space: nowrap;
+  font: italic 800 .86rem/22px var(--font-display); text-transform: uppercase; letter-spacing: .06em; color: var(--tier);
 }
-.lanes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.lane {
-  position: relative; display: grid; align-items: center; cursor: pointer;
-  grid-template-columns: var(--pos) var(--who) minmax(0, 1fr) var(--now);
-  grid-template-areas: "pos who track now" "pos who stats now" "pos who live now";
-  column-gap: var(--gap); padding: 12px var(--gap) 10px 0;
-  background: var(--surface); transition: background-color .2s;
-}
-.lane:hover { background: color-mix(in srgb, var(--c) 8%, var(--surface)); }
+.axis-label > span { padding-left: 6px; }
+.axis-label .short { display: none; }
+@container (max-width: 84px) { .axis-label .full { display: none; } .axis-label .short { display: inline; letter-spacing: .02em; font-variation-settings: var(--cond); } }
+.lanes, .figs ul { list-style: none; margin: 0; padding: 0; }
+.lane { position: relative; min-height: var(--row); align-items: center; cursor: pointer; background: var(--surface); transition: background-color .2s; }
+/* rows are told apart at the sides only: the track is painted over this line */
+.lane + .lane::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--bg); z-index: 1; }
+.lane:hover, .figs-row:hover { background: color-mix(in srgb, var(--c) 8%, var(--surface)); }
 .lane.leader { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); box-shadow: inset 0 2px 0 var(--accent); }
 .lane.last-place { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--loss) 70%, transparent); }
 .lane-pos {
-  grid-area: pos; align-self: stretch; margin-block: -12px -10px; display: grid; place-items: center; padding-right: 10px;
-  font: italic 900 2.5rem/1 var(--font-display); font-variation-settings: var(--wide); color: var(--on-player);
-  background: var(--c); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  align-self: stretch; display: grid; place-items: center; padding-right: 10px;
+  font: italic 900 2.1rem/1 var(--font-display); font-variation-settings: var(--wide); color: var(--on-player);
+  background: var(--c); clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
 }
-.lane-who { grid-area: who; min-width: 0; }
+.lane-who { min-width: 0; }
 .lane-who small { display: block; color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lane-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font: italic 800 1.45rem/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .01em; }
+.lane-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font: italic 800 1.35rem/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .01em; }
 .lane-name .last-tag { margin-left: 0; }
-.lane-track { grid-area: track; position: relative; height: 44px; }
+.lane-track { position: relative; z-index: 2; align-self: stretch; }
+.bands { position: absolute; inset: 0; overflow: hidden; background: var(--surface); }
 .band {
   position: absolute; top: 0; bottom: 0;
   background: color-mix(in srgb, var(--tier) var(--band-mix, 16%), var(--surface));
   border-left: 2px solid color-mix(in srgb, var(--tier) 60%, transparent);
 }
-.bands {
-  position: absolute; inset: 0; overflow: hidden; background: var(--surface);
-  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-}
 .band:first-child { border-left: 0; }
-.tick { position: absolute; top: 38%; bottom: 38%; width: 1px; background: color-mix(in srgb, var(--muted) 35%, transparent); }
+.tick { position: absolute; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--muted) 14%, transparent); }
 .lane-bar {
-  position: absolute; top: 50%; height: 16px; transform: translateY(-50%);
+  position: absolute; top: 50%; height: 18px; transform: translateY(-50%);
   background: linear-gradient(90deg, color-mix(in srgb, var(--c) 25%, transparent), var(--c));
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); transition: filter .2s;
 }
 .lane:hover .lane-bar { filter: brightness(1.15); }
 .lane-bar.down { background: repeating-linear-gradient(118deg, var(--loss) 0 4px, transparent 4px 8px); opacity: .95; }
 .lane-start {
-  position: absolute; top: 6px; bottom: 6px; width: 3px; margin-left: -1.5px;
+  position: absolute; top: calc(50% - 16px); height: 32px; width: 3px; margin-left: -1.5px;
   background: var(--fg); opacity: .7; transform: skewX(var(--slant));
 }
-.lane-track .avatar { --size: 46px; position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 2; box-shadow: 0 0 0 3px var(--surface); }
+.lane-track .avatar { --size: 44px; position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 2; box-shadow: 0 0 0 3px var(--surface); }
 /* playing now: an on-air ring around the avatar */
 .lane-track .avatar.on-air { overflow: visible; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--live); }
 .lane-track .avatar.on-air img { border-radius: 50%; }
@@ -455,32 +454,108 @@ h2.mh-title::after, h2.pl-title::after { left: 25px; width: 6px; }
 }
 @keyframes lane-air { from { transform: scale(1); opacity: .9; } to { transform: scale(1.45); opacity: 0; } }
 /* the note sits on a plate so the tier boundaries behind it do not cross the words */
-.lane-note { position: absolute; inset: 6px auto 6px 14px; max-width: calc(100% - 28px); display: flex; align-items: center; padding: 0 10px; color: var(--muted); font-size: .88rem; background: var(--surface); }
-.lane-now { grid-area: now; display: grid; gap: 6px; justify-items: end; text-align: right; }
-.lane-now .tier-badge { font-size: 1.16rem; }
-.lp { font-variant-numeric: tabular-nums; margin-left: 10px; font-weight: 700; }
-.lane-delta { white-space: nowrap; line-height: 1; }
-.lane-delta .big { font-size: 1.9rem; }
-.lane-delta small { font: italic 800 .9rem var(--font-display); }
-.lane-stats {
-  grid-area: stats; margin: 8px 0 0; display: grid; gap: 6px 12px; align-items: start;
-  grid-template-columns: 1.85fr 2.2fr 1.1fr .8fr .65fr .75fr 1.3fr;
+.lane-note {
+  position: absolute; inset: 50% auto auto 10px; transform: translateY(-50%); max-width: calc(100% - 20px);
+  padding: 4px 10px; color: var(--muted); font-size: .84rem; line-height: 1.3; background: var(--surface);
 }
-.lane-stats div { min-width: 0; }
-.lane-stats dt { color: var(--muted); font-size: .74rem; line-height: 1.3; white-space: nowrap; }
-.lane-stats dd { margin: 0; font-weight: 600; font-size: .92rem; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.lane-stats .chip { font-size: .88rem; line-height: 1.3; }
+.lane-now { display: grid; gap: 5px; justify-items: start; }
+.lane-now .tier-badge { font-size: 1.04rem; font-variation-settings: "wdth" 78; padding-inline: 9px; } /* narrow enough for «Esmeralda III» and 100 LP */
+.lp { font-variant-numeric: tabular-nums; margin-left: 8px; font-weight: 700; }
+.lane-now .lp { font-size: .9rem; }
+.lane-delta { white-space: nowrap; line-height: 1; }
+.lane-delta .big { font-size: 1.6rem; }
+.lane-delta small { font: italic 800 .85rem var(--font-display); }
+
+/* figures: a value and, under it, its small print */
+.fig { min-width: 0; }
+.fig-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fig-value { font-weight: 600; font-size: .92rem; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fig-value > small { display: block; color: var(--muted); font-size: .78rem; font-weight: 500; }
+.fig-value .chip { font-size: .86rem; line-height: 1.3; }
+/* beside the lane they go in short lines, and only the ones a number alone does not explain keep their name */
+.lane-figs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; min-width: 0; }
+.lane-figs .fig { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.lane-figs .fig-value { font-size: .86rem; }
+.lane-figs .fig-value > small { display: inline; margin-left: 5px; }
+.lane-figs .s-games, .lane-figs .s-start, .lane-figs .s-mmr { flex: 1 0 100%; }
+.lane-figs :is(.s-start, .s-mmr, .s-kda) .fig-label { position: static; width: auto; height: auto; clip-path: none; color: var(--muted); font-size: .78rem; }
+.lane-figs .games-link { display: flex; align-items: baseline; gap: 7px; }
+.games-link { display: block; color: inherit; text-decoration: none; }
+.games-total { font: italic 800 1.5rem/1 var(--font-display); font-variation-settings: var(--wide); }
+.games-link small { display: block; font-size: .82rem; font-weight: 600; text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
+.games-link:hover small { text-decoration-style: solid; }
 .tier-text { color: var(--fg); }
 .tier-text::before {
   content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 6px 1px 1px; transform: rotate(45deg); background: var(--tier);
 }
-.tier-text small { color: var(--muted); font-size: .78rem; font-weight: 500; }
-.lane .live { grid-area: live; margin-top: 8px; }
+.lane-foot .live { margin-top: 0; }
+
+@media (min-width: 1200px) {
+  .block:has(> .race) { margin-inline: calc((100% - min(100vw - 56px, 1380px)) / 2); }
+  .figs { display: none; }
+  /* playing now goes on the left, under the name and the games: the row grows a little, the lanes stay joined */
+  .lane.has-foot { grid-template-rows: auto auto; padding-block: 0; }
+  .has-foot > * { grid-row: 1 / span 2; }
+  .has-foot > .lane-who, .has-foot > .f-games { grid-row: 1; padding-top: 8px; }
+  .has-foot > .lane-foot { grid-area: 2 / 2 / auto / span 2; padding: 4px 0 8px; }
+  .lane-foot .live { gap: 1px 8px; font-size: .76rem; }
+  .lane-foot .live-champ { display: none; }
+  .lane-foot .live-go { order: 1; }
+  .lane-foot .live-queue, .lane-foot .live-meta { order: 2; }
+}
+
+/* narrower: the chart alone, and under it the figures of everyone */
+@media (max-width: 1199px) {
+  .race { --row: 64px; --cols: 54px 160px minmax(0, 1fr) 170px; }
+  .race .wide-only, .lane > .lane-figs, .lane > .lane-foot { display: none; }
+  .figs { margin-top: 22px; }
+  .figs-head, .figs-row {
+    display: grid; column-gap: 10px; padding-inline: 14px;
+    grid-template-columns: minmax(124px, 1.5fr) minmax(96px, 1.1fr) minmax(104px, 1.1fr) minmax(64px, 1fr) minmax(52px, .7fr) minmax(40px, .6fr) minmax(48px, .6fr) minmax(78px, .8fr);
+  }
+  .figs-head { padding-bottom: 6px; }
+  .figs-row { align-items: center; padding-block: 9px; background: var(--surface); border-left: 5px solid var(--c); cursor: pointer; transition: background-color .2s; }
+  .figs-head { border-left: 5px solid transparent; }
+  .figs-row + .figs-row { margin-top: 2px; }
+  .figs-row .lane-name { font-size: 1.15rem; }
+  .figs-row .lane-foot { grid-column: 1 / -1; padding-top: 8px; }
+}
+@media (max-width: 680px) {
+  .race { --row: 72px; --gap: 8px; --cols: 32px 106px minmax(0, 1fr); }
+  .race-head, .lane { padding-right: 0; }
+  .race-head .h-now { display: none; }
+  .axis-label { font-size: .74rem; letter-spacing: .02em; font-variation-settings: var(--cond); }
+  .axis-label > span { padding-left: 4px; }
+  .lane-pos { font-size: 1.35rem; padding-right: 6px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+  /* name, rank and LP won in one narrow column; the Riot ID and the last-place tag are in the list below */
+  .lane { grid-template-rows: 27px 45px; }
+  .lane > .lane-pos, .lane > .lane-track { grid-row: 1 / span 2; }
+  .lane > .lane-track { grid-column: 3; }
+  .lane > .lane-who { grid-area: 1 / 2; align-self: end; }
+  .lane > .lane-now { grid-area: 2 / 2; align-self: start; gap: 2px; }
+  .lane > .lane-who small, .lane > .lane-who .last-tag { display: none; }
+  .lane .lane-name { font-size: 1.05rem; }
+  .lane-now .tier-badge { gap: 5px; padding: 0; font-size: .84rem; font-variation-settings: var(--cond); } /* no plate: the LP must fit beside it */
+  .lane-now .tier-badge::after { display: none; }
+  .lane-now .lp { margin-left: 3px; font-size: .72rem; }
+  .lane-delta .big { font-size: 1rem; }
+  .lane-delta small { font-size: .7rem; }
+  .lane-bar { height: 14px; }
+  .lane-start { top: calc(50% - 13px); height: 26px; }
+  .lane-track .avatar { --size: 32px; }
+  .lane-note { font-size: .76rem; left: 6px; padding: 3px 6px; max-width: calc(100% - 12px); }
+
+  .figs-head { display: none; }
+  .figs-row { align-items: start; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 8px 0; padding: 10px 10px 12px 12px; }
+  .figs-row + .figs-row { margin-top: 6px; }
+  .figs-row .lane-who { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; }
+  .figs-row .fig-label { position: static; display: block; width: auto; height: auto; clip-path: none; color: var(--muted); font-size: .74rem; line-height: 1.3; }
+  .figs-row .s-start { grid-column: span 8; } .figs-row .s-mmr { grid-column: span 7; } .figs-row .s-games { grid-column: span 5; }
+  .figs-row .s-wr, .figs-row .s-kda, .figs-row .s-streak { grid-column: span 5; } .figs-row .s-last { grid-column: span 5; }
+}
 .up { color: var(--win); }
 .down { color: var(--loss); }
 .flat { color: var(--muted); }
-/* the note sits on a plate so the tier boundaries behind it do not cross the words */
-.lane-note { position: absolute; inset: 6px auto 6px 14px; max-width: calc(100% - 28px); display: flex; align-items: center; padding: 0 10px; color: var(--muted); font-size: .88rem; background: var(--surface); }
 
 /* ---------- tables ---------- */
 .table-scroll { overflow-x: auto; }
@@ -2796,37 +2871,6 @@ details.lb > summary:hover b { color: var(--accent-ink); }
 .lgc-p .avatar { --size: 40px; }
 .lgc-go { font: italic 700 .98rem var(--font-display); text-transform: uppercase; letter-spacing: .04em; }
 
-/* Narrower screens: the lane takes the whole row, under the name and the rank, and the figures go below it. */
-@media (max-width: 1120px) {
-  .race { --pos: 58px; --gap: 14px; }
-  .race-axis { padding-inline: var(--gap); }
-  .lane {
-    grid-template-columns: var(--pos) minmax(0, 1fr) auto; padding: 0 0 12px;
-    grid-template-areas: "pos who now" "track track track" "stats stats stats" "live live live";
-  }
-  .lane-pos { margin: 0; min-height: 62px; font-size: 2.1rem; }
-  .lane-who { padding-block: 8px; }
-  .lane-now { padding: 6px var(--gap) 0 0; gap: 4px; }
-  .lane-track { margin: 8px var(--gap) 0; }
-  .lane-stats, .lane .live { margin-inline: var(--gap); }
-}
-@media (max-width: 680px) {
-  .race { --pos: 50px; --gap: 12px; }
-  .lanes { gap: 10px; }
-  .axis-label { padding-left: 6px; letter-spacing: .04em; }
-  .lane-name { font-size: 1.25rem; }
-  .lane-now .tier-badge { font-size: .98rem; }
-  .lane-now .lp { margin-left: 6px; font-size: .88rem; }
-  .lane-delta .big { font-size: 1.5rem; }
-  .lane-track { height: 40px; }
-  .lane-track .avatar { --size: 40px; }
-  /* two lines: start, MMR and last game; then the figures */
-  .lane-stats { grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 8px 0; }
-  .lane-stats .s-start { grid-column: span 11; } .lane-stats .s-mmr { grid-column: span 9; }
-  .lane-stats .s-games, .lane-stats .s-wr, .lane-stats .s-streak { grid-column: span 4; }
-  .lane-stats .s-kda { grid-column: span 3; } .lane-stats .s-last { grid-column: span 5; }
-}
-
 /* el parte: an odd last headline closes the grid across both columns */
 .news-item:not(.lead):last-child:nth-child(even) { grid-column: 1 / -1; }
 .news-item.lead a { font-size: 1.32rem; padding-block: 20px; }
@@ -2859,7 +2903,6 @@ details.lb > summary:hover b { color: var(--accent-ink); }
   .lgc { padding: 14px 22px 14px 16px; }
   .news-item.lead a { font-size: 1.05rem; padding-block: 14px; }
   .news-item:not(.lead):last-child:nth-child(even) { grid-column: auto; }
-  .lane .live .live-meta { white-space: normal; }
 }
 
 /* ---------- portada: player page polish ---------- */
