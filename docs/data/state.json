@@ -7,26 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 474,
+   "stored": 475,
    "pending": 0
   },
   "clips": 0,
-  "cadence": "fast",
-  "awaiting": [
-   {
-    "key": "bodyunity#5693",
-    "since": "2026-12-15T21:38:03Z",
-    "games": 79
-   }
-  ],
+  "cadence": "slow",
+  "awaiting": [],
   "liveAnalysis": {
    "games": 0,
    "calls": 0,
    "pending": 0
   },
-  "digest": "54d3fe12c4cb8a12dac176db24dd2e32719909c5764168777a8ec41c6740a1e4",
-  "updatedAt": "2026-12-15T21:38:03Z",
-  "checkedAt": "2026-12-15T21:38:03Z"
+  "digest": "f2aaa6602cf7c2cd931fad796d952ed116393e0b93f29903c3a00b38989e812d",
+  "updatedAt": "2026-12-15T21:40:44Z",
+  "checkedAt": "2026-12-15T21:40:44Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -2306,7 +2300,7 @@
    "rank": {
     "tier": "PLATINUM",
     "division": "II",
-    "lp": 55,
+    "lp": 65,
     "wins": 47,
     "losses": 32,
     "hotStreak": false
@@ -2928,11 +2922,40 @@
      "lp": 55,
      "wins": 47,
      "losses": 32
+    },
+    {
+     "t": "2026-12-15T21:40:44Z",
+     "tier": "PLATINUM",
+     "division": "II",
+     "lp": 65,
+     "wins": 47,
+     "losses": 32
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:00:25Z",
    "matches": [
+    {
+     "id": "EUW1_8077821549",
+     "end": 1797370685815,
+     "duration": 1442,
+     "champion": "Diana",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 5,
+     "deaths": 7,
+     "assists": 0,
+     "cs": 145,
+     "vision": 13,
+     "damage": 13207,
+     "gold": 9040,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100,
+     "gameElo": 2389,
+     "gameRanked": 9
+    },
     {
      "id": "EUW1_8077613351",
      "end": 1797363468972,
@@ -3034,9 +3057,7 @@
      "gold": 9710,
      "multikill": 1,
      "pentas": 0,
-     "team": 200,
-     "gameElo": 1930,
-     "gameRanked": 9
+     "team": 200
     },
     {
      "id": "EUW1_8077061953",
