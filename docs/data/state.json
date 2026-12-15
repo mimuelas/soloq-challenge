@@ -7,26 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 448,
+   "stored": 449,
    "pending": 0
   },
   "clips": 0,
-  "cadence": "fast",
-  "awaiting": [
-   {
-    "key": "sportmild#3294",
-    "since": "2026-12-15T12:28:26Z",
-    "games": 82
-   }
-  ],
+  "cadence": "slow",
+  "awaiting": [],
   "liveAnalysis": {
    "games": 0,
    "calls": 0,
    "pending": 0
   },
-  "digest": "c87c3ac7054356a0f45215bd78d182a12238d73ebd08ea89136596c9ac8e2ddb",
-  "updatedAt": "2026-12-15T12:28:26Z",
-  "checkedAt": "2026-12-15T12:28:26Z"
+  "digest": "c858661af98c6da2b5a6cd06ffa634f51621ee3ccb79711b22368babcde04f2e",
+  "updatedAt": "2026-12-15T12:31:04Z",
+  "checkedAt": "2026-12-15T12:31:04Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -45,9 +39,9 @@
    "rank": {
     "tier": "PLATINUM",
     "division": "II",
-    "lp": 37,
+    "lp": 27,
     "wins": 43,
-    "losses": 38,
+    "losses": 39,
     "hotStreak": false
    },
    "startRank": null,
@@ -667,11 +661,40 @@
      "lp": 37,
      "wins": 43,
      "losses": 38
+    },
+    {
+     "t": "2026-12-15T12:31:04Z",
+     "tier": "PLATINUM",
+     "division": "II",
+     "lp": 27,
+     "wins": 43,
+     "losses": 39
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T16:35:10Z",
    "matches": [
+    {
+     "id": "EUW1_8077238039",
+     "end": 1797337730073,
+     "duration": 1921,
+     "champion": "Ahri",
+     "position": "MIDDLE",
+     "win": false,
+     "remake": false,
+     "kills": 11,
+     "deaths": 11,
+     "assists": 5,
+     "cs": 189,
+     "vision": 23,
+     "damage": 39084,
+     "gold": 12761,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200,
+     "gameElo": 2182,
+     "gameRanked": 9
+    },
     {
      "id": "EUW1_8077043151",
      "end": 1797297199847,
@@ -773,9 +796,7 @@
      "gold": 9614,
      "multikill": 2,
      "pentas": 0,
-     "team": 200,
-     "gameElo": 2173,
-     "gameRanked": 9
+     "team": 200
     },
     {
      "id": "EUW1_8076321509",
