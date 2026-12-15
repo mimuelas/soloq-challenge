@@ -14,7 +14,7 @@ export async function request(url, { read = 'text', headers, cache = 'no-store',
   try {
     const res = await fetch(url, { cache, headers, signal: ctl.signal });
     const body = res.ok ? await res[read]() : null;
-    return { ok: res.ok, status: res.status, etag: res.headers.get('etag'), body };
+    return { ok: res.ok, status: res.status, etag: res.headers.get('etag'), modified: res.headers.get('last-modified'), body };
   } finally { clearTimeout(timer); }
 }
 

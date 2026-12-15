@@ -5,7 +5,7 @@ import { BUILD } from './build.js';
 import { request, importsOf } from './fresh.js';
 import { canReload } from './keep.js';
 
-const TRIED = 'soloq-build';      // last build loaded again for, and when
+const TRIED = 'soloq-build';      // builds this tab has already run or loaded again for, and when
 const QUIET = 'soloq-quiet';      // the page being loaded comes from one of these reloads
 const RETRY_MS = 30 * 60e3;       // the same build is not tried twice within this time
 
@@ -20,24 +20,26 @@ export const reloaded = (() => {
 
 let ready = null; // the published build, once its files are in the browser cache
 
+const tried = () => JSON.parse(sessionStorage.getItem(TRIED) || '{}');
 function alreadyTried(build) {
   try {
-    const [b, at] = (sessionStorage.getItem(TRIED) || '').split('|');
-    return b === build && Date.now() - Number(at) < RETRY_MS;
+    return Date.now() - (tried()[build] || 0) < RETRY_MS;
   } catch { return true; } // without storage a loop could not be noticed: never reload
 }
 
 // The scripts and styles are cached for 10 min and a reload would take the old ones from there: bring
 // every one again first, from the ones index.html names and through their imports. Only with all of
-// them, and build.js naming the new build, is it ready: never half old and half new.
+// them, build.js naming the new build and all from the same deployment (Pages dates every file with
+// it; while one is going out, its servers may mix two) is it ready: never half old and half new.
 async function download(build) {
-  const seen = new Set();
+  const seen = new Set(), dates = new Set();
   let named = false;
   const bring = async url => {
     if (seen.has(url)) return;
     seen.add(url);
     const r = await request(url, { cache: 'reload' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    dates.add(r.modified);
     if (url.endsWith('/js/build.js')) named = r.body.includes(build);
     if (url.endsWith('.js')) await Promise.all(importsOf(r.body).map(path => bring(new URL(path, url).href)));
   };
@@ -47,12 +49,13 @@ async function download(build) {
   const files = [...doc.querySelectorAll('script[src], link[rel="stylesheet"][href]')]
     .map(el => new URL(el.getAttribute('src') || el.getAttribute('href'), location.href)).filter(u => u.origin === location.origin);
   await Promise.all(files.map(u => bring(u.href)));
-  return named;
+  return named && dates.size === 1;
 }
 
 function reload(quiet) {
   try {
-    sessionStorage.setItem(TRIED, `${ready}|${Date.now()}`);
+    // the one being left too: during a deployment the servers may still answer with it for a moment
+    sessionStorage.setItem(TRIED, JSON.stringify({ ...tried(), [BUILD]: Date.now(), [ready]: Date.now() }));
     if (quiet) sessionStorage.setItem(QUIET, '1');
   } catch { return; }
   location.reload();
