@@ -7,26 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 470,
+   "stored": 472,
    "pending": 0
   },
   "clips": 0,
-  "cadence": "fast",
-  "awaiting": [
-   {
-    "key": "joinjesus#4825",
-    "since": "2026-12-15T19:39:12Z",
-    "games": 18
-   }
-  ],
+  "cadence": "slow",
+  "awaiting": [],
   "liveAnalysis": {
-   "games": 1,
-   "calls": 12,
-   "pending": 58
+   "games": 0,
+   "calls": 0,
+   "pending": 0
   },
-  "digest": "02defcd22da74d003816984a1d46a3b87e0d628f35c1ac7484cf235a8c2d9d9b",
-  "updatedAt": "2026-12-15T19:39:12Z",
-  "checkedAt": "2026-12-15T19:39:12Z"
+  "digest": "ff2e8a56435e244d389bb848de25d166dd7543d8f30b191f0be17620f20fa678",
+  "updatedAt": "2026-12-15T19:42:15Z",
+  "checkedAt": "2026-12-15T19:42:15Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -7803,9 +7797,9 @@
    "level": 32,
    "rank": {
     "tier": "SILVER",
-    "division": "II",
-    "lp": 82,
-    "wins": 9,
+    "division": "I",
+    "lp": 12,
+    "wins": 10,
     "losses": 8,
     "hotStreak": true
    },
@@ -7922,11 +7916,40 @@
      "lp": 82,
      "wins": 9,
      "losses": 8
+    },
+    {
+     "t": "2026-12-15T19:42:15Z",
+     "tier": "SILVER",
+     "division": "I",
+     "lp": 12,
+     "wins": 10,
+     "losses": 8
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:41:48Z",
    "matches": [
+    {
+     "id": "EUW1_8077644903",
+     "end": 1797363577712,
+     "duration": 1271,
+     "champion": "Ekko",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 9,
+     "deaths": 0,
+     "assists": 9,
+     "cs": 158,
+     "vision": 17,
+     "damage": 19960,
+     "gold": 11024,
+     "multikill": 3,
+     "pentas": 0,
+     "team": 100,
+     "gameElo": 1767,
+     "gameRanked": 9
+    },
     {
      "id": "EUW1_8077308171",
      "end": 1797344806175,
@@ -8028,9 +8051,7 @@
      "gold": 12922,
      "multikill": 2,
      "pentas": 0,
-     "team": 100,
-     "gameElo": 1448,
-     "gameRanked": 9
+     "team": 100
     },
     {
      "id": "EUW1_8072307198",
@@ -8291,9 +8312,9 @@
    "rank": {
     "tier": "PLATINUM",
     "division": "III",
-    "lp": 98,
+    "lp": 80,
     "wins": 65,
-    "losses": 66,
+    "losses": 67,
     "hotStreak": false
    },
    "startRank": null,
@@ -9329,11 +9350,40 @@
      "lp": 98,
      "wins": 65,
      "losses": 66
+    },
+    {
+     "t": "2026-12-15T19:42:15Z",
+     "tier": "PLATINUM",
+     "division": "III",
+     "lp": 80,
+     "wins": 65,
+     "losses": 67
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T21:38:51Z",
    "matches": [
+    {
+     "id": "EUW1_8077639965",
+     "end": 1797363673222,
+     "duration": 1491,
+     "champion": "LeeSin",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 7,
+     "deaths": 5,
+     "assists": 5,
+     "cs": 124,
+     "vision": 10,
+     "damage": 12792,
+     "gold": 10972,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100,
+     "gameElo": 1825,
+     "gameRanked": 9
+    },
     {
      "id": "EUW1_8077574751",
      "end": 1797361908124,
@@ -9435,9 +9485,7 @@
      "gold": 10799,
      "multikill": 1,
      "pentas": 0,
-     "team": 200,
-     "gameElo": 1840,
-     "gameRanked": 9
+     "team": 200
     },
     {
      "id": "EUW1_8077377949",
@@ -12705,16 +12753,5 @@
    "error": null
   }
  ],
- "live": [
-  {
-   "key": "colorgina#1270",
-   "championId": 64,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-15T19:15:51Z",
-   "gameLength": 1295,
-   "seenAt": "2026-12-15T19:39:12Z",
-   "gameId": "8077639965"
-  }
- ]
+ "live": []
 }
