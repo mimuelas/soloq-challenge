@@ -7,20 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 473,
+   "stored": 478,
    "pending": 0
   },
   "cadence": "fast",
   "awaiting": [],
   "clips": 0,
   "liveAnalysis": {
-   "games": 2,
-   "calls": 0,
-   "pending": 236
+   "games": 3,
+   "calls": 9,
+   "pending": 345
   },
-  "digest": "7bece5fcd70a67e973665d7cf28042805f1d27e24bf94c73dd8566d9c8fb3bf1",
-  "updatedAt": "2026-12-15T22:36:36Z",
-  "checkedAt": "2026-12-15T22:36:36Z"
+  "digest": "c0cf8151ed1ad6793297fbff6986e55cadd63ce5787b1ba546b68da7726c9caa",
+  "updatedAt": "2026-12-15T22:41:07Z",
+  "checkedAt": "2026-12-15T22:41:07Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -2040,7 +2040,9 @@
      "gold": 9040,
      "multikill": 1,
      "pentas": 0,
-     "team": 100
+     "team": 100,
+     "gameElo": 2389,
+     "gameRanked": 9
     },
     {
      "id": "EUW1_8077613351",
@@ -6311,7 +6313,9 @@
      "gold": 10666,
      "multikill": 2,
      "pentas": 0,
-     "team": 100
+     "team": 100,
+     "gameElo": 1354,
+     "gameRanked": 8
     },
     {
      "id": "EUW1_8077777559",
@@ -8652,6 +8656,101 @@
      "team": 200
     },
     {
+     "id": "EUW1_8072024459",
+     "end": 1796916159936,
+     "duration": 2004,
+     "champion": "LeeSin",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 7,
+     "deaths": 3,
+     "assists": 12,
+     "cs": 227,
+     "vision": 28,
+     "damage": 14966,
+     "gold": 14791,
+     "multikill": 3,
+     "pentas": 0,
+     "team": 100
+    },
+    {
+     "id": "EUW1_8071984070",
+     "end": 1796913829125,
+     "duration": 1443,
+     "champion": "LeeSin",
+     "position": "JUNGLE",
+     "win": true,
+     "remake": false,
+     "kills": 2,
+     "deaths": 2,
+     "assists": 6,
+     "cs": 205,
+     "vision": 19,
+     "damage": 8010,
+     "gold": 10180,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
+    {
+     "id": "EUW1_8071890605",
+     "end": 1796905063335,
+     "duration": 1494,
+     "champion": "LeeSin",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 4,
+     "deaths": 7,
+     "assists": 2,
+     "cs": 163,
+     "vision": 19,
+     "damage": 8517,
+     "gold": 9936,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 200
+    },
+    {
+     "id": "EUW1_8071842661",
+     "end": 1796899565802,
+     "duration": 1744,
+     "champion": "MonkeyKing",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 5,
+     "deaths": 6,
+     "assists": 3,
+     "cs": 201,
+     "vision": 35,
+     "damage": 14134,
+     "gold": 12165,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
+    {
+     "id": "EUW1_8071566857",
+     "end": 1796857826073,
+     "duration": 1885,
+     "champion": "Taliyah",
+     "position": "JUNGLE",
+     "win": false,
+     "remake": false,
+     "kills": 12,
+     "deaths": 5,
+     "assists": 14,
+     "cs": 239,
+     "vision": 28,
+     "damage": 42121,
+     "gold": 15211,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 200
+    },
+    {
      "id": "EUW1_8071531587",
      "end": 1796855543181,
      "duration": 1516,
@@ -10066,13 +10165,23 @@
  ],
  "live": [
   {
+   "key": "sportmild#3294",
+   "championId": 81,
+   "queueId": 420,
+   "soloQ": true,
+   "gameStart": "2026-12-15T22:41:13Z",
+   "gameLength": -119,
+   "seenAt": "2026-12-15T22:41:07Z",
+   "gameId": "8077933970"
+  },
+  {
    "key": "bodyunity#5693",
    "championId": 121,
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-15T22:25:24Z",
-   "gameLength": 599,
-   "seenAt": "2026-12-15T22:36:36Z",
+   "gameLength": 837,
+   "seenAt": "2026-12-15T22:41:07Z",
    "gameId": "8077914033"
   },
   {
@@ -10081,8 +10190,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-15T22:31:46Z",
-   "gameLength": 221,
-   "seenAt": "2026-12-15T22:36:36Z",
+   "gameLength": 458,
+   "seenAt": "2026-12-15T22:41:07Z",
    "gameId": "8077929601"
   }
  ]
