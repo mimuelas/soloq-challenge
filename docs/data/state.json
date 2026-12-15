@@ -7,20 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 440,
+   "stored": 441,
    "pending": 0
   },
   "clips": 0,
   "cadence": "fast",
   "awaiting": [],
   "liveAnalysis": {
-   "games": 4,
+   "games": 3,
    "calls": 12,
-   "pending": 357
+   "pending": 264
   },
-  "digest": "bf61584bcd9b1621411c5131a84083ecb7584181f7da4b206bd0467cca388ef4",
-  "updatedAt": "2026-12-15T01:02:50Z",
-  "checkedAt": "2026-12-15T01:02:50Z"
+  "digest": "8af51f0fbc9850c40586c92513f8b109fed39647ede52b938f0f4800bc26e0dd",
+  "updatedAt": "2026-12-15T01:05:56Z",
+  "checkedAt": "2026-12-15T01:05:56Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -11120,9 +11120,9 @@
    "level": 593,
    "rank": {
     "tier": "SILVER",
-    "division": "II",
-    "lp": 75,
-    "wins": 19,
+    "division": "I",
+    "lp": 5,
+    "wins": 20,
     "losses": 9,
     "hotStreak": true
    },
@@ -11319,11 +11319,40 @@
      "lp": 75,
      "wins": 19,
      "losses": 9
+    },
+    {
+     "t": "2026-12-15T01:05:56Z",
+     "tier": "SILVER",
+     "division": "I",
+     "lp": 5,
+     "wins": 20,
+     "losses": 9
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-10T14:21:08Z",
    "matches": [
+    {
+     "id": "EUW1_8077055739",
+     "end": 1797296633985,
+     "duration": 1341,
+     "champion": "Trundle",
+     "position": "TOP",
+     "win": true,
+     "remake": false,
+     "kills": 1,
+     "deaths": 5,
+     "assists": 4,
+     "cs": 122,
+     "vision": 20,
+     "damage": 5409,
+     "gold": 6899,
+     "multikill": 1,
+     "pentas": 0,
+     "team": 100,
+     "gameElo": 1527,
+     "gameRanked": 9
+    },
     {
      "id": "EUW1_8077011061",
      "end": 1797294075412,
@@ -11425,9 +11454,7 @@
      "gold": 18370,
      "multikill": 1,
      "pentas": 0,
-     "team": 200,
-     "gameElo": 1332,
-     "gameRanked": 9
+     "team": 200
     },
     {
      "id": "EUW1_8074982337",
@@ -11896,8 +11923,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-15T00:33:53Z",
-   "gameLength": 1625,
-   "seenAt": "2026-12-15T01:02:50Z",
+   "gameLength": 1810,
+   "seenAt": "2026-12-15T01:05:56Z",
    "gameId": "8077043151"
   },
   {
@@ -11905,9 +11932,9 @@
    "championId": 245,
    "queueId": 420,
    "soloQ": true,
-   "gameStart": "2026-12-15T01:03:11Z",
-   "gameLength": -128,
-   "seenAt": "2026-12-15T01:02:50Z",
+   "gameStart": "2026-12-15T01:05:27Z",
+   "gameLength": -103,
+   "seenAt": "2026-12-15T01:05:56Z",
    "gameId": "8077062726"
   },
   {
@@ -11916,19 +11943,9 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-15T00:32:23Z",
-   "gameLength": 1721,
-   "seenAt": "2026-12-15T01:02:50Z",
+   "gameLength": 1907,
+   "seenAt": "2026-12-15T01:05:56Z",
    "gameId": "8077048743"
-  },
-  {
-   "key": "jaimote#euw",
-   "championId": 48,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-15T00:41:02Z",
-   "gameLength": 1204,
-   "seenAt": "2026-12-15T01:02:50Z",
-   "gameId": "8077055739"
   }
  ]
 }
