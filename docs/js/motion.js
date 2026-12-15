@@ -14,9 +14,9 @@ let tabClick = 0;
 let filterAt = 0; // a history filter was just changed: the list deals in again
 
 /* ---------- decoration (always on, also with reduced motion) ---------- */
-// The tower paints the position block in the player's colour: the colour lives on the row's avatar.
+// The player page paints its plate in the player's colour: the colour lives on the avatar.
 function decorate() {
-  main.querySelectorAll('#board tbody tr, .pl-id').forEach(el => {
+  main.querySelectorAll('.pl-id').forEach(el => {
     const c = el.querySelector('.avatar')?.style.getPropertyValue('--c');
     if (c && el.style.getPropertyValue('--c') !== c) el.style.setProperty('--c', c);
   });
@@ -114,12 +114,12 @@ const grow = (el, delay, dur = 700, origin = 'left') => {
 
 /* ---------- choreographies, one per thing on screen ---------- */
 const STEPS = [
-  // home: the timing tower builds row by row, cell after cell, like a TV graphic
-  intro('tower', () => main.querySelectorAll('#board tbody tr'), rows => {
-    rows.forEach((tr, i) => {
-      [...tr.children].forEach((td, j) => slideIn(td, 120 + i * 85 + j * 18, j ? -24 : -48, j ? 460 : 520));
+  // home: the tower builds row by row, like a TV graphic: the plate and the name, then the rank and the figures
+  intro('tower', () => main.querySelectorAll('#race .lane'), rows => {
+    rows.forEach((row, i) => {
+      row.querySelectorAll('.lane-pos, .lane-who, .lane-now, .lane-stats').forEach((el, j) => slideIn(el, 120 + i * 85 + j * 40, j ? -24 : -48, j ? 460 : 520));
     });
-    countWhenSeen([...main.querySelectorAll('#board .big')], 300);
+    countWhenSeen([...main.querySelectorAll('#race .big')], 300);
   }),
   // home: the climb, each avatar travels from where it started to where it is now
   intro('race', () => main.querySelectorAll('.race .lane-track .avatar'), avatars => {
@@ -127,7 +127,6 @@ const STEPS = [
       const track = av.closest('.lane-track');
       const start = track.querySelector('.lane-start');
       const bar = track.querySelector('.lane-bar');
-      const tag = track.querySelector('.lane-tag');
       const delay = 200 + i * 90;
       if (start && av.style.left) {
         av.animate([{ left: start.style.left }, { left: av.style.left }], { duration: 1100, delay, easing: OUT, fill: 'backwards' });
@@ -139,7 +138,6 @@ const STEPS = [
           { clipPath: 'inset(0 0 0 0)' },
         ], { duration: 1100, delay, easing: OUT, fill: 'backwards' });
       }
-      if (tag) tag.animate([{ opacity: 0, translate: '-8px 0' }, { opacity: 1, translate: '0 0' }], { duration: 380, delay: delay + 900, easing: OUT, fill: 'backwards' });
     });
   }),
   // home: «El parte» comes on air when it scrolls in: the breaking-news bar, then the ticker (portada group, below)
@@ -475,7 +473,7 @@ main.addEventListener('soloq:panel', e => { const p = e.target; later(() => { if
 /* ---------- portada group: home, player page, rules ---------- */
 // An intro that survives a repaint. The home page is painted once with what state.json says and again
 // as soon as the champion names arrive (a live player's line changes), which used to replace the
-// tower rows and the race lanes mid-animation and cut the intro short. While an intro is still
+// tower rows and their lanes mid-animation and cut the intro short. While an intro is still
 // playing, if its elements are replaced it runs again on the new ones, fast-forwarded to where it was.
 const INTRO_MS = 2500;
 const intros = new Map(); // key -> { t0, els, find, fn }
@@ -595,7 +593,7 @@ function chartFocus(e) {
   const item = e.type === 'pointerover' || e.type === 'focusin' ? e.target.closest('.legend-item') : null;
   const c = item ? item.style.getPropertyValue('--c').trim() : '';
   chart.classList.toggle('has-focus', !!c);
-  chart.querySelectorAll('.g-line, .g-dot').forEach(el => el.classList.toggle('is-focus', !!c && (el.style.stroke === c || el.style.fill === c)));
+  chart.querySelectorAll('.g-line, .g-dot, .g-start').forEach(el => el.classList.toggle('is-focus', !!c && (el.style.stroke === c || el.style.fill === c)));
 }
 ['pointerover', 'pointerout', 'focusin', 'focusout'].forEach(type => main.addEventListener(type, e => {
   if (e.target.closest?.('#legend')) chartFocus(e);
