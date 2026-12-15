@@ -1,5 +1,5 @@
 // «Jugando ahora»: who was in a game at the last collector pass (every 2-3 min while someone plays soloQ, ~20 min otherwise), never presented
-// as live: the time since the pass is always shown. Used by the home page (standings and race)
+// as live: the time since the pass is always shown. Used by the home page (the climb)
 // and by the top of the history page.
 import { esc, ago, champImg, queueName, liveMinute, liveChamp, playerLink, champLink, avatar } from './shared.js';
 import { DDRAGON } from './ddragon.js';
@@ -22,7 +22,7 @@ export function liveInfo(e) {
   };
 }
 
-// Line under the Riot ID in the standings.
+// Line at the foot of a player's row in the climb.
 export function liveLine(p) {
   if (!p.live) return '';
   const i = liveInfo(p.live);
@@ -30,17 +30,6 @@ export function liveLine(p) {
   const champ = i.row ? champLink(i.row.id, p.key, i.champ) : esc(i.champ);
   const go = i.href ? `<a class="live-go" href="${esc(i.href)}">Analizar la partida</a>` : '';
   return `<div class="live" title="Dato de la última actualización (cada pocos minutos mientras alguien juega), no es en directo">${i.icon}<span class="live-label">Jugando ahora</span>${queue}<span class="live-meta">${champ}, ${esc(i.when)} · ${esc(i.seen)}</span>${go}</div>`;
-}
-
-// Short tag next to the name in the race.
-export function liveChip(p) {
-  if (!p.live) return '';
-  const i = liveInfo(p.live);
-  const title = `Jugando ahora: ${i.champ}${i.queue ? ` (${i.queue})` : ''}, ${i.when}, ${i.seen}`;
-  const inner = `${i.icon}<span>${p.live.soloQ ? 'jugando' : `en ${esc(queueName(p.live.queueId))}`}</span>`;
-  return i.href
-    ? `<a class="live-chip" href="${esc(i.href)}" title="${esc(`${title}. Ver el análisis de la partida`)}">${inner}</a>`
-    : `<span class="live-chip" title="${esc(title)}">${inner}</span>`;
 }
 
 // Strip for the top of the history: one card per player in a game, or one quiet line.
