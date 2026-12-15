@@ -593,7 +593,7 @@ function chartFocus(e) {
   const item = e.type === 'pointerover' || e.type === 'focusin' ? e.target.closest('.legend-item') : null;
   const c = item ? item.style.getPropertyValue('--c').trim() : '';
   chart.classList.toggle('has-focus', !!c);
-  chart.querySelectorAll('.g-line, .g-dot').forEach(el => el.classList.toggle('is-focus', !!c && (el.style.stroke === c || el.style.fill === c)));
+  chart.querySelectorAll('.g-line, .g-dot, .g-start').forEach(el => el.classList.toggle('is-focus', !!c && (el.style.stroke === c || el.style.fill === c)));
 }
 ['pointerover', 'pointerout', 'focusin', 'focusout'].forEach(type => main.addEventListener(type, e => {
   if (e.target.closest?.('#legend')) chartFocus(e);

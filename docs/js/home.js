@@ -234,8 +234,11 @@ function renderChart(v) {
   const ps = v.order.filter(p => p.series.length);
   paint(legend, ps.map(p => `<a class="legend-item" href="${playerHref(p)}" style="--c:${p.color}"><i></i>${esc(p.name)}</a>`).join(''));
   const note = $('#chart-note');
-  note.hidden = !ps.some(p => p.deltaEst);
-  note.textContent = 'Tramo discontinuo: estimado con las victorias y derrotas de cada uno, porque aún no se registraba su rango.';
+  const notes = [];
+  if (ps.some(p => p.base?.placed)) notes.push('Cada línea arranca (aro) cuando ese jugador acabó sus partidas de clasificación: hasta entonces Riot no le da rango.');
+  if (ps.some(p => p.deltaEst)) notes.push('Tramo discontinuo: estimado con las victorias y derrotas de cada uno, porque aún no se registraba su rango.');
+  note.hidden = !notes.length;
+  note.textContent = notes.join(' ');
   if (!ps.length) {
     box.innerHTML = '<p class="empty">La gráfica aparece cuando empiece el reto y haya rangos registrados.</p>';
     return;
@@ -285,7 +288,9 @@ function renderChart(v) {
     out.push(`<text class="g-label" x="${x}" y="${H - 8}" text-anchor="${anchor}">${esc(label)}</text>`);
   }
   if (v.now > t0 && v.now < t1) out.push(`<line class="g-now" x1="${nowX}" x2="${nowX}" y1="${m.t}" y2="${H - m.b}"/>`);
-  const path = pts => pts.map((pt, i) => `${i ? 'L' : 'M'}${X(pt.t).toFixed(1)},${Y(pt.s).toFixed(1)}`).join('');
+  // Steps: a rank holds until the next reading. A straight line between two readings would draw days
+  // without playing as a slow climb, and disagree with the box under the pointer.
+  const path = pts => pts.map((pt, i) => (i ? `H${X(pt.t).toFixed(1)}V${Y(pt.s).toFixed(1)}` : `M${X(pt.t).toFixed(1)},${Y(pt.s).toFixed(1)}`)).join('');
   for (const p of [...ps].reverse()) {
     const pts = p.series;
     const k = pts.reduce((lastEst, pt, i) => (pt.est ? i : lastEst), -1); // último punto estimado
@@ -293,6 +298,7 @@ function renderChart(v) {
     const last = pts[pts.length - 1];
     if (k >= 0) out.push(`<path class="g-line est" d="${path(pts.slice(0, k + 2))}" style="stroke:${p.color}"/>`);
     if (solid.length >= 2) out.push(`<path class="g-line" d="${path(solid)}" style="stroke:${p.color}"/>`);
+    if (p.base?.placed) out.push(`<circle class="g-start" cx="${X(pts[0].t).toFixed(1)}" cy="${Y(pts[0].s).toFixed(1)}" r="4" style="stroke:${p.color}"/>`);
     out.push(`<circle class="g-dot" cx="${X(last.t).toFixed(1)}" cy="${Y(last.s).toFixed(1)}" r="5" style="fill:${p.color}"/>`);
   }
   out.push(`<line class="g-guide" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`);

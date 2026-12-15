@@ -562,6 +562,8 @@ a.last-tag:hover::before { background: color-mix(in srgb, var(--loss) 80%, #000)
 .lane-start.est { background: repeating-linear-gradient(to bottom, var(--fg) 0 3px, transparent 3px 6px); }
 .pcard-lp { margin: 0; font-size: .85rem; line-height: 1.6; }
 .g-dot { stroke: var(--bg); stroke-width: 2; }
+/* where a line starts: the first rank Riot gave that player */
+.g-start { fill: var(--bg); stroke-width: 2.5; }
 .g-guide { stroke: var(--muted); stroke-width: 1; }
 /* tooltip as an on-screen data box: chrome plate with a yellow edge */
 .tip {
@@ -2831,8 +2833,8 @@ details.lb > summary:hover b { color: var(--accent-ink); }
 .news-item:not(.lead) a { align-items: center; }
 
 /* chart: hovering a legend name keeps its line and fades the rest (motion.js toggles the classes) */
-#chart .g-line, #chart .g-dot { transition: opacity .2s, stroke-width .2s; }
-#chart.has-focus .g-line:not(.is-focus), #chart.has-focus .g-dot:not(.is-focus) { opacity: .14; }
+#chart .g-line, #chart .g-dot, #chart .g-start { transition: opacity .2s, stroke-width .2s; }
+#chart.has-focus .g-line:not(.is-focus), #chart.has-focus .g-dot:not(.is-focus), #chart.has-focus .g-start:not(.is-focus) { opacity: .14; }
 #chart.has-focus .g-line.is-focus { stroke-width: 4; }
 
 /* awards: the link sits at the foot of every plate, the figure leads */
