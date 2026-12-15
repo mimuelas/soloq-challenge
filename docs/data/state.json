@@ -7,20 +7,20 @@
   "matchFiles": {
    "matchSchema": 2,
    "timelineSchema": 1,
-   "stored": 475,
+   "stored": 476,
    "pending": 0
   },
   "clips": 0,
   "cadence": "fast",
   "awaiting": [],
   "liveAnalysis": {
-   "games": 3,
-   "calls": 14,
-   "pending": 273
+   "games": 2,
+   "calls": 11,
+   "pending": 186
   },
-  "digest": "de0799f3ee08c4cd4caa3bcb6495674de145c98ab3742fb79d6dec234dc22866",
-  "updatedAt": "2026-12-15T22:14:24Z",
-  "checkedAt": "2026-12-15T22:14:24Z"
+  "digest": "1956fd1027d487108929391d0d7c910eab008ec63963934d4c4747f0429a8ad0",
+  "updatedAt": "2026-12-15T22:17:22Z",
+  "checkedAt": "2026-12-15T22:17:22Z"
  },
  "challenge": {
   "name": "SoloQ Challenge",
@@ -7840,9 +7840,9 @@
    "level": 33,
    "rank": {
     "tier": "SILVER",
-    "division": "II",
-    "lp": 92,
-    "wins": 10,
+    "division": "I",
+    "lp": 22,
+    "wins": 11,
     "losses": 10,
     "hotStreak": false
    },
@@ -7983,11 +7983,40 @@
      "lp": 92,
      "wins": 10,
      "losses": 10
+    },
+    {
+     "t": "2026-12-15T22:17:22Z",
+     "tier": "SILVER",
+     "division": "I",
+     "lp": 22,
+     "wins": 11,
+     "losses": 10
     }
    ],
    "frozenAt": null,
    "unrankedAt": "2026-12-07T17:41:48Z",
    "matches": [
+    {
+     "id": "EUW1_8077860312",
+     "end": 1797372973780,
+     "duration": 1568,
+     "champion": "Ekko",
+     "position": "MIDDLE",
+     "win": true,
+     "remake": false,
+     "kills": 11,
+     "deaths": 7,
+     "assists": 10,
+     "cs": 129,
+     "vision": 11,
+     "damage": 21595,
+     "gold": 10666,
+     "multikill": 2,
+     "pentas": 0,
+     "team": 100,
+     "gameElo": 1354,
+     "gameRanked": 8
+    },
     {
      "id": "EUW1_8077777559",
      "end": 1797369390234,
@@ -8089,9 +8118,7 @@
      "gold": 12143,
      "multikill": 2,
      "pentas": 0,
-     "team": 200,
-     "gameElo": 1233,
-     "gameRanked": 9
+     "team": 200
     },
     {
      "id": "EUW1_8077062726",
@@ -12857,8 +12884,8 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-15T22:11:54Z",
-   "gameLength": 36,
-   "seenAt": "2026-12-15T22:14:24Z",
+   "gameLength": 220,
+   "seenAt": "2026-12-15T22:17:22Z",
    "gameId": "8077901846"
   },
   {
@@ -12867,19 +12894,9 @@
    "queueId": 420,
    "soloQ": true,
    "gameStart": "2026-12-15T21:43:04Z",
-   "gameLength": 1766,
-   "seenAt": "2026-12-15T22:14:24Z",
+   "gameLength": 1951,
+   "seenAt": "2026-12-15T22:17:22Z",
    "gameId": "8077858992"
-  },
-  {
-   "key": "joinjesus#4825",
-   "championId": 245,
-   "queueId": 420,
-   "soloQ": true,
-   "gameStart": "2026-12-15T21:49:35Z",
-   "gameLength": 1379,
-   "seenAt": "2026-12-15T22:14:24Z",
-   "gameId": "8077860312"
   }
  ]
 }
